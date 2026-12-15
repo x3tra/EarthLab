@@ -1,0 +1,40 @@
+[project]
+name = "earthlab"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "fastapi>=0.128.8",
+    "folium>=0.20.0",
+    "geoalchemy2>=0.17.1",
+    "geopandas>=1.0.1",
+    "httpx>=0.28.1",
+    "matplotlib>=3.9.4",
+    "numpy>=2.0.2",
+    "pandas>=2.3.3",
+    "psycopg>=3.2.13",
+    "pydantic>=2.13.5",
+    "pyproj>=3.6.1",
+    "pystac-client>=0.8.3",
+    "rasterio>=1.4.3",
+    "requests>=2.32.5",
+    "rioxarray>=0.15.0",
+    "scipy>=1.13.1",
+    "shapely>=2.0.7",
+    "sqlalchemy>=2.0.59",
+    "uvicorn>=0.39.0",
+    "xarray>=2024.7.0",
+]
+
+[project.scripts]
+earthlab = "earthlab:main"
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4.2",
+]
