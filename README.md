@@ -1,5 +1,5 @@
 # EarthLab
 
-In the [methodology](methodology) there is info about crops we use and how we got results.
+In the [methodology](methodology.md) there is info about crops we use and how we got results.
 
-In the [crops](README) directory every crop requrinments are lockated.
+In the [crops](crops/README.md) every crop requrinments are specified.
