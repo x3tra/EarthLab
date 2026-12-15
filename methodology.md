@@ -109,3 +109,31 @@ Every parameter in the Crop Requirements Database must include:
 Unknown parameters must be stored as `null`, not replaced with invented estimates.
 
 **Important:** Distinguish between variety-specific characteristics and general crop requirements. Do not assume that a characteristic documented for a crop applies identically to every variety.
+
+### Data sources
+We are using publicly open sattelite sources to all data nescessary.
+| Source | param |
+| --- | --- |
+| NDVI, EVI | MOD13Q1.061 |
+| Land Surface Temperature (Day/Night) | MOD11A2.061 |
+| Evapotranspiration (Actual ET, Potential ET) | MOD16A2GF.061 |
+| Elevation, Slope, Aspect | SRTMGL1_NC.003 |
+| Land Cover | MCD12Q1.061 |
+| Precipitation | GPM IMERG |
+| Soil Moisture | SMAP |
+| NDMI, SAVI | Sentinel-2 |
+| Soil pH | SoilGrids |
+| Soil Texture | SoilGrids |
+| Sand, Silt, Clay Content | SoilGrids |
+| Soil Organic Carbon (SOC) | SoilGrids |
+| Bulk Density | SoilGrids |
+| Cation Exchange Capacity (CEC) | SoilGrids |
+| Soil Nitrogen | SoilGrids |
+| Air Temperature (Min, Max, Mean) | ERA5-Land |
+| Frost Days | ERA5-Land |
+| Growing Degree Days (GDD) | Calculated from ERA5-Land |
+| Reference Evapotranspiration (ET₀) | ERA5-Land / FAO-56 |
+| Aridity Index | Calculated from precipitation and ET₀ |
+| Solar Radiation | ERA5-Land |
+| Wind Speed | ERA5-Land |
+| Relative Humidity | ERA5-Land |
