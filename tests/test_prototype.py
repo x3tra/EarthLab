@@ -1,3 +1,9 @@
+"""Test field validation and illustrative crop comparisons through the API.
+
+Run ``uv run --frozen python -m pytest -q tests/test_prototype.py`` from the
+repository root. FastAPI TestClient runs requests without starting a server.
+"""
+
 import pytest
 from fastapi.testclient import TestClient
 
