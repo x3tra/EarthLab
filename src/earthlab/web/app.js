@@ -1,3 +1,4 @@
+/* Field planner interactions, map layers, local saves and example comparisons. */
 const $ = (id) => document.getElementById(id)
 const icon = (name) =>
   `<svg class="icon" aria-hidden="true"><use href="/static/icons.svg#${name}"/></svg>`

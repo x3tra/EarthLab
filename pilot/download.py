@@ -1,4 +1,7 @@
-"""Rebuild public district inputs into a fresh directory."""
+"""Download public GIS inputs for the Urgench pilot into a new directory.
+
+Fetch district boundaries, SoilGrids, weather, elevation and land cover,
+then save cropped rasters and a checksum manifest for reproducibility."""
 
 import hashlib
 import json

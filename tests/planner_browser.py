@@ -1,4 +1,6 @@
-"""Run against the local prototype with uv run --with playwright python tests/planner_browser.py."""
+"""Exercise planner interaction and map behavior at multiple viewport sizes.
+
+Start the local prototype server, then run this file with Playwright and Chrome."""
 
 from playwright.sync_api import expect, sync_playwright
 

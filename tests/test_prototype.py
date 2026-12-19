@@ -1,3 +1,5 @@
+"""Exercise the planner API, field validation and illustrative crop comparisons."""
+
 import pytest
 from fastapi.testclient import TestClient
 

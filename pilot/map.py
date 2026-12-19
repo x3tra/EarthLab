@@ -1,4 +1,7 @@
-"""Render the demonstration window against the district land cover."""
+"""Generate the pilot location map and synthetic field boundary.
+
+Read the saved district and land-cover snapshot and write location.png and
+window.geojson in the pilot directory."""
 
 import json
 from pathlib import Path

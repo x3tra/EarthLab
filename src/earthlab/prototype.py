@@ -1,4 +1,8 @@
-"""M2.5 demonstration. Never import these fictional assumptions into decision rules."""
+"""Serve the exploratory field planner and its sample crop comparison.
+
+Read the saved Urgench GIS snapshot for the demo and calculate polygon area
+on WGS84. Crop thresholds and financial inputs are fictional examples and
+must not be used as agricultural recommendations."""
 
 import json
 from pathlib import Path

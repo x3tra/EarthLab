@@ -1,3 +1,5 @@
+"""Verify the saved Urgench GIS snapshot, geometry and weather coverage."""
+
 import hashlib
 import json
 import math
