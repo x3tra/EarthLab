@@ -1,4 +1,8 @@
-"""Verify the saved Urgench GIS snapshot, geometry and weather coverage."""
+"""Verify the saved Urgench GIS snapshot, geometry and weather coverage.
+
+Run ``uv run --frozen python -m pytest -q tests/test_pilot.py`` from the
+repository root. Checks read the snapshot and its recorded checksums offline.
+"""
 
 import hashlib
 import json

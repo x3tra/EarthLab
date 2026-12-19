@@ -1,7 +1,10 @@
-"""Generate the pilot location map and synthetic field boundary.
+"""Generate the pilot map and synthetic field boundary.
 
-Read the saved district and land-cover snapshot and write location.png and
-window.geojson in the pilot directory."""
+Run ``uv run --frozen python pilot/map.py`` from the repository root. Reads
+the saved district boundary and land-cover raster in pilot/snapshot and
+replaces pilot/location.png and pilot/window.geojson. The rectangle is a
+synthetic GIS window and has not been verified as a farm field.
+"""
 
 import json
 from pathlib import Path

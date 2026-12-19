@@ -1,6 +1,10 @@
-"""Exercise planner interaction and map behavior at multiple viewport sizes.
+"""Exercise planner interactions and map behavior at multiple viewport sizes.
 
-Start the local prototype server, then run this file with Playwright and Chrome."""
+Start the prototype at http://127.0.0.1:8015, then run
+``uv run --with playwright python tests/planner_browser.py`` from the
+repository root. Google Chrome is required. Street tiles are mocked and the
+local pilot image is used so the interaction checks do not require map access.
+"""
 
 from playwright.sync_api import expect, sync_playwright
 

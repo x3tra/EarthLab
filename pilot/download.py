@@ -1,7 +1,13 @@
-"""Download public GIS inputs for the Urgench pilot into a new directory.
+"""Download public GIS inputs for the Urgench pilot.
 
-Fetch district boundaries, SoilGrids, weather, elevation and land cover,
-then save cropped rasters and a checksum manifest for reproducibility."""
+Run from the repository root with an unused destination directory::
+
+    uv run --frozen python pilot/download.py /tmp/urgench-new
+
+Requires network access. Fetches district boundaries, soil, weather, elevation
+and land cover, then writes cropped rasters and a checksum manifest. An
+interrupted run can leave an incomplete destination without a manifest.
+"""
 
 import hashlib
 import json

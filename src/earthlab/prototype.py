@@ -1,8 +1,14 @@
-"""Serve the exploratory field planner and its sample crop comparison.
+"""Serve the exploratory field planner and sample crop comparison.
 
-Read the saved Urgench GIS snapshot for the demo and calculate polygon area
-on WGS84. Crop thresholds and financial inputs are fictional examples and
-must not be used as agricultural recommendations."""
+Start from the repository root with::
+
+    uv run --frozen uvicorn earthlab.prototype:app --port 8015
+
+GET /demo reads the saved Urgench polygon and GIS snapshot. POST /area checks
+a WGS84 polygon and returns hectares. POST /compare evaluates sample water,
+salinity and budget inputs. Crop thresholds and financial inputs are fictional
+examples and must not be used as agricultural recommendations.
+"""
 
 import json
 from pathlib import Path

@@ -1,4 +1,8 @@
-/* Responsive presentation for the field planner and comparison views. */
+/*
+ * Styles the planner, map controls and crop comparison at responsive widths.
+ * Loaded by index.html through the prototype server; uses the local DM Sans
+ * font and Leaflet stylesheet. Map layers still require their data providers.
+ */
 @font-face {
   font-family: DM;
   src: url(dm-sans-latin-wght-normal.woff2);

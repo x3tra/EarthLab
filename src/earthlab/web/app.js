@@ -1,4 +1,9 @@
-/* Field planner interactions, map layers, local saves and example comparisons. */
+/*
+ * Run through the prototype server started with
+ * uv run --frozen uvicorn earthlab.prototype:app --port 8015.
+ * Handles field drawing, map layers, browser-local saves and comparisons.
+ * Crop conditions and financial scenarios are illustrative examples.
+ */
 const $ = (id) => document.getElementById(id)
 const icon = (name) =>
   `<svg class="icon" aria-hidden="true"><use href="/static/icons.svg#${name}"/></svg>`
