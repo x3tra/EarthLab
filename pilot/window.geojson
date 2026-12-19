@@ -1,0 +1,34 @@
+{
+  "type": "Feature",
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          60.502,
+          41.558
+        ],
+        [
+          60.502,
+          41.562
+        ],
+        [
+          60.498,
+          41.562
+        ],
+        [
+          60.498,
+          41.558
+        ],
+        [
+          60.502,
+          41.558
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "name": "Synthetic GIS window",
+    "verified_field": false
+  }
+}

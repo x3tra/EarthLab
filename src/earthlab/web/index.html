@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>EarthLab · Field planner</title>
+    <link rel="stylesheet" href="/static/leaflet.css" />
+    <link rel="stylesheet" href="/static/style.css" />
+    <script defer src="/static/leaflet.js"></script>
+    <script defer src="/static/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="/" aria-label="EarthLab home">
+          <svg viewBox="0 0 40 40" width="37" height="37" aria-hidden="true">
+            <clipPath id="disc"><circle cx="20" cy="20" r="19" /></clipPath>
+            <g clip-path="url(#disc)">
+              <path fill="#176348" d="M0 0H40V40H0Z" />
+              <circle fill="#d6ef88" cx="25" cy="12" r="6" />
+              <path fill="#86b877" d="M0 31Q14 17 41 18V40H0" />
+              <path fill="#176348" d="M0 14Q24 18 34 40H0" />
+              <path
+                stroke="white"
+                stroke-width="2.1"
+                fill="none"
+                d="M-1 14Q23 17 35 40M-1 21Q16 23 25 40M0 28Q10 29 16 40M19 22Q30 17 40 18M26 27Q32 24 42 25M31 33Q35 31 42 32"
+              />
+            </g></svg
+          >EarthLab</a
+        >
+        <nav>
+          <button id="plannerNav" class="current">
+            <i data-i="map"></i>Field planner</button
+          ><button id="saved"><i data-i="bookmark"></i>Saved fields</button>
+        </nav>
+        <div class="end">
+          <span class="badge"><i data-i="flask-conical"></i>Demo mode</span
+          ><button id="help" aria-label="How it works" title="How it works">
+            <i data-i="circle-question-mark"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="planner">
+        <div class="intro">
+          <div>
+            <h1>Field planner</h1>
+            <p>Choose a field and set your inputs to compare crops.</p>
+          </div>
+          <button id="reset"><i data-i="rotate-ccw"></i>Reset demo</button>
+        </div>
+        <div class="layout">
+          <article class="field card">
+            <div class="row fieldHead">
+              <div class="tile"><i data-i="map-pin"></i></div>
+              <div class="name">
+                <h2 id="name"></h2>
+                <p id="region"></p>
+              </div>
+              <button class="outline" id="draw">
+                <i data-i="pentagon"></i>Draw field
+              </button>
+            </div>
+            <div id="mapShell">
+              <div id="map" aria-label="Field boundary map"></div>
+              <button class="float layer" id="layer">
+                <i data-i="layers"></i><span id="layerName">Satellite</span
+                ><i data-i="chevron-down"></i>
+              </button>
+              <div id="layers" hidden>
+                <button id="satellite">Satellite · Esri</button>
+                <button id="osm">OpenStreetMap</button>
+                <button id="offline">Pilot · Sentinel-2</button>
+              </div>
+              <button class="float expand" id="expand" aria-label="Expand map">
+                <i data-i="maximize"></i>
+              </button>
+              <div class="tools">
+                <button id="center" aria-label="Center field">
+                  <i data-i="locate-fixed"></i></button
+                ><button id="zoomIn" aria-label="Zoom in">
+                  <i data-i="plus"></i></button
+                ><button id="zoomOut" aria-label="Zoom out">
+                  <i data-i="minus"></i>
+                </button>
+              </div>
+              <div id="drawing" hidden>
+                <div id="hint" role="status"></div>
+                <div class="row">
+                  <button id="cancel">Cancel</button
+                  ><button id="undo" aria-label="Undo corner">
+                    <i data-i="undo-2"></i></button
+                  ><button id="finish" class="primary">Finish field</button>
+                </div>
+              </div>
+            </div>
+            <div class="foot row">
+              <span><i data-i="land-plot"></i><b id="size"></b></span
+              ><span class="divide"></span><span id="coords"></span
+              ><button id="save"><i data-i="bookmark-plus"></i>Save</button>
+            </div>
+          </article>
+          <form id="inputs" class="card">
+            <h2>
+              <i data-i="sliders-horizontal"></i>Planting inputs<span
+                class="sample"
+                >Sample data</span
+              >
+            </h2>
+            <label
+              >Growing season<span class="control"
+                ><i data-i="calendar-days"></i
+                ><select id="season">
+                  <option value="2024">Oct 2024 – Jun 2025</option>
+                  <option value="2025">Oct 2025 – Jun 2026</option>
+                  <option value="2026">Oct 2026 – Jun 2027</option></select
+                ><i data-i="chevron-down"></i></span
+            ></label>
+            <label
+              >Available irrigation<span class="control"
+                ><i data-i="droplets"></i
+                ><input id="water" required inputmode="numeric" /><span
+                  >m³/ha</span
+                ></span
+              ></label
+            >
+            <label
+              >Cash budget<span class="control"
+                ><i data-i="wallet"></i
+                ><input id="budget" required inputmode="numeric" /><span
+                  >UZS</span
+                ></span
+              ></label
+            >
+            <div>
+              <div class="row">
+                <label for="salt">Soil salinity (ECe)</label
+                ><button
+                  id="info"
+                  type="button"
+                  aria-label="About soil salinity"
+                >
+                  <i data-i="info"></i></button
+                ><label class="unknown"
+                  ><input id="unknown" type="checkbox" />Unknown</label
+                >
+              </div>
+              <span class="control"
+                ><i data-i="sprout"></i
+                ><input
+                  id="salt"
+                  type="number"
+                  step="any"
+                  min="0"
+                  max="100"
+                  required
+                  inputmode="decimal"
+                /><span>dS/m</span></span
+              >
+            </div>
+            <button id="submit" class="primary">
+              Compare crops<i data-i="arrow-right"></i>
+            </button>
+          </form>
+        </div>
+        <section class="snapshot card">
+          <div class="row">
+            <h2>Field snapshot</h2>
+            <button id="sources">Data sources<i data-i="info"></i></button>
+          </div>
+          <div id="stats"></div>
+        </section>
+      </section>
+      <section id="results" hidden>
+        <button id="back"><i data-i="arrow-left"></i>Edit inputs</button>
+        <div class="intro">
+          <div>
+            <h1>Crop comparison</h1>
+            <p id="summary"></p>
+          </div>
+        </div>
+        <div class="scenarios card">
+          <b>Yield &amp; price scenario</b>
+          <div id="modes">
+            <button>Downside</button><button>Base case</button
+            ><button>Upside</button>
+          </div>
+          <span id="variation"></span>
+        </div>
+        <p id="outcome" aria-live="polite"></p>
+        <div id="crops"></div>
+      </section>
+      <footer>
+        <i data-i="flask-conical"></i>Research demo · Sample inputs and crop
+        economics only. No farming advice.
+      </footer>
+    </main>
+    <dialog aria-labelledby="title">
+      <div class="row">
+        <h2 id="title"></h2>
+        <button id="close" aria-label="Close"><i data-i="x"></i></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+  </body>
+</html>
