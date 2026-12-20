@@ -2,8 +2,7 @@
 
 Start the prototype at http://127.0.0.1:8015, then run
 ``uv run --with playwright python tests/planner_browser.py`` from the
-repository root. Google Chrome is required. Street tiles are mocked and the
-local pilot image is used so the interaction checks do not require map access.
+repository root. Google Chrome is required. Map tiles are mocked so the interaction checks do not require map access.
 """
 
 import os
@@ -12,16 +11,14 @@ from playwright.sync_api import expect, sync_playwright
 
 
 def exercise_zoom(page):
-    # Measure the scale of the local basemap, independent of tile latency.
-    image = page.locator("#map .leaflet-image-layer").first
-    width = image.bounding_box()["width"]
+    initial = page.evaluate("map.getZoom()")
 
     def expect_scale(factor):
+        import math
+
         page.wait_for_function(
-            """target => !document.querySelector('.leaflet-zoom-anim') &&
-              Math.abs(document.querySelector('#map .leaflet-image-layer')
-                .getBoundingClientRect().width - target) < 5""",
-            arg=width * factor,
+            "target => !document.querySelector('.leaflet-zoom-anim') && Math.abs(map.getZoom()-target)<0.01",
+            arg=initial + math.log2(factor),
         )
 
     page.locator("#map").hover()
@@ -54,7 +51,7 @@ def exercise_layers(page):
     assert boundary.bounding_box() == before
     page.click("#layer")
     page.click("#satellite")
-    expect(page.locator("#layerName")).to_have_text("Pilot image")
+    expect(page.locator("#layerName")).to_have_text("Satellite")
     expect(page.locator(".leaflet-control-attribution")).not_to_contain_text(
         "OpenStreetMap"
     )
@@ -64,7 +61,13 @@ def exercise_layers(page):
 def exercise(page, width):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.route("https://server.arcgisonline.com/**", lambda route: route.abort())
+    page.route(
+        "https://server.arcgisonline.com/**",
+        lambda route: route.fulfill(
+            content_type="image/svg+xml",
+            body='<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"/>',
+        ),
+    )
     page.route(
         "https://tile.openstreetmap.org/**",
         lambda route: route.fulfill(
@@ -87,7 +90,7 @@ def exercise(page, width):
     expect(loc("#name")).to_have_text("Draw your field")
     assert not example_requests
     page.click("#reset")
-    expect(loc("#layerName")).to_have_text("Pilot image")
+    expect(loc("#layerName")).to_have_text("Satellite")
     expect(loc("#size")).to_have_text("14.82 ha")
     exercise_zoom(page)
     exercise_layers(page)

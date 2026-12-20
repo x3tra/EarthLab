@@ -186,3 +186,24 @@ Record available irrigation for the same season in m³/ha. For validation,
 match comparable properties and depths to the soil estimates and compare
 weather to local station records for the same days. There are no independent
 local records cleared for this comparison. Treat the pilot as exploratory.
+
+## Alternative input candidates
+
+CHIRPS v3 combines satellite and station rainfall at 0.05° within 60° S–60° N,
+including Uzbekistan. This is a finer grid than the current 0.25° ERA5
+rainfall. Accuracy in Khorezm still needs evaluation.
+[Provider FAQ](https://wiki.chc.ucsb.edu/CHIRPS3_FAQ).
+
+Uzhydromet exposes a station data portal with API access by application.
+Station distance, completeness and metadata must be checked for each field.
+[Portal](https://data.meteo.uz/index.php).
+
+WoSIS provides measured soil profiles with laboratory metadata. Local profile
+availability and independence from SoilGrids training observations must be
+checked before using it for validation.
+[ISRIC](https://isric.org/explore/wosis).
+
+Sentinel-2 provides 10–20 m bands suitable for vegetation monitoring.
+These reflectance data require a validated model and local observations to
+infer agronomic properties.
+[Copernicus](https://documentation.dataspace.copernicus.eu/Data/SentinelMissions/Sentinel2.html).
