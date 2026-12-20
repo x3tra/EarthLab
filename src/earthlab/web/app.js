@@ -259,7 +259,7 @@ function draw(active) {
   corners = []
   $('drawing').hidden = !active
   $('map').style.cursor = active ? 'crosshair' : ''
-  for (const id of ['submit', 'draw', 'save']) $(id).disabled = active
+  for (const id of ['submit', 'draw', 'save', 'download']) $(id).disabled = active
   paint()
 }
 $('draw').onclick = () => draw(true)
@@ -375,7 +375,7 @@ for (const [id, max] of [
     if (input.validity.valid) input.value = input.value.replaceAll(',', '')
   }
   input.onblur = () => {
-    if (input.validity.valid) input.value = fmt(number(id))
+    if (input.value && input.validity.valid) input.value = fmt(number(id))
   }
 }
 function read() {
@@ -385,6 +385,38 @@ function read() {
     water: number('water'),
     budget: number('budget'),
     salinity: $('unknown').checked ? null : Number($('salt').value),
+  }
+}
+
+$('download').onclick = async () => {
+  for (const id of ['water', 'budget', 'salt']) {
+    const input = $(id)
+    if (!input.validity.valueMissing && !input.reportValidity()) return
+    if (input.validity.badInput) { input.reportValidity(); return }
+  }
+  const inputs = read()
+  if (!$('water').value) inputs.water = null
+  if (!$('budget').value) inputs.budget = null
+  if (!$('salt').value) inputs.salinity = null
+  const button = $('download')
+  button.disabled = true
+  button.textContent = 'Preparing download…'
+  try {
+    const data = await request('/field-export', inputs)
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'earthlab-field-' + inputs.season + '.json'
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  } catch (e) {
+    error(e)
+  } finally {
+    button.textContent = 'Download field data (JSON)'
+    button.disabled = drawing
   }
 }
 
