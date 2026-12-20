@@ -164,3 +164,25 @@ The October 2024–June 2025 Urgench example has 273 of 273 local days for both
 series, 11.734 °C mean temperature and 74.1 mm precipitation. These are
 regional reanalysis estimates. Coverage measures completeness. Field-scale
 accuracy remains unquantified until independent measurements are available.
+
+## M3 source review
+
+| Pilot input | Coverage and units | Applicability |
+| --- | --- | --- |
+| SoilGrids 2.0 | 250 m nominal grid. The Urgench cache covers four intervals from 0 to 60 cm. Divide mapped pH and organic carbon by 10. Report organic carbon and texture in g/kg. | Static model predictions. Use for context and sampling design. Min and max across pixels describe mapped variation. Local accuracy and prediction intervals are unavailable in this report. |
+| ERA5-Land 2 m air temperature via Open-Meteo | 0.1° grid. Daily mean in °C. All 273 local days in the archived Urgench season. | Regional temperature context. The grid is too coarse to resolve field microclimate. |
+| ERA5 precipitation via Open-Meteo | 0.25° grid. Daily precipitation in mm water equivalent. All 273 local days in the archived Urgench season. | Regional precipitation context. It cannot establish irrigation delivered to the field. |
+
+[ISRIC product and attribution](https://docs.isric.org/globaldata/soilgrids/)
+and [unit and depth definitions](https://docs.isric.org/globaldata/soilgrids/SoilGrids_faqs_01.html)
+document the soil inputs. SoilGrids data are CC BY 4.0. Cite Copernicus/ECMWF
+and Open-Meteo when using the weather records. The [archive API documentation](https://open-meteo.com/en/docs/historical-weather-api)
+lists model coverage and variables. The [provider terms](https://open-meteo.com/en/terms)
+limit free API access to non-commercial use under CC BY 4.0.
+
+Collect dated soil lab results with sampling depth and test method on the
+same field. Soil salinity requires saturated-paste extract EC (ECe, dS/m).
+Record available irrigation for the same season in m³/ha. For validation,
+match comparable properties and depths to the soil estimates and compare
+weather to local station records for the same days. There are no independent
+local records cleared for this comparison. Treat the pilot as exploratory.

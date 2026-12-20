@@ -26,3 +26,8 @@ Street map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyrig
 pilot.jpg contains modified Copernicus Sentinel-2 data (2025), [Earth Search scene S2C_40TGM_20250601_0_L2A](https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_40TGM_20250601_0_L2A). To reproduce, reproject its visual TCI.tif RGB bands to EPSG:3857 over the projected bounds of 60.46–60.54° E and 41.53–41.59° N with rasterio.warp.reproject, bilinear sampling, 700 × 700 pixels and JPEG quality 92. This fallback covers only the vicinity of the example.
 
 Vendored Leaflet 1.9.4, Lucide Static 1.94.0 SVG symbols and DM Sans variable Latin from Fontsource 5.3.1 include their respective licence files here.
+
+**Download field report** includes available cached GIS inputs and the
+current form values. Unentered irrigation remains null. If ECe is available,
+select the method shown on the lab report. An unspecified method remains
+a gap in the evidence.

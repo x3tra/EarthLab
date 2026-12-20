@@ -37,6 +37,10 @@ def summarize_weather(raw, start: date, end: date):
     encoded = json.dumps(raw, sort_keys=True, separators=(",", ":"), allow_nan=False)
     return {
         "schema": "earthlab.weather.v1",
+        "sources": {
+            TEMPERATURE: {"dataset": "ERA5-Land", "grid_degrees": 0.1},
+            RAIN: {"dataset": "ERA5", "grid_degrees": 0.25},
+        },
         "data_sha256": hashlib.sha256(encoded.encode()).hexdigest(),
         "valid_days": counts,
         "complete": all(n == expected for n in counts.values()),

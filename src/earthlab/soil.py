@@ -111,6 +111,12 @@ def soil_summary(field, snapshot):
         "method": "EPSG:6933 area-weighted mean over valid pixel intersections",
         "mask": "Exclude masked, nonpositive or nonfinite values and cells without positive pH at the same depth.",
         "nominal_native_resolution_m": 250,
+        "export_pixel_size_degrees": [grid[1].a, abs(grid[1].e)],
+        "uncertainty": {
+            "range": "Min and max of intersecting mean predictions.",
+            "local_accuracy": None,
+            "prediction_interval": None,
+        },
         "field_smaller_than_nominal_cell": transform(
             field, PROJECT, interleaved=False
         ).area
