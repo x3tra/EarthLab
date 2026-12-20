@@ -20,4 +20,5 @@ AGENT.md
 /.worktrees/
 /.local/
 /environmental_data/fields
+research/urgench/indices_c1/**/*.tif
 .DS_Store
