@@ -11,6 +11,7 @@ examples and must not be used as agricultural recommendations.
 """
 
 import json
+import os
 from datetime import date
 from pathlib import Path
 from typing import Annotated, Literal
@@ -22,6 +23,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from shapely.geometry import Polygon
 
+from earthlab.collection import collect
 from earthlab.field_report import area_hectares, field_record
 from earthlab.soil import soil_summary
 
@@ -163,3 +165,24 @@ def export_field(plan: ExportPlan):
             **compare(Plan(**plan.model_dump())),
         }
     return report
+
+
+class CollectionInput(Boundary):
+    season: Literal["2024", "2025", "2026"]
+
+
+@app.post("/field-data")
+def collect_field(plan: CollectionInput):
+    """Persist field and season GIS inputs independently of editable farm inputs."""
+    area(plan)
+    ring = [list(point) for point in plan.points]
+    year = int(plan.season)
+    record = field_record(
+        {"type": "Polygon", "coordinates": [[*ring, ring[0]]]},
+        date(year, 10, 1),
+        date(year + 1, 6, 30),
+    )
+    root = Path(
+        os.environ.get("EARTHLAB_FIELD_CACHE", PILOT.parent / ".earthlab-fields")
+    )
+    return collect(record, PILOT / "snapshot", root)

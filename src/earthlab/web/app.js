@@ -259,7 +259,7 @@ function draw(active) {
   corners = []
   $('drawing').hidden = !active
   $('map').style.cursor = active ? 'crosshair' : ''
-  for (const id of ['submit', 'draw', 'save', 'download']) $(id).disabled = active
+  for (const id of ['submit', 'draw', 'save', 'collect']) $(id).disabled = active
   paint()
 }
 $('draw').onclick = () => draw(true)
@@ -287,6 +287,7 @@ $('finish').onclick = async () => {
       budget: null,
       salinity: null,
     })
+    collectField()
   } catch (e) {
     $('hint').textContent = e.message
   }
@@ -316,7 +317,7 @@ function snapshot() {
     )
     .join('')
 }
-$('season').onchange = snapshot
+$('season').onchange = () => { snapshot(); collectField() }
 function saltState() {
   $('salt').disabled = $('unknown').checked
   $('salt').placeholder = $('unknown').checked ? 'Unknown' : 'Enter ECe'
@@ -330,6 +331,8 @@ function edit() {
   window.scrollTo(0, 0)
 }
 function load(saved) {
+  collectionVersion++
+  $('collectionStatus').textContent = 'Finishing a field saves its boundary and GIS data on the server.'
   field = saved
   edit()
   expand(false)
@@ -388,37 +391,26 @@ function read() {
   }
 }
 
-$('download').onclick = async () => {
-  for (const id of ['water', 'budget', 'salt']) {
-    const input = $(id)
-    if (!input.validity.valueMissing && !input.reportValidity()) return
-    if (input.validity.badInput) { input.reportValidity(); return }
-  }
-  const inputs = read()
-  if (!$('water').value) inputs.water = null
-  if (!$('budget').value) inputs.budget = null
-  if (!$('salt').value) inputs.salinity = null
-  const button = $('download')
-  button.disabled = true
-  button.textContent = 'Preparing download…'
+let collectionVersion = 0
+async function collectField() {
+  const version = ++collectionVersion
+  $('collect').disabled = true
+  $('collectionStatus').textContent = 'Collecting soil and weather data on the server…'
   try {
-    const data = await request('/field-export', inputs)
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'earthlab-field-' + inputs.season + '.json'
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    const result = await request('/field-data', {points: field.points, season: $('season').value})
+    if (version !== collectionVersion) return
+    field.field_id = result.field_id
+    $('collectionStatus').textContent = result.status === 'collected'
+      ? 'Soil and weather data saved on the server.'
+      : 'Field saved. ' + Object.values(result.issues).join(' ') + ' Collect again to retry.'
   } catch (e) {
-    error(e)
+    if (version === collectionVersion)
+      $('collectionStatus').textContent = 'Could not confirm collection. Collect again to retry.'
   } finally {
-    button.textContent = 'Download field data (JSON)'
-    button.disabled = drawing
+    if (version === collectionVersion) $('collect').disabled = drawing
   }
 }
+$('collect').onclick = collectField
 
 const storageKey = 'earthlab.demo.v1'
 function savedFields() {

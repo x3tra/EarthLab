@@ -9,7 +9,7 @@ From the checkout root, run `uv run --frozen uvicorn earthlab.prototype:app --ho
 - POST /compare takes points, season (October start year as a string), water (seasonal m³/ha), budget (whole-field UZS) and salinity (root-zone ECe in dS/m or null). Returns ha and two sample crops with water minimum, salinity limit, reasons, missing evidence flag, suitability, affordability, yield (tonnes per ha), price (UZS/t), cost (UZS/ha) and cash (whole-field UZS).
 - [Browser](web/README.md) computes scenario revenue, gross margin and differences from budget in whole-field UZS for immediate comparison. Demo assumptions are isolated in prototype.py and web/app.js. Replace with validated shared model functions in M4–M7.
 
-No plans are written to the server. Use only non-sensitive example data. Run [tests](../../tests/README.md) before changes.
+Field collection stores the boundary, season and GIS inputs on the server. Use only non-sensitive example data. Run [tests](../../tests/README.md) before changes.
 
 ## M3 field input
 
@@ -31,3 +31,15 @@ POST /field-export takes the planner's points and season, with optional
 water, budget and salinity. It returns the selected field's M3 soil summary
 and current planning inputs as JSON. When water and budget are supplied, it
 also includes the same illustrative comparison returned by POST /compare.
+
+POST /field-data accepts points and season. The server stores field.json,
+soil.json, weather.json and status.json under .earthlab-fields/<field_id>/.
+Set EARTHLAB_FIELD_CACHE to use another persistent directory. Use a POSIX
+filesystem supporting file locks and atomic renames. Soil files from a remote
+request are stored under soil-inputs/ with request URLs and SHA-256 hashes.
+Pilot soil uses the versioned rasters in pilot/snapshot. Weather includes the
+provider response, dates, units, returned location, request URL and valid-day
+counts. Repeating the same field and season retries failed sources and
+refreshes incomplete weather. The local planner synchronously collects the
+data while the page remains interactive. A later model can load these files
+by field_id and combine them with the current farmer inputs.
