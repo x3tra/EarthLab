@@ -1,0 +1,539 @@
+{
+  "database_version": "1.0.0",
+  "crop": {
+    "crop_id": "PEANUT",
+    "name": "Peanut",
+    "scientific_name": "Arachis hypogaea L.",
+    "category": "industrial_oilseed_legume",
+    "description": "Peanut forms pods underground; loose soil, calcium availability in the pegging/pod zone and good drainage are important."
+  },
+  "variety": {
+    "variety_id": "UZ-PEANUT-SALOMAT",
+    "name": "Salomat",
+    "country_of_origin": "Uzbekistan (reported in historic national variety material)",
+    "registration_year": 2006,
+    "growth_type": "Peanut / groundnut",
+    "maturity": "Cultivar-specific maturity not verified in current source set",
+    "recommended_regions": [
+      "All 13 regions of Uzbekistan (State Register 2024)"
+    ]
+  },
+  "requirements": {
+    "climate": {
+      "temperature": {
+        "minimum": {
+          "value": 15,
+          "unit": "degC",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        },
+        "optimal": {
+          "value": {
+            "min": 25,
+            "max": 30
+          },
+          "unit": "degC",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        },
+        "maximum": {
+          "value": 36,
+          "unit": "degC",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        }
+      },
+      "growing_degree_days": {
+        "value": null,
+        "unit": "GDD (cultivar-specific base temperature and start/end phase not established)",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "FAO AquaCrop v7.2 Annex I does not provide a dedicated peanut phenology/GDD table. General peanut calendar days do not establish a reproducible cultivar-specific GDD total.",
+        "source_ids": [
+          "SRC064"
+        ]
+      },
+      "photoperiod": {
+        "value": null,
+        "unit": "photoperiod class",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "frost_tolerance": {
+        "value": "Crop-level qualitative response; cultivar and growth stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "heat_tolerance": {
+        "value": "Upper ecological threshold is not a guarantee of yield under heat; reproductive-stage sensitivity must be checked",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "drought_tolerance": {
+        "value": "Low to medium drought sensitivity in FAO crop-water table.",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      }
+    },
+    "soil": {
+      "ph": {
+        "minimum": {
+          "value": 5.0,
+          "unit": "pH",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        },
+        "optimal": {
+          "value": {
+            "min": 5.5,
+            "max": 6.5
+          },
+          "unit": "pH",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        },
+        "maximum": {
+          "value": 7.5,
+          "unit": "pH",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        }
+      },
+      "texture": [
+        "loamy sand",
+        "sandy loam",
+        "light loam"
+      ],
+      "drainage": {
+        "value": "Very well drained, loose and friable soil; avoid compaction and waterlogging.",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "salinity_ec": {
+        "optimal": {
+          "value": null,
+          "unit": "dS/m ECe (saturated-paste extract)",
+          "data_type": "unknown",
+          "confidence": "low",
+          "region": "Unknown",
+          "source_ids": []
+        },
+        "maximum": {
+          "value": 3.2,
+          "unit": "dS/m ECe (threshold for onset of yield decline; not a target or absolute field maximum)",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO global crop-level tolerance guideline; response varies with stage, soil, climate and management. seed yield",
+          "source_ids": [
+            "SRC027"
+          ]
+        }
+      },
+      "organic_matter": {
+        "value": null,
+        "unit": "% by dry soil mass; test locally",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "rooting_depth_cm": {
+        "value": 50,
+        "unit": "cm",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC018"
+        ]
+      }
+    },
+    "water": {
+      "seasonal_requirement_mm": {
+        "minimum": {
+          "value": 500,
+          "unit": "mm per total growing period (net crop water need)",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC017"
+          ]
+        },
+        "maximum": {
+          "value": 700,
+          "unit": "mm per total growing period (net crop water need)",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC017"
+          ]
+        }
+      },
+      "irrigation_requirement": {
+        "value": "Calculate from ETc = ETo × Kc, effective rainfall, soil water storage and irrigation efficiency; do not treat seasonal ETc as gross irrigation volume",
+        "unit": "method",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "waterlogging_tolerance": {
+        "value": "Generally low except paddy rice; crop and stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "soil_moisture": {
+        "value": null,
+        "unit": "fraction of field capacity or volumetric water content; local sensor/soil calibration required",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "crop_coefficients": {
+        "initial": {
+          "value": 0.4,
+          "unit": "dimensionless Kc",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO-56 Table 12 standard conditions: non-stressed, well-managed crop, subhumid reference climate (RHmin≈45%, u2≈2 m/s). Values are not site-calibrated; adjust for local RHmin, wind speed, crop height, wetting frequency, plant density and harvest method. FAO-56 Table 12: groundnut/peanut values.",
+          "source_ids": [
+            "SRC030"
+          ]
+        },
+        "development": {
+          "value": null,
+          "unit": "dimensionless Kc; interpolate between Kc initial and Kc mid",
+          "data_type": "unknown",
+          "confidence": "low",
+          "region": "FAO-56 constructs the crop coefficient curve with Kc initial, Kc mid and Kc end; Kc during crop development is interpolated rather than assigned one universal fixed value.",
+          "source_ids": [
+            "SRC030"
+          ]
+        },
+        "mid_season": {
+          "value": 1.15,
+          "unit": "dimensionless Kc",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO-56 Table 12 standard conditions: non-stressed, well-managed crop, subhumid reference climate (RHmin≈45%, u2≈2 m/s). Values are not site-calibrated; adjust for local RHmin, wind speed, crop height, wetting frequency, plant density and harvest method. FAO-56 Table 12: groundnut/peanut values.",
+          "source_ids": [
+            "SRC030"
+          ]
+        },
+        "late_season": {
+          "value": 0.6,
+          "unit": "dimensionless Kc",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO-56 Table 12 standard conditions: non-stressed, well-managed crop, subhumid reference climate (RHmin≈45%, u2≈2 m/s). Values are not site-calibrated; adjust for local RHmin, wind speed, crop height, wetting frequency, plant density and harvest method. FAO-56 Table 12: groundnut/peanut values.",
+          "source_ids": [
+            "SRC030"
+          ]
+        }
+      }
+    },
+    "growth": {
+      "growing_period_days": {
+        "value": {
+          "min": 120,
+          "max": 180
+        },
+        "unit": "days",
+        "data_type": "crop_reference",
+        "confidence": "low_to_medium",
+        "region": "Historical Uzbekistan crop-level reference: about 180 days for varieties then in use; about 120 days possible for short-season varieties. FAO Crop Water Needs gives a separate generic 130–140 day reference. The difference likely reflects cultivar and methodology; neither source confirms the Salomat cultivar registered in 2006.",
+        "source_ids": [
+          "SRC017",
+          "SRC042"
+        ]
+      },
+      "growth_stages": [
+        "emergence",
+        "vegetative growth",
+        "flowering",
+        "pegging",
+        "pod development",
+        "seed filling",
+        "maturity and digging"
+      ],
+      "plant_height_cm": {
+        "value": null,
+        "unit": "cm",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "root_depth_cm": {
+        "value": 50,
+        "unit": "cm",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC018"
+        ]
+      }
+    },
+    "sowing": {
+      "season": {
+        "value": "spring",
+        "unit": "season",
+        "data_type": "regional_reference",
+        "confidence": "medium",
+        "region": "Uzbekistan crop-level historical reference: sowing in April, harvest in October; not a Salomat-specific calendar or current district schedule.",
+        "source_ids": [
+          "SRC042"
+        ]
+      },
+      "sowing_period": {
+        "value": "April; harvest generally reported in October in the historical Uzbekistan groundnut chapter.",
+        "unit": "calendar month",
+        "data_type": "regional_reference",
+        "confidence": "medium",
+        "region": "Uzbekistan crop-level historical reference (ICRISAT workshop chapter, 1999); actual dates vary by region, cultivar and season.",
+        "source_ids": [
+          "SRC042"
+        ]
+      },
+      "seeding_rate": {
+        "value": null,
+        "unit": "kg/ha seed; cultivar and seed-size dependent",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "plant_spacing_cm": {
+        "value": {
+          "min": 5,
+          "max": 10
+        },
+        "unit": "cm within row",
+        "data_type": "regional_reference",
+        "confidence": "medium",
+        "region": "Historical Uzbekistan groundnut practice; source reports 2–3 seeds per ridge at this within-row spacing. Not verified for Salomat or current mechanized systems.",
+        "source_ids": [
+          "SRC042"
+        ]
+      },
+      "row_spacing_cm": {
+        "value": {
+          "min": 70,
+          "max": 90
+        },
+        "unit": "cm between ridges/rows",
+        "data_type": "regional_reference",
+        "confidence": "medium",
+        "region": "Historical Uzbekistan groundnut practice reported in ICRISAT proceedings; not verified for Salomat or current machinery.",
+        "source_ids": [
+          "SRC042"
+        ]
+      }
+    },
+    "nutrients": {
+      "nitrogen": {
+        "value": null,
+        "unit": "kg N/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown: ICRISAT 1999 proceedings show conflicting general guidance (recommended basal NPK 40–40–20 kg/ha, but also report that farmers generally applied no fertilizer/FYM except variable N 30–100 kg/ha); field-specific soil testing is required.",
+        "source_ids": [
+          "SRC042"
+        ]
+      },
+      "phosphorus": {
+        "value": null,
+        "unit": "kg P2O5/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown: ICRISAT 1999 proceedings show conflicting general guidance (recommended basal NPK 40–40–20 kg/ha, but also report that farmers generally applied no fertilizer/FYM except variable N 30–100 kg/ha); field-specific soil testing is required.",
+        "source_ids": [
+          "SRC042"
+        ]
+      },
+      "potassium": {
+        "value": null,
+        "unit": "kg K2O/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown: ICRISAT 1999 proceedings show conflicting general guidance (recommended basal NPK 40–40–20 kg/ha, but also report that farmers generally applied no fertilizer/FYM except variable N 30–100 kg/ha); field-specific soil testing is required.",
+        "source_ids": [
+          "SRC042"
+        ]
+      },
+      "sulfur": {
+        "value": null,
+        "unit": "kg S/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown: the regional source does not give a sulfur rate; fertilizer prescription requires soil testing.",
+        "source_ids": []
+      },
+      "micronutrients": [
+        "calcium (pod zone)"
+      ]
+    },
+    "resistance": {
+      "drought": {
+        "value": "Low to medium drought sensitivity in FAO crop-water table.",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "heat": {
+        "value": "Upper ecological threshold is not a guarantee of yield under heat; reproductive-stage sensitivity must be checked",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "frost": {
+        "value": "Crop-level qualitative response; cultivar and growth stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "salinity": {
+        "value": "Moderately sensitive (MS) at crop-reference level. seed yield",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global FAO crop-level classification; not a specific tolerance test of this cultivar.",
+        "source_ids": [
+          "SRC027"
+        ]
+      },
+      "waterlogging": {
+        "value": "Generally low except paddy rice; crop and stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "diseases": [],
+      "pests": []
+    }
+  },
+  "productivity": {
+    "average_yield_t_ha": {
+      "value": null,
+      "unit": "t/ha",
+      "data_type": "unknown",
+      "confidence": "low",
+      "region": "Unknown",
+      "source_ids": []
+    },
+    "maximum_yield_t_ha": {
+      "value": null,
+      "unit": "t/ha",
+      "data_type": "unknown",
+      "confidence": "low",
+      "region": "Unknown",
+      "source_ids": []
+    },
+    "potential_yield_t_ha": {
+      "value": null,
+      "unit": "t/ha",
+      "data_type": "unknown",
+      "confidence": "low",
+      "region": "Unknown",
+      "source_ids": []
+    },
+    "thousand_seed_weight_g": {
+      "value": null,
+      "unit": "g per 1000 seeds",
+      "data_type": "unknown",
+      "confidence": "low",
+      "region": "Unknown",
+      "source_ids": []
+    },
+    "quality_parameters": {}
+  },
+  "data_quality": {
+    "overall_confidence": "low_to_medium",
+    "regional_validation": "Variety identity/registration is supported only to the extent stated in the cited variety records. Ecological thresholds, root depth, seasonal water need and Kc values are crop-level/global references, not cultivar-specific measurements in every Uzbek region. Numeric salinity thresholds are FAO crop-level guidelines and must not be interpreted as optimal field EC. Estimated sowing windows and locally tested values require district-level validation. Unknown values are intentionally not inferred. ICRISAT Uzbekistan groundnut chapter (workshop 1999, published 2001; SRC042) adds crop-level historic April–October calendar, 120–180 day cycle, and 70/90 cm ridge and 5–10 cm within-row spacing. These are not Salomat-specific or current district recommendations. Fertilizer values were not copied because the source contains conflicting recommended and observed practice. The 120–180 day historical local range differs from the 130–140 day generic FAO crop-water reference (SRC017); neither duration is confirmed for Salomat, so the conflict is preserved in the parameter metadata.",
+    "last_verified": "2026-12-17"
+  },
+  "sources": [
+    "SRC017",
+    "SRC018",
+    "SRC019",
+    "SRC021",
+    "SRC022",
+    "SRC027",
+    "SRC030",
+    "SRC042",
+    "SRC064"
+  ]
+}

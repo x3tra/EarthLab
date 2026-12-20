@@ -10,9 +10,8 @@ from tempfile import NamedTemporaryFile, TemporaryDirectory
 from threading import Lock
 from urllib.parse import urlencode
 
-import rasterio
 import requests
-from shapely.geometry import box, shape
+from shapely.geometry import shape
 
 from earthlab.soil import DEPTHS, LAYERS, soil_summary
 
@@ -34,12 +33,7 @@ def download(url):
     return response.content
 
 
-def acquire_soil(field, pilot, folder):
-    reference = pilot / "phh2o_0-5cm_mean.tif"
-    with rasterio.open(reference) as raster:
-        local = box(*raster.bounds).covers(field)
-    if local:
-        return soil_summary(field, pilot)
+def acquire_soil(field, folder):
     target = folder / "soil-inputs"
     if target.exists():
         return soil_summary(field, target)
@@ -83,41 +77,28 @@ def acquire_soil(field, pilot, folder):
         return result
 
 
-def acquire_weather(field, pilot, start, end):
+def acquire_weather(field, start, end):
     point = field.representative_point()
     until = min(end, date.today() - timedelta(days=5))
     if until < start:
         raise ValueError("Archived weather is unavailable for this season yet.")
-    # Reuse the documented nearby pilot query only for fields in its immediate vicinity.
-    local = (
-        box(60.49, 41.55, 60.52, 41.58).covers(field)
-        and start == date(2024, 10, 1)
-        and until == date(2025, 6, 30)
-    )
-    if local:
-        manifest = json.loads((pilot / "manifest.json").read_text())
-        data = (pilot / "weather.json").read_bytes()
-        if hashlib.sha256(data).hexdigest() != manifest["sha256"]["weather.json"]:
-            raise ValueError("Pilot weather checksum mismatch.")
-        url = manifest["urls"]["weather.json"]
-    else:
-        url = (
-            WEATHER
-            + "?"
-            + urlencode(
-                {
-                    "longitude": round(point.x, 5),
-                    "latitude": round(point.y, 5),
-                    "start_date": start,
-                    "end_date": until,
-                    "daily": "temperature_2m_min,temperature_2m_mean,temperature_2m_max,precipitation_sum",
-                    "models": "era5_land,era5",
-                    "timezone": "Asia/Tashkent",
-                    "elevation": "nan",
-                }
-            )
+    url = (
+        WEATHER
+        + "?"
+        + urlencode(
+            {
+                "longitude": round(point.x, 5),
+                "latitude": round(point.y, 5),
+                "start_date": start,
+                "end_date": until,
+                "daily": "temperature_2m_min,temperature_2m_mean,temperature_2m_max,precipitation_sum",
+                "models": "era5_land,era5",
+                "timezone": "Asia/Tashkent",
+                "elevation": "nan",
+            }
         )
-        data = download(url)
+    )
+    data = download(url)
     raw = json.loads(data)
     daily = raw["daily"]
     dates = [
@@ -134,8 +115,12 @@ def acquire_weather(field, pilot, start, end):
     }
 
 
-def collect(record, pilot, root):
-    key = hashlib.sha256(json.dumps(record, sort_keys=True).encode()).hexdigest()
+def field_key(record):
+    return hashlib.sha256(json.dumps(record, sort_keys=True).encode()).hexdigest()
+
+
+def collect(record, root):
+    key = field_key(record)
     folder = root / key
     if folder.is_symlink() or (folder / ".lock").is_symlink():
         raise ValueError("Field storage must stay within the configured cache.")
@@ -153,11 +138,10 @@ def collect(record, pilot, root):
                 continue
             try:
                 if source == "soil":
-                    result = acquire_soil(field, pilot, folder)
+                    result = acquire_soil(field, folder)
                 else:
                     result = acquire_weather(
                         field,
-                        pilot,
                         date.fromisoformat(record["season_start"]),
                         date.fromisoformat(record["season_end"]),
                     )
@@ -176,5 +160,11 @@ def collect(record, pilot, root):
             "status": "partial" if errors else "collected",
             "issues": errors,
         }
+        # Publish one portable review file after both acquisitions have finished.
+        report = {**record, "schema": "earthlab.field-report.v1", "collection": status}
+        for source in ("soil", "weather"):
+            path = folder / f"{source}.json"
+            report[source] = json.loads(path.read_text()) if path.exists() else None
+        write_json(folder / "field-report.json", report)
         write_json(folder / "status.json", status)
         return status

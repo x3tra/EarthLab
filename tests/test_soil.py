@@ -41,7 +41,7 @@ def test_partial_cells_and_missing_coverage():
 
 
 def test_pilot_report_reproduces_all_soil_layers():
-    pilot = Path(__file__).parents[1] / "pilot"
+    pilot = Path(__file__).parents[1] / "research/urgench"
     field = shape(json.loads((pilot / "window.geojson").read_text())["geometry"])
     report = soil_summary(field, pilot / "snapshot")
     saved = json.loads((pilot / "field-report.json").read_text())["soil"]

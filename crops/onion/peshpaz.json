@@ -1,0 +1,556 @@
+{
+  "database_version": "1.0.0",
+  "crop": {
+    "crop_id": "ONION",
+    "name": "Onion",
+    "scientific_name": "Allium cepa L.",
+    "category": "vegetable_bulb_crop",
+    "description": "Onion is a bulb crop; day length, temperature and moisture timing affect bulbing, curing and storage quality."
+  },
+  "variety": {
+    "variety_id": "UZ-ONION-PESHPAZ",
+    "name": "Peshpaz",
+    "country_of_origin": null,
+    "registration_year": null,
+    "growth_type": "Early onion",
+    "maturity": "Described by the Center of Seed Development in 2026 as early-ripening; no exact number of days or breeder/origin is stated there.",
+    "recommended_regions": [
+      "Local-market suitability stated by the Center of Seed Development; no region-specific registration list found in the cited page."
+    ]
+  },
+  "requirements": {
+    "climate": {
+      "temperature": {
+        "minimum": {
+          "value": 4,
+          "unit": "degC",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC025"
+          ]
+        },
+        "optimal": {
+          "value": {
+            "min": 12,
+            "max": 25
+          },
+          "unit": "degC",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC025"
+          ]
+        },
+        "maximum": {
+          "value": 30,
+          "unit": "degC",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC025"
+          ]
+        }
+      },
+      "growing_degree_days": {
+        "value": null,
+        "unit": "GDD (cultivar-specific base temperature and start/end phase not established)",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "FAO AquaCrop v7.2 Annex I does not provide a dedicated onion phenology/GDD table. Peshpaz cultivar base temperature and thermal-time requirement remain unconfirmed.",
+        "source_ids": [
+          "SRC064"
+        ]
+      },
+      "photoperiod": {
+        "value": null,
+        "unit": "photoperiod class",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Peer-reviewed Allium review classifies onion cultivars by short/intermediate/long photoperiod response and explains cultivar-dependent bulbing thresholds (SRC063). It does not identify Peshpaz as any one class. Do not infer its bulbing class from Uzbekistan latitude or from the word “early”.",
+        "source_ids": [
+          "SRC063"
+        ]
+      },
+      "frost_tolerance": {
+        "value": "Crop-level qualitative response; cultivar and growth stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "heat_tolerance": {
+        "value": "Upper ecological threshold is not a guarantee of yield under heat; reproductive-stage sensitivity must be checked",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "drought_tolerance": {
+        "value": "Medium to high drought sensitivity in FAO crop-water table.",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      }
+    },
+    "soil": {
+      "ph": {
+        "minimum": {
+          "value": 6.0,
+          "unit": "pH",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019",
+            "SRC020"
+          ]
+        },
+        "optimal": {
+          "value": {
+            "min": 6.0,
+            "max": 6.8
+          },
+          "unit": "pH",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019",
+            "SRC020"
+          ]
+        },
+        "maximum": {
+          "value": 8.4,
+          "unit": "pH",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019",
+            "SRC020"
+          ]
+        }
+      },
+      "texture": [
+        "loam",
+        "sandy loam",
+        "silt loam"
+      ],
+      "drainage": {
+        "value": "Well drained; shallow roots make aeration and uniform moisture important.",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "salinity_ec": {
+        "optimal": {
+          "value": null,
+          "unit": "dS/m ECe (saturated-paste extract)",
+          "data_type": "unknown",
+          "confidence": "low",
+          "region": "Unknown",
+          "source_ids": []
+        },
+        "maximum": {
+          "value": 1.2,
+          "unit": "dS/m ECe (threshold for onset of yield decline; not a target or absolute field maximum)",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO global crop-level tolerance guideline; response varies with stage, soil, climate and management. bulb yield; threshold is for bulb onions, not seed production.",
+          "source_ids": [
+            "SRC027"
+          ]
+        }
+      },
+      "organic_matter": {
+        "value": null,
+        "unit": "% by dry soil mass; test locally",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "rooting_depth_cm": {
+        "value": 40,
+        "unit": "cm",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC018"
+        ]
+      }
+    },
+    "water": {
+      "seasonal_requirement_mm": {
+        "minimum": {
+          "value": 350,
+          "unit": "mm per total growing period (net crop water need)",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC017"
+          ]
+        },
+        "maximum": {
+          "value": 550,
+          "unit": "mm per total growing period (net crop water need)",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC017"
+          ]
+        }
+      },
+      "irrigation_requirement": {
+        "value": "Calculate from ETc = ETo × Kc, effective rainfall, soil water storage and irrigation efficiency; do not treat seasonal ETc as gross irrigation volume",
+        "unit": "method",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "waterlogging_tolerance": {
+        "value": "Generally low except paddy rice; crop and stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "soil_moisture": {
+        "value": null,
+        "unit": "fraction of field capacity or volumetric water content; local sensor/soil calibration required",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "crop_coefficients": {
+        "initial": {
+          "value": 0.7,
+          "unit": "dimensionless Kc",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO-56 Table 12 standard conditions: non-stressed, well-managed crop, subhumid reference climate (RHmin≈45%, u2≈2 m/s). Values are not site-calibrated; adjust for local RHmin, wind speed, crop height, wetting frequency, plant density and harvest method. FAO-56 Table 12: dry bulb onion; small-vegetable group initial coefficient.",
+          "source_ids": [
+            "SRC030"
+          ]
+        },
+        "development": {
+          "value": null,
+          "unit": "dimensionless Kc; interpolate between Kc initial and Kc mid",
+          "data_type": "unknown",
+          "confidence": "low",
+          "region": "FAO-56 constructs the crop coefficient curve with Kc initial, Kc mid and Kc end; Kc during crop development is interpolated rather than assigned one universal fixed value.",
+          "source_ids": [
+            "SRC030"
+          ]
+        },
+        "mid_season": {
+          "value": 1.05,
+          "unit": "dimensionless Kc",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO-56 Table 12 standard conditions: non-stressed, well-managed crop, subhumid reference climate (RHmin≈45%, u2≈2 m/s). Values are not site-calibrated; adjust for local RHmin, wind speed, crop height, wetting frequency, plant density and harvest method. FAO-56 Table 12: dry bulb onion; small-vegetable group initial coefficient.",
+          "source_ids": [
+            "SRC030"
+          ]
+        },
+        "late_season": {
+          "value": 0.75,
+          "unit": "dimensionless Kc",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO-56 Table 12 standard conditions: non-stressed, well-managed crop, subhumid reference climate (RHmin≈45%, u2≈2 m/s). Values are not site-calibrated; adjust for local RHmin, wind speed, crop height, wetting frequency, plant density and harvest method. FAO-56 Table 12: dry bulb onion; small-vegetable group initial coefficient.",
+          "source_ids": [
+            "SRC030"
+          ]
+        }
+      }
+    },
+    "growth": {
+      "growing_period_days": {
+        "value": {
+          "min": 150,
+          "max": 210
+        },
+        "unit": "days (general dry-onion crop reference; not Peshpaz-specific)",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "FAO general dry-onion growth-period range; the Center calls Peshpaz early but provides no exact cultivar days.",
+        "source_ids": [
+          "SRC017",
+          "SRC009"
+        ]
+      },
+      "growth_stages": [
+        "seedling establishment",
+        "leaf development",
+        "bulb initiation",
+        "bulb enlargement",
+        "maturation and lodging",
+        "curing and storage"
+      ],
+      "plant_height_cm": {
+        "value": null,
+        "unit": "cm",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "root_depth_cm": {
+        "value": 40,
+        "unit": "cm",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC018"
+        ]
+      }
+    },
+    "sowing": {
+      "season": {
+        "value": "spring, summer–autumn and winter sowing systems",
+        "unit": "season",
+        "data_type": "regional_reference",
+        "confidence": "medium",
+        "region": "Uzbekistan Ministry of Agriculture 2026 guidance documents several onion sowing windows; exact system depends on product goal and region.",
+        "source_ids": [
+          "SRC037"
+        ]
+      },
+      "sowing_period": {
+        "value": "Spring: late February–early March is cited as early-spring field timing in Uzbek technical literature; the Ministry page does not specify exact spring dates. Summer–autumn: 15 August–1 September in northern regions, 15 August–10 September elsewhere. Winter: 1–15 November in northern regions, 15 November–15 December in southern and central regions.",
+        "unit": "calendar dates",
+        "data_type": "regional_reference",
+        "confidence": "medium",
+        "region": "Uzbekistan; summer–autumn and winter dates from Ministry of Agriculture guidance; late-February/early-March spring timing from an Andijan technical article. Not Peshpaz-specific; local region and production system govern.",
+        "source_ids": [
+          "SRC037",
+          "SRC059"
+        ]
+      },
+      "seeding_rate": {
+        "value": null,
+        "unit": "kg/ha seed; unresolved source discrepancy",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Not resolved for Peshpaz. Ministry of Agriculture (SRC037) prints 1.0–1.2 kg per 100 m² for spring and 1.4–1.6 kg per 100 m² for summer/autumn and winter (direct conversion 100–120 / 140–160 kg/ha). An Andijan technical article (SRC059) cites 10–12 kg/ha for spring and 14–16 kg/ha for autumn/winter; a 2024 Uzbekistan paper (SRC062) reports farmer practice around 15–22 kg/ha. The Ministry figures differ by roughly 10×; the rate must remain unresolved until the source units/method are clarified.",
+        "source_ids": [
+          "SRC037",
+          "SRC059",
+          "SRC062"
+        ]
+      },
+      "plant_spacing_cm": {
+        "value": null,
+        "unit": "cm within row",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "row_spacing_cm": {
+        "value": null,
+        "unit": "cm between rows",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      }
+    },
+    "nutrients": {
+      "nitrogen": {
+        "value": null,
+        "unit": "kg N/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "phosphorus": {
+        "value": null,
+        "unit": "kg P2O5/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "potassium": {
+        "value": null,
+        "unit": "kg K2O/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "sulfur": {
+        "value": null,
+        "unit": "kg S/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "micronutrients": []
+    },
+    "resistance": {
+      "drought": {
+        "value": "Medium to high drought sensitivity in FAO crop-water table.",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "heat": {
+        "value": "Upper ecological threshold is not a guarantee of yield under heat; reproductive-stage sensitivity must be checked",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "frost": {
+        "value": "Crop-level qualitative response; cultivar and growth stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "salinity": {
+        "value": "Sensitive (S) at crop-reference level. bulb yield; threshold is for bulb onions, not seed production.",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global FAO crop-level classification; not a specific tolerance test of this cultivar.",
+        "source_ids": [
+          "SRC027"
+        ]
+      },
+      "waterlogging": {
+        "value": "Generally low except paddy rice; crop and stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "diseases": [],
+      "pests": []
+    }
+  },
+  "productivity": {
+    "average_yield_t_ha": {
+      "value": null,
+      "unit": "t/ha",
+      "data_type": "unknown",
+      "confidence": "low",
+      "region": "Unknown",
+      "source_ids": []
+    },
+    "maximum_yield_t_ha": {
+      "value": null,
+      "unit": "t/ha",
+      "data_type": "unknown",
+      "confidence": "low",
+      "region": "Unknown",
+      "source_ids": []
+    },
+    "potential_yield_t_ha": {
+      "value": null,
+      "unit": "t/ha",
+      "data_type": "unknown",
+      "confidence": "low",
+      "region": "Unknown",
+      "source_ids": []
+    },
+    "thousand_seed_weight_g": {
+      "value": {
+        "min": 3.79,
+        "max": 3.83
+      },
+      "unit": "g per 1000 seeds",
+      "data_type": "regional_reference",
+      "confidence": "low",
+      "region": "Uzbekistan onion-seed reference measured for Sumbula, Istiqbol and Zafar in SRC062; this is a regional multi-variety observation, not a measurement for Peshpaz and not a seed-lot specification.",
+      "source_ids": [
+        "SRC062"
+      ]
+    },
+    "quality_parameters": {
+      "faostat_national_yield_2024_t_ha": {
+        "value": 28.9,
+        "unit": "t/ha (Onions and shallots, dry (excluding dehydrated); national harvested-area yield)",
+        "data_type": "regional_reference",
+        "confidence": "medium",
+        "region": "Uzbekistan 2024, FAOSTAT item 403. Combined commodity includes shallots.",
+        "source_ids": [
+          "SRC060",
+          "SRC044",
+          "SRC066"
+        ]
+      }
+    }
+  },
+  "data_quality": {
+    "overall_confidence": "medium",
+    "regional_validation": "Variety identity/registration is supported only to the extent stated in the cited variety records. Ecological thresholds, root depth, seasonal water need and Kc values are crop-level/global references, not cultivar-specific measurements in every Uzbek region. Numeric salinity thresholds are FAO crop-level guidelines and must not be interpreted as optimal field EC. Estimated sowing windows and locally tested values require district-level validation. Unknown values are intentionally not inferred. Peshpaz photoperiod class is not identified. Onion seed rate remains null because the Ministry per-100 m² figures (SRC037), the 10–16 kg/ha literature rates (SRC059), and the 15–22 kg/ha observed farmer-practice report (SRC062) are not reconciled.",
+    "last_verified": "2026-12-17"
+  },
+  "sources": [
+    "SRC009",
+    "SRC017",
+    "SRC018",
+    "SRC019",
+    "SRC020",
+    "SRC025",
+    "SRC027",
+    "SRC030",
+    "SRC037",
+    "SRC044",
+    "SRC059",
+    "SRC060",
+    "SRC061",
+    "SRC062",
+    "SRC063",
+    "SRC064",
+    "SRC066"
+  ]
+}

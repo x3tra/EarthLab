@@ -1,0 +1,637 @@
+{
+  "database_version": "1.0.0",
+  "crop": {
+    "crop_id": "COTTON",
+    "name": "Cotton",
+    "scientific_name": "Gossypium hirsutum L.",
+    "category": "industrial_fibre_crop",
+    "description": "Cotton is a long-season irrigated crop in Uzbekistan; heat, irrigation scheduling and soil salinity management are important."
+  },
+  "variety": {
+    "variety_id": "UZ-COTTON-BUXORO-102",
+    "name": "Buxoro-102",
+    "country_of_origin": "Uzbekistan",
+    "registration_year": 2006,
+    "growth_type": "Upland cotton",
+    "maturity": "115–124 days (official catalog)",
+    "recommended_regions": [
+      "Karakalpakstan",
+      "Khorezm",
+      "Navoi",
+      "Bukhara",
+      "Jizzakh",
+      "Samarkand",
+      "Kashkadarya",
+      "Surkhandarya",
+      "Syrdarya",
+      "Namangan"
+    ]
+  },
+  "requirements": {
+    "climate": {
+      "temperature": {
+        "minimum": {
+          "value": 15,
+          "unit": "degC",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        },
+        "optimal": {
+          "value": {
+            "min": 25,
+            "max": 35
+          },
+          "unit": "degC",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        },
+        "maximum": {
+          "value": 40,
+          "unit": "degC",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        }
+      },
+      "growing_degree_days": {
+        "value": {
+          "min": 1210,
+          "max": 2080
+        },
+        "unit": "GDD (base 12°C; upper threshold 35°C; FAO AquaCrop reference phenology)",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global FAO AquaCrop v7.2 model reference; not cultivar-specific and not field-calibrated for Uzbekistan. Cotton, generic AquaCrop model reference: sowing-to-emergence 10–80 GDD plus emergence-to-maturity 1,200–2,000 GDD. Total 1,210–2,080 GDD. Not Buxoro-102-specific; model parameters are cultivar/environment dependent and not locally calibrated for this profile.",
+        "source_ids": [
+          "SRC064"
+        ]
+      },
+      "photoperiod": {
+        "value": null,
+        "unit": "photoperiod class",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "frost_tolerance": {
+        "value": "Crop-level qualitative response; cultivar and growth stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "heat_tolerance": {
+        "value": "Upper ecological threshold is not a guarantee of yield under heat; reproductive-stage sensitivity must be checked",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "drought_tolerance": {
+        "value": "Low drought sensitivity in FAO crop-water table, but yield still depends on timely irrigation.",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      }
+    },
+    "soil": {
+      "ph": {
+        "minimum": {
+          "value": 5.5,
+          "unit": "pH",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        },
+        "optimal": {
+          "value": {
+            "min": 6.0,
+            "max": 7.5
+          },
+          "unit": "pH",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        },
+        "maximum": {
+          "value": 8.5,
+          "unit": "pH",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        }
+      },
+      "texture": [
+        "deep loam",
+        "silt loam",
+        "alluvial loam"
+      ],
+      "drainage": {
+        "value": "Deep, well-drained profile; avoid waterlogging and manage salt accumulation.",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "salinity_ec": {
+        "optimal": {
+          "value": null,
+          "unit": "dS/m ECe (saturated-paste extract)",
+          "data_type": "unknown",
+          "confidence": "low",
+          "region": "Unknown",
+          "source_ids": []
+        },
+        "maximum": {
+          "value": 7.7,
+          "unit": "dS/m ECe (threshold for onset of yield decline; not a target or absolute field maximum)",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO global crop-level tolerance guideline; response varies with stage, soil, climate and management. seed-cotton yield",
+          "source_ids": [
+            "SRC027"
+          ]
+        }
+      },
+      "organic_matter": {
+        "value": null,
+        "unit": "% by dry soil mass; test locally",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "rooting_depth_cm": {
+        "value": 100,
+        "unit": "cm",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC018"
+        ]
+      }
+    },
+    "water": {
+      "seasonal_requirement_mm": {
+        "minimum": {
+          "value": 700,
+          "unit": "mm per total growing period (net crop water need)",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC017"
+          ]
+        },
+        "maximum": {
+          "value": 1300,
+          "unit": "mm per total growing period (net crop water need)",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC017"
+          ]
+        }
+      },
+      "irrigation_requirement": {
+        "value": "Calculate from ETc = ETo × Kc, effective rainfall, soil water storage and irrigation efficiency; do not treat seasonal ETc as gross irrigation volume",
+        "unit": "method",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "waterlogging_tolerance": {
+        "value": "Generally low except paddy rice; crop and stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "soil_moisture": {
+        "value": null,
+        "unit": "fraction of field capacity or volumetric water content; local sensor/soil calibration required",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "crop_coefficients": {
+        "initial": {
+          "value": 0.35,
+          "unit": "dimensionless Kc",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO-56 Table 12 standard conditions: non-stressed, well-managed crop, subhumid reference climate (RHmin≈45%, u2≈2 m/s). Values are not site-calibrated; adjust for local RHmin, wind speed, crop height, wetting frequency, plant density and harvest method. FAO-56 Table 12: fibre crop initial and cotton mid/end ranges.",
+          "source_ids": [
+            "SRC030"
+          ]
+        },
+        "development": {
+          "value": null,
+          "unit": "dimensionless Kc; interpolate between Kc initial and Kc mid",
+          "data_type": "unknown",
+          "confidence": "low",
+          "region": "FAO-56 constructs the crop coefficient curve with Kc initial, Kc mid and Kc end; Kc during crop development is interpolated rather than assigned one universal fixed value.",
+          "source_ids": [
+            "SRC030"
+          ]
+        },
+        "mid_season": {
+          "value": {
+            "min": 1.15,
+            "max": 1.2
+          },
+          "unit": "dimensionless Kc (range in FAO-56 Table 12)",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO-56 Table 12 standard conditions: non-stressed, well-managed crop, subhumid reference climate (RHmin≈45%, u2≈2 m/s). Values are not site-calibrated; adjust for local RHmin, wind speed, crop height, wetting frequency, plant density and harvest method. FAO-56 Table 12: fibre crop initial and cotton mid/end ranges.",
+          "source_ids": [
+            "SRC030"
+          ]
+        },
+        "late_season": {
+          "value": {
+            "min": 0.5,
+            "max": 0.7
+          },
+          "unit": "dimensionless Kc; range depends on harvest and/or management conditions",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO-56 Table 12 standard conditions: non-stressed, well-managed crop, subhumid reference climate (RHmin≈45%, u2≈2 m/s). Values are not site-calibrated; adjust for local RHmin, wind speed, crop height, wetting frequency, plant density and harvest method. FAO-56 Table 12: fibre crop initial and cotton mid/end ranges.",
+          "source_ids": [
+            "SRC030"
+          ]
+        }
+      }
+    },
+    "growth": {
+      "growing_period_days": {
+        "value": {
+          "min": 115,
+          "max": 124
+        },
+        "unit": "days",
+        "data_type": "variety_specific",
+        "confidence": "high",
+        "region": "Buxoro-102; Uzbekistan",
+        "source_ids": [
+          "SRC004"
+        ]
+      },
+      "growth_stages": [
+        "emergence",
+        "vegetative growth",
+        "square formation",
+        "flowering",
+        "boll formation",
+        "boll filling",
+        "boll opening and harvest"
+      ],
+      "plant_height_cm": {
+        "value": {
+          "min": 100,
+          "max": 110
+        },
+        "unit": "cm",
+        "data_type": "variety_specific",
+        "confidence": "high",
+        "region": "Buxoro-102 official cultivar description in the Center of Seed Development catalog.",
+        "source_ids": [
+          "SRC004"
+        ]
+      },
+      "root_depth_cm": {
+        "value": 100,
+        "unit": "cm",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC018"
+        ]
+      }
+    },
+    "sowing": {
+      "season": {
+        "value": "spring",
+        "unit": "season",
+        "data_type": "regional_reference",
+        "confidence": "medium",
+        "region": "Uzbekistan cotton sowing is primarily in spring; Khorezm local recommendation and historic province calendar give late March–April windows.",
+        "source_ids": [
+          "SRC051",
+          "SRC052"
+        ]
+      },
+      "sowing_period": {
+        "value": "Indicative provincial windows: Bukhara 1–15 April; Samarkand 5–20 April; Kashkadarya and Surkhandarya 25 March–10 April; Khorezm 10–25 April; Tashkent 5–15 April. In Khorezm, the local recommendation is to sow when soil at 5 cm depth is at least 14°C for five consecutive days.",
+        "unit": "calendar timing",
+        "data_type": "regional_reference",
+        "confidence": "medium",
+        "region": "Province-level historic regional calendar and a Khorezm-specific soil-temperature rule; not a variety-specific date and current conditions may shift it.",
+        "source_ids": [
+          "SRC051",
+          "SRC052"
+        ]
+      },
+      "seeding_rate": {
+        "value": null,
+        "unit": "kg/ha seed; cultivar and seed-size dependent",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "plant_spacing_cm": {
+        "value": null,
+        "unit": "cm within row",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "row_spacing_cm": {
+        "value": null,
+        "unit": "cm between rows",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      }
+    },
+    "nutrients": {
+      "nitrogen": {
+        "value": null,
+        "unit": "kg N/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "phosphorus": {
+        "value": null,
+        "unit": "kg P2O5/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "potassium": {
+        "value": null,
+        "unit": "kg K2O/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "sulfur": {
+        "value": null,
+        "unit": "kg S/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "micronutrients": []
+    },
+    "resistance": {
+      "drought": {
+        "value": "Low drought sensitivity in FAO crop-water table, but yield still depends on timely irrigation.",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "heat": {
+        "value": "Upper ecological threshold is not a guarantee of yield under heat; reproductive-stage sensitivity must be checked",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "frost": {
+        "value": "Crop-level qualitative response; cultivar and growth stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "salinity": {
+        "value": "Tolerant (T) at crop-reference level. seed-cotton yield",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global FAO crop-level classification; not a specific tolerance test of this cultivar.",
+        "source_ids": [
+          "SRC027"
+        ]
+      },
+      "waterlogging": {
+        "value": "Generally low except paddy rice; crop and stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "diseases": [],
+      "pests": []
+    }
+  },
+  "productivity": {
+    "average_yield_t_ha": {
+      "value": 3.05,
+      "unit": "t/ha seed cotton (Uzbekistan national average, 2024; not lint)",
+      "data_type": "regional_reference",
+      "confidence": "high",
+      "region": "National average over cotton cultivars in 2024; official SDG figure 30.5 c/ha, also agrees with FAOSTAT QCL 3.05 t/ha. Not Buxoro-102-specific.",
+      "source_ids": [
+        "SRC043",
+        "SRC044"
+      ]
+    },
+    "maximum_yield_t_ha": {
+      "value": null,
+      "unit": "t/ha",
+      "data_type": "unknown",
+      "confidence": "low",
+      "region": "Unknown",
+      "source_ids": []
+    },
+    "potential_yield_t_ha": {
+      "value": null,
+      "unit": "t/ha",
+      "data_type": "unknown",
+      "confidence": "low",
+      "region": "Unknown",
+      "source_ids": []
+    },
+    "thousand_seed_weight_g": {
+      "value": {
+        "min": 123,
+        "max": 130
+      },
+      "unit": "g per 1000 seeds",
+      "data_type": "variety_specific",
+      "confidence": "high",
+      "region": "Buxoro-102; official cultivar description",
+      "source_ids": [
+        "SRC004"
+      ]
+    },
+    "quality_parameters": {
+      "lint_yield_percent": {
+        "value": 36.8,
+        "unit": "% lint outturn",
+        "data_type": "variety_specific",
+        "confidence": "high",
+        "region": "Buxoro-102; official cultivar description",
+        "source_ids": [
+          "SRC004"
+        ]
+      },
+      "seed_cotton_weight_per_boll": {
+        "value": 7.4,
+        "unit": "g/boll",
+        "data_type": "variety_specific",
+        "confidence": "high",
+        "region": "Buxoro-102; official cultivar description",
+        "source_ids": [
+          "SRC004"
+        ]
+      },
+      "fiber_length_uhml_in": {
+        "value": {
+          "min": 1.08,
+          "max": 1.12
+        },
+        "unit": "inches UHML",
+        "data_type": "variety_specific",
+        "confidence": "high",
+        "region": "Buxoro-102 official cultivar description.",
+        "source_ids": [
+          "SRC004"
+        ]
+      },
+      "fiber_strength_gf_tex": {
+        "value": 26.5,
+        "unit": "gf/tex",
+        "data_type": "variety_specific",
+        "confidence": "high",
+        "region": "Buxoro-102 official cultivar description.",
+        "source_ids": [
+          "SRC004"
+        ]
+      },
+      "micronaire": {
+        "value": {
+          "min": 4.3,
+          "max": 4.4
+        },
+        "unit": "micronaire index",
+        "data_type": "variety_specific",
+        "confidence": "high",
+        "region": "Buxoro-102 official cultivar description.",
+        "source_ids": [
+          "SRC004"
+        ]
+      },
+      "staple_code": {
+        "value": 34.1,
+        "unit": "staple code",
+        "data_type": "variety_specific",
+        "confidence": "high",
+        "region": "Buxoro-102 official cultivar description.",
+        "source_ids": [
+          "SRC004"
+        ]
+      },
+      "faostat_national_yield_2024_t_ha": {
+        "value": 3.05,
+        "unit": "t/ha (seed cotton (raw seed-cotton equivalent); national harvested-area yield)",
+        "data_type": "regional_reference",
+        "confidence": "medium",
+        "region": "National 2024 FAOSTAT (secondary reproduction of QCL; SRC060, with dataset metadata in SRC044) seed-cotton yield across varieties; not lint yield and not Buxoro-102-specific.",
+        "source_ids": [
+          "SRC060",
+          "SRC044",
+          "SRC066"
+        ]
+      }
+    }
+  },
+  "data_quality": {
+    "overall_confidence": "medium",
+    "regional_validation": "Variety identity/registration is supported only to the extent stated in the cited variety records. Ecological thresholds, root depth, seasonal water need and Kc values are crop-level/global references, not cultivar-specific measurements in every Uzbek region. Numeric salinity thresholds are FAO crop-level guidelines and must not be interpreted as optimal field EC. Estimated sowing windows and locally tested values require district-level validation. Unknown values are intentionally not inferred.",
+    "last_verified": "2026-12-17"
+  },
+  "sources": [
+    "SRC004",
+    "SRC017",
+    "SRC018",
+    "SRC019",
+    "SRC021",
+    "SRC027",
+    "SRC030",
+    "SRC043",
+    "SRC044",
+    "SRC051",
+    "SRC052",
+    "SRC060",
+    "SRC064",
+    "SRC066"
+  ]
+}

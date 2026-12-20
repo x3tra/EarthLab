@@ -1,3 +1,7 @@
-# Pilot and prototype tests
+# Inventory tests
 
-`uv run --frozen python -m pytest -q` verifies the GIS snapshot and FastAPI demo, including polygon failures, missing measurements, budget equality and invalid plans. With [the local server](../src/earthlab/README.md) running at 127.0.0.1:8015 and Google Chrome installed, run `uv run --with playwright python tests/planner_browser.py`. This separate headless check blocks Esri to exercise local imagery, draws and saves a custom field, reopens it after reload and tests scenario changes at four viewport widths. It uses temporary browser contexts.
+Run `uv run --frozen python -m pytest -q` from the repository root. The suite checks both validation scripts from a different working directory and compares the current profiles with the generated evidence inventory. Negative tests edit disposable copies under pytest’s temporary directory. The [inventory guide](../data/crop_catalog/README.md) describes regeneration and data sources.
+
+## Pilot and prototype
+
+The same pytest command verifies the GIS snapshot and FastAPI demo, including polygon failures, missing measurements, budget equality and invalid plans. With [the local server](../src/earthlab/README.md) running at 127.0.0.1:8015 and Google Chrome installed, run `uv run --with playwright python tests/planner_browser.py`. This separate headless check blocks Esri to exercise local imagery, draws and saves a custom field, reopens it after reload and tests scenario changes at four viewport widths. It uses temporary browser contexts.

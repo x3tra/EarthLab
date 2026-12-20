@@ -11,4 +11,13 @@ wheels/
 
 # environments
 .env
-.earthlab-fields/
+
+# llm instrucitons
+STATUS.md
+AGENT.md
+
+
+/.worktrees/
+/.local/
+/environmental_data/fields
+.DS_Store

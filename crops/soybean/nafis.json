@@ -1,0 +1,667 @@
+{
+  "database_version": "1.0.0",
+  "crop": {
+    "crop_id": "SOYBEAN",
+    "name": "Soybean",
+    "scientific_name": "Glycine max (L.) Merr.",
+    "category": "legume_oilseed_crop",
+    "description": "Soybean is a pulse and oilseed crop; effective nodulation by compatible Bradyrhizobium supports biological nitrogen fixation."
+  },
+  "variety": {
+    "variety_id": "UZ-SOYBEAN-NAFIS",
+    "name": "Nafis",
+    "country_of_origin": "Uzbekistan",
+    "registration_year": 2012,
+    "growth_type": "Soybean",
+    "maturity": "The 2023 Uzbek varietal description reports a growing period of 115–120 days; it does not assign a more specific early/mid/late maturity class.",
+    "recommended_regions": [
+      "Tashkent region (State Register 2024)"
+    ]
+  },
+  "requirements": {
+    "climate": {
+      "temperature": {
+        "minimum": {
+          "value": 10,
+          "unit": "degC",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        },
+        "optimal": {
+          "value": {
+            "min": 20,
+            "max": 30
+          },
+          "unit": "degC",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        },
+        "maximum": {
+          "value": 38,
+          "unit": "degC",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        }
+      },
+      "growing_degree_days": {
+        "value": {
+          "min": 2150,
+          "max": 3300
+        },
+        "unit": "GDD (base 5°C; upper threshold 30°C; FAO AquaCrop reference phenology)",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global FAO AquaCrop v7.2 model reference; not cultivar-specific and not field-calibrated for Uzbekistan. Soybean, generic AquaCrop model reference: sowing-to-emergence 150–300 GDD plus emergence-to-maturity 2,000–3,000 GDD. Total 2,150–3,300 GDD. Not Nafis-specific; the local 115–120-day cultivar description remains the more direct Nafis maturity source.",
+        "source_ids": [
+          "SRC064"
+        ]
+      },
+      "photoperiod": {
+        "value": null,
+        "unit": "photoperiod class",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "frost_tolerance": {
+        "value": "Crop-level qualitative response; cultivar and growth stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "heat_tolerance": {
+        "value": "Upper ecological threshold is not a guarantee of yield under heat; reproductive-stage sensitivity must be checked",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "drought_tolerance": {
+        "value": "Low to medium drought sensitivity in FAO crop-water table; critical reproductive stages need moisture.",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      }
+    },
+    "soil": {
+      "ph": {
+        "minimum": {
+          "value": 5.5,
+          "unit": "pH",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        },
+        "optimal": {
+          "value": {
+            "min": 6.0,
+            "max": 7.0
+          },
+          "unit": "pH",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        },
+        "maximum": {
+          "value": 7.8,
+          "unit": "pH",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        }
+      },
+      "texture": [
+        "loam",
+        "silt loam",
+        "clay loam"
+      ],
+      "drainage": {
+        "value": "Well drained; sensitive to prolonged waterlogging.",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "salinity_ec": {
+        "optimal": {
+          "value": null,
+          "unit": "dS/m ECe (saturated-paste extract)",
+          "data_type": "unknown",
+          "confidence": "low",
+          "region": "Unknown",
+          "source_ids": []
+        },
+        "maximum": {
+          "value": 5.0,
+          "unit": "dS/m ECe (threshold for onset of yield decline; not a target or absolute field maximum)",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO global crop-level tolerance guideline; response varies with stage, soil, climate and management. seed yield",
+          "source_ids": [
+            "SRC027"
+          ]
+        }
+      },
+      "organic_matter": {
+        "value": null,
+        "unit": "% by dry soil mass; test locally",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "rooting_depth_cm": {
+        "value": 60,
+        "unit": "cm",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC018"
+        ]
+      }
+    },
+    "water": {
+      "seasonal_requirement_mm": {
+        "minimum": {
+          "value": 450,
+          "unit": "mm per total growing period (net crop water need)",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC017"
+          ]
+        },
+        "maximum": {
+          "value": 700,
+          "unit": "mm per total growing period (net crop water need)",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC017"
+          ]
+        }
+      },
+      "irrigation_requirement": {
+        "value": "Calculate from ETc = ETo × Kc, effective rainfall, soil water storage and irrigation efficiency; do not treat seasonal ETc as gross irrigation volume",
+        "unit": "method",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "waterlogging_tolerance": {
+        "value": "Generally low except paddy rice; crop and stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "soil_moisture": {
+        "value": null,
+        "unit": "fraction of field capacity or volumetric water content; local sensor/soil calibration required",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "crop_coefficients": {
+        "initial": {
+          "value": 0.4,
+          "unit": "dimensionless Kc",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO-56 Table 12 standard conditions: non-stressed, well-managed crop, subhumid reference climate (RHmin≈45%, u2≈2 m/s). Values are not site-calibrated; adjust for local RHmin, wind speed, crop height, wetting frequency, plant density and harvest method. FAO-56 Table 12: soybean values.",
+          "source_ids": [
+            "SRC030"
+          ]
+        },
+        "development": {
+          "value": null,
+          "unit": "dimensionless Kc; interpolate between Kc initial and Kc mid",
+          "data_type": "unknown",
+          "confidence": "low",
+          "region": "FAO-56 constructs the crop coefficient curve with Kc initial, Kc mid and Kc end; Kc during crop development is interpolated rather than assigned one universal fixed value.",
+          "source_ids": [
+            "SRC030"
+          ]
+        },
+        "mid_season": {
+          "value": 1.15,
+          "unit": "dimensionless Kc",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO-56 Table 12 standard conditions: non-stressed, well-managed crop, subhumid reference climate (RHmin≈45%, u2≈2 m/s). Values are not site-calibrated; adjust for local RHmin, wind speed, crop height, wetting frequency, plant density and harvest method. FAO-56 Table 12: soybean values.",
+          "source_ids": [
+            "SRC030"
+          ]
+        },
+        "late_season": {
+          "value": 0.5,
+          "unit": "dimensionless Kc",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO-56 Table 12 standard conditions: non-stressed, well-managed crop, subhumid reference climate (RHmin≈45%, u2≈2 m/s). Values are not site-calibrated; adjust for local RHmin, wind speed, crop height, wetting frequency, plant density and harvest method. FAO-56 Table 12: soybean values.",
+          "source_ids": [
+            "SRC030"
+          ]
+        }
+      }
+    },
+    "growth": {
+      "growing_period_days": {
+        "value": {
+          "min": 115,
+          "max": 120
+        },
+        "unit": "days (growing period; source does not specify the start convention)",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Nafis cultivar description in a 2023 Uzbekistan soybean research paper; not a national multi-region trial.",
+        "source_ids": [
+          "SRC058"
+        ]
+      },
+      "growth_stages": [
+        "germination",
+        "vegetative growth",
+        "branching",
+        "flowering",
+        "pod formation",
+        "seed filling",
+        "maturity"
+      ],
+      "plant_height_cm": {
+        "value": {
+          "min": 145,
+          "max": 150
+        },
+        "unit": "cm",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Nafis cultivar description; height varies with growing conditions.",
+        "source_ids": [
+          "SRC058"
+        ]
+      },
+      "root_depth_cm": {
+        "value": 60,
+        "unit": "cm",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC018"
+        ]
+      }
+    },
+    "sowing": {
+      "season": {
+        "value": "spring main crop; a second crop after winter wheat is possible",
+        "unit": "season",
+        "data_type": "regional_reference",
+        "confidence": "medium",
+        "region": "TSAU Uzbekistan guidance: main crop when soil reaches 12–15°C (usually second–third decade of April); possible second crop up to 20 July after wheat.",
+        "source_ids": [
+          "SRC040"
+        ]
+      },
+      "sowing_period": {
+        "value": "The study compared 1 April, 15 April and 1 May; among tested treatments, Nafis yielded 3.45 t/ha at 15 April and 375,000 viable seeds/ha.",
+        "unit": "calendar dates and trial context",
+        "data_type": "regional_reference",
+        "confidence": "medium",
+        "region": "Qarshi-area 2024 journal publication describing its first trial year; not a nationwide sowing prescription.",
+        "source_ids": [
+          "SRC032"
+        ]
+      },
+      "seeding_rate": {
+        "value": {
+          "min": 325,
+          "max": 400
+        },
+        "unit": "thousand viable seeds/ha (tested rates; not kg/ha)",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Nafis tested in a Qarshi-area field experiment; 325, 350, 375 and 400 thousand viable seeds/ha were compared.",
+        "source_ids": [
+          "SRC032"
+        ]
+      },
+      "plant_spacing_cm": {
+        "value": null,
+        "unit": "cm within row",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "row_spacing_cm": {
+        "value": "60, 70 or 90",
+        "unit": "cm between rows; alternative spacings cited in the general guide",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "General Uzbekistan soybean guidance; not Nafis-specific; local machinery, moisture and density determine choice.",
+        "source_ids": [
+          "SRC040"
+        ]
+      }
+    },
+    "nutrients": {
+      "nitrogen": {
+        "value": null,
+        "unit": "kg N/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "phosphorus": {
+        "value": null,
+        "unit": "kg P2O5/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "potassium": {
+        "value": null,
+        "unit": "kg K2O/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "sulfur": {
+        "value": null,
+        "unit": "kg S/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "micronutrients": [
+        "molybdenum (where deficient; nodulation support)"
+      ]
+    },
+    "resistance": {
+      "drought": {
+        "value": "Low to medium drought sensitivity in FAO crop-water table; critical reproductive stages need moisture.",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "heat": {
+        "value": "Upper ecological threshold is not a guarantee of yield under heat; reproductive-stage sensitivity must be checked",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "frost": {
+        "value": "Crop-level qualitative response; cultivar and growth stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "salinity": {
+        "value": "Moderately tolerant (MT) at crop-reference level. seed yield",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global FAO crop-level classification; not a specific tolerance test of this cultivar.",
+        "source_ids": [
+          "SRC027"
+        ]
+      },
+      "waterlogging": {
+        "value": "Generally low except paddy rice; crop and stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "diseases": [],
+      "pests": []
+    }
+  },
+  "productivity": {
+    "average_yield_t_ha": {
+      "value": null,
+      "unit": "t/ha",
+      "data_type": "unknown",
+      "confidence": "low",
+      "region": "Unknown",
+      "source_ids": []
+    },
+    "maximum_yield_t_ha": {
+      "value": 3.45,
+      "unit": "t/ha (34.5 q/ha; highest Nafis treatment mean in one reported trial)",
+      "data_type": "variety_specific",
+      "confidence": "medium",
+      "region": "Qarshi-area trial: 15 April sowing and 375,000 viable seeds/ha. This is an observed local treatment result, not national maximum or genetic potential.",
+      "source_ids": [
+        "SRC032"
+      ]
+    },
+    "potential_yield_t_ha": {
+      "value": null,
+      "unit": "t/ha",
+      "data_type": "unknown",
+      "confidence": "low",
+      "region": "Unknown",
+      "source_ids": []
+    },
+    "thousand_seed_weight_g": {
+      "value": {
+        "min": 165,
+        "max": 175
+      },
+      "unit": "g per 1000 seeds",
+      "data_type": "variety_specific",
+      "confidence": "medium",
+      "region": "Nafis cultivar description in a 2023 Uzbekistan research paper.",
+      "source_ids": [
+        "SRC058"
+      ]
+    },
+    "quality_parameters": {
+      "lower_pod_insertion_height_cm": {
+        "value": {
+          "min": 14,
+          "max": 16
+        },
+        "unit": "cm above soil surface",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Nafis cultivar description; source summary, not a site-specific 2026 measurement.",
+        "source_ids": [
+          "SRC058"
+        ]
+      },
+      "branches_per_plant": {
+        "value": {
+          "min": 2,
+          "max": 4
+        },
+        "unit": "branches/plant",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Nafis cultivar description.",
+        "source_ids": [
+          "SRC058"
+        ]
+      },
+      "pods_per_plant": {
+        "value": {
+          "min": 120,
+          "max": 130
+        },
+        "unit": "pods/plant",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Nafis cultivar description.",
+        "source_ids": [
+          "SRC058"
+        ]
+      },
+      "seeds_per_pod": {
+        "value": {
+          "min": 2,
+          "max": 4
+        },
+        "unit": "seeds/pod",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Nafis cultivar description.",
+        "source_ids": [
+          "SRC058"
+        ]
+      },
+      "grain_protein_content_percent": {
+        "value": {
+          "min": 40,
+          "max": 41
+        },
+        "unit": "% of grain mass",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Nafis cultivar description.",
+        "source_ids": [
+          "SRC058"
+        ]
+      },
+      "grain_oil_content_percent": {
+        "value": {
+          "min": 25,
+          "max": 27
+        },
+        "unit": "% of grain mass",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Nafis cultivar description.",
+        "source_ids": [
+          "SRC058"
+        ]
+      },
+      "reported_grain_yield_under_favourable_conditions_t_ha": {
+        "value": {
+          "min": 3.0,
+          "max": 3.2
+        },
+        "unit": "t/ha grain",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Reported for Nafis under favourable conditions; not national average, replicated yield potential or guaranteed farm yield.",
+        "source_ids": [
+          "SRC058"
+        ]
+      },
+      "reported_green_biomass_yield_under_favourable_conditions_t_ha": {
+        "value": {
+          "min": 25,
+          "max": 30
+        },
+        "unit": "t/ha green biomass",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Reported for Nafis under favourable conditions; not dry grain yield.",
+        "source_ids": [
+          "SRC058"
+        ]
+      },
+      "faostat_national_yield_2024_t_ha": {
+        "value": 4.33,
+        "unit": "t/ha (soybean grain; national harvested-area yield)",
+        "data_type": "regional_reference",
+        "confidence": "medium",
+        "region": "National 2024 FAOSTAT (secondary reproduction of QCL; SRC060, with dataset metadata in SRC044) soybean yield across varieties; not Nafis-specific.",
+        "source_ids": [
+          "SRC060",
+          "SRC044",
+          "SRC066"
+        ]
+      }
+    }
+  },
+  "data_quality": {
+    "overall_confidence": "medium",
+    "regional_validation": "Variety identity/registration is supported only to the extent stated in the cited variety records. Ecological thresholds, root depth, seasonal water need and Kc values are crop-level/global references, not cultivar-specific measurements in every Uzbek region. Numeric salinity thresholds are FAO crop-level guidelines and must not be interpreted as optimal field EC. Estimated sowing windows and locally tested values require district-level validation. Unknown values are intentionally not inferred. A 2023 Uzbek research article adds cultivar-reference traits for Nafis (115–120 days, 145–150 cm, 165–175 g thousand-seed weight and reported yield under favourable conditions); these are not a national yield average.",
+    "last_verified": "2026-12-17"
+  },
+  "sources": [
+    "SRC006",
+    "SRC017",
+    "SRC018",
+    "SRC019",
+    "SRC021",
+    "SRC022",
+    "SRC027",
+    "SRC030",
+    "SRC032",
+    "SRC040",
+    "SRC044",
+    "SRC058",
+    "SRC060",
+    "SRC064",
+    "SRC066"
+  ]
+}

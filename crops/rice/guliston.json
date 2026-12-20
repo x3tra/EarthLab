@@ -1,0 +1,577 @@
+{
+  "database_version": "1.0.0",
+  "crop": {
+    "crop_id": "RICE",
+    "name": "Rice",
+    "scientific_name": "Oryza sativa L.",
+    "category": "cereal",
+    "description": "Paddy rice is grown under managed water conditions; flood-water management and field levelling are central to production."
+  },
+  "variety": {
+    "variety_id": "UZ-RICE-GULISTON",
+    "name": "Guliston",
+    "country_of_origin": "Uzbekistan (selected at the Karakalpak Research Station; 2020 article)",
+    "registration_year": 2019,
+    "growth_type": "Paddy rice; ultra-early cultivar",
+    "maturity": "Ultra-early; 90–100 days in the 2020 regional cultivar description. The source does not define whether count begins at sowing or emergence.",
+    "recommended_regions": [
+      "Karakalpakstan (State Register 2024 region code 1; 2020 cultivar article says zoned there from 2019)"
+    ]
+  },
+  "requirements": {
+    "climate": {
+      "temperature": {
+        "minimum": {
+          "value": 16,
+          "unit": "degC",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        },
+        "optimal": {
+          "value": {
+            "min": 25,
+            "max": 35
+          },
+          "unit": "degC",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        },
+        "maximum": {
+          "value": 38,
+          "unit": "degC",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        }
+      },
+      "growing_degree_days": {
+        "value": {
+          "min": 1535,
+          "max": 2100
+        },
+        "unit": "GDD (base 8°C; upper threshold 30°C; FAO AquaCrop reference phenology)",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global FAO AquaCrop v7.2 model reference; not cultivar-specific and not field-calibrated for Uzbekistan. Transplanted, puddled, flooded paddy-rice AquaCrop reference: transplanting-to-recovery 35–100 GDD plus recovery-to-maturity 1,500–2,000 GDD. Total 1,535–2,100 GDD from transplanting, not from seed sowing. FAO calibration is only for flooded paddy rice, with minimum overall/geographical calibration and no calibration under water stress. Not Guliston-specific.",
+        "source_ids": [
+          "SRC064"
+        ]
+      },
+      "photoperiod": {
+        "value": null,
+        "unit": "photoperiod class",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "frost_tolerance": {
+        "value": "Crop-level qualitative response; cultivar and growth stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "heat_tolerance": {
+        "value": "Upper ecological threshold is not a guarantee of yield under heat; reproductive-stage sensitivity must be checked",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "drought_tolerance": {
+        "value": "High sensitivity to water shortage under paddy management (FAO).",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      }
+    },
+    "soil": {
+      "ph": {
+        "minimum": {
+          "value": 4.5,
+          "unit": "pH",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        },
+        "optimal": {
+          "value": {
+            "min": 5.0,
+            "max": 6.5
+          },
+          "unit": "pH",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        },
+        "maximum": {
+          "value": 8.0,
+          "unit": "pH",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        }
+      },
+      "texture": [
+        "clay",
+        "clay loam",
+        "heavy loam"
+      ],
+      "drainage": {
+        "value": "Low permeability / puddled field is commonly used; controlled bunding and drainage are required.",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "salinity_ec": {
+        "optimal": {
+          "value": null,
+          "unit": "dS/m ECe (saturated-paste extract)",
+          "data_type": "unknown",
+          "confidence": "low",
+          "region": "Unknown",
+          "source_ids": []
+        },
+        "maximum": {
+          "value": 3.0,
+          "unit": "dS/m EC of soil water in flooded paddy (NOT ECe)",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO global paddy-rice threshold; applies to soil water while submerged, not saturated-paste extract. Less tolerant during seedling stage.",
+          "source_ids": [
+            "SRC027"
+          ]
+        }
+      },
+      "organic_matter": {
+        "value": null,
+        "unit": "% by dry soil mass; test locally",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "rooting_depth_cm": {
+        "value": 50,
+        "unit": "cm",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC018"
+        ]
+      }
+    },
+    "water": {
+      "seasonal_requirement_mm": {
+        "minimum": {
+          "value": 450,
+          "unit": "mm per total growing period (net crop water need; not gross irrigation)",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO global paddy-rice seasonal crop-water need; excludes local seepage/percolation, puddling losses and conveyance losses.",
+          "source_ids": [
+            "SRC017"
+          ]
+        },
+        "maximum": {
+          "value": 700,
+          "unit": "mm per total growing period (net crop water need; not gross irrigation)",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO global paddy-rice seasonal crop-water need; excludes local seepage/percolation, puddling losses and conveyance losses.",
+          "source_ids": [
+            "SRC017"
+          ]
+        }
+      },
+      "irrigation_requirement": {
+        "value": "Calculate from ETc = ETo × Kc, effective rainfall, soil water storage and irrigation efficiency; do not treat seasonal ETc as gross irrigation volume",
+        "unit": "method",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "waterlogging_tolerance": {
+        "value": "Generally low except paddy rice; crop and stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "soil_moisture": {
+        "value": null,
+        "unit": "fraction of field capacity or volumetric water content; local sensor/soil calibration required",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "crop_coefficients": {
+        "initial": {
+          "value": 1.15,
+          "unit": "dimensionless Kc",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO-56 Table 12 standard conditions: non-stressed, well-managed crop, subhumid reference climate (RHmin≈45%, u2≈2 m/s). Values are not site-calibrated; adjust for local RHmin, wind speed, crop height, wetting frequency, plant density and harvest method. FAO-56 Table 12 and Table 14: paddy rice; initial coefficient adjusted for arid/semi-arid climate and moderate wind. End range depends on dry vs fresh harvest.",
+          "source_ids": [
+            "SRC030"
+          ]
+        },
+        "development": {
+          "value": null,
+          "unit": "dimensionless Kc; interpolate between Kc initial and Kc mid",
+          "data_type": "unknown",
+          "confidence": "low",
+          "region": "FAO-56 constructs the crop coefficient curve with Kc initial, Kc mid and Kc end; Kc during crop development is interpolated rather than assigned one universal fixed value.",
+          "source_ids": [
+            "SRC030"
+          ]
+        },
+        "mid_season": {
+          "value": 1.2,
+          "unit": "dimensionless Kc",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO-56 Table 12 standard conditions: non-stressed, well-managed crop, subhumid reference climate (RHmin≈45%, u2≈2 m/s). Values are not site-calibrated; adjust for local RHmin, wind speed, crop height, wetting frequency, plant density and harvest method. FAO-56 Table 12 and Table 14: paddy rice; initial coefficient adjusted for arid/semi-arid climate and moderate wind. End range depends on dry vs fresh harvest.",
+          "source_ids": [
+            "SRC030"
+          ]
+        },
+        "late_season": {
+          "value": {
+            "min": 0.6,
+            "max": 0.9
+          },
+          "unit": "dimensionless Kc; range depends on harvest and/or management conditions",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO-56 Table 12 standard conditions: non-stressed, well-managed crop, subhumid reference climate (RHmin≈45%, u2≈2 m/s). Values are not site-calibrated; adjust for local RHmin, wind speed, crop height, wetting frequency, plant density and harvest method. FAO-56 Table 12 and Table 14: paddy rice; initial coefficient adjusted for arid/semi-arid climate and moderate wind. End range depends on dry vs fresh harvest.",
+          "source_ids": [
+            "SRC030"
+          ]
+        }
+      }
+    },
+    "growth": {
+      "growing_period_days": {
+        "value": {
+          "min": 90,
+          "max": 100
+        },
+        "unit": "days (source does not specify start/end convention)",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Guliston rice cultivar description; zoned in Karakalpakstan. Not a nationwide crop-cycle value.",
+        "source_ids": [
+          "SRC029",
+          "SRC022"
+        ]
+      },
+      "growth_stages": [
+        "seedling establishment",
+        "tillering",
+        "panicle initiation",
+        "booting",
+        "heading and flowering",
+        "grain filling",
+        "maturity"
+      ],
+      "plant_height_cm": {
+        "value": {
+          "min": 85,
+          "max": 90
+        },
+        "unit": "cm",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Guliston rice cultivar description, AGRO ILM 2020.",
+        "source_ids": [
+          "SRC029"
+        ]
+      },
+      "root_depth_cm": {
+        "value": 50,
+        "unit": "cm",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "FAO rice crop root-depth reference; not a Guliston measurement.",
+        "source_ids": [
+          "SRC018"
+        ]
+      }
+    },
+    "sowing": {
+      "season": {
+        "value": "Late spring / early summer",
+        "unit": "season",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Guliston local cultivar description; main crop sowing in the second decade of May to 1 June; repeated crop after winter wheat is a separate window.",
+        "source_ids": [
+          "SRC029"
+        ]
+      },
+      "sowing_period": {
+        "value": "Main crop: second decade of May to 1 June. Repeated crop after winter wheat: up to 20–23 June. Article reports a 5–7 day longer growth period when sowing is delayed.",
+        "unit": "calendar timing",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Regional Guliston rice recommendations in AGRO ILM 2020; verify exact dates locally.",
+        "source_ids": [
+          "SRC029"
+        ]
+      },
+      "seeding_rate": {
+        "value": {
+          "min": 6,
+          "max": 7
+        },
+        "unit": "million soaked seeds/ha (not kg/ha)",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Main sowing recommendation in Guliston article; after winter wheat the article reports about 7 million seeds/ha.",
+        "source_ids": [
+          "SRC029"
+        ]
+      },
+      "plant_spacing_cm": {
+        "value": null,
+        "unit": "cm within row",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "row_spacing_cm": {
+        "value": null,
+        "unit": "cm between rows",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      }
+    },
+    "nutrients": {
+      "nitrogen": {
+        "value": null,
+        "unit": "kg N/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "phosphorus": {
+        "value": null,
+        "unit": "kg P2O5/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "potassium": {
+        "value": null,
+        "unit": "kg K2O/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "sulfur": {
+        "value": null,
+        "unit": "kg S/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "micronutrients": []
+    },
+    "resistance": {
+      "drought": {
+        "value": "High sensitivity to water shortage under paddy management (FAO).",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "heat": {
+        "value": "Upper ecological threshold is not a guarantee of yield under heat; reproductive-stage sensitivity must be checked",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "frost": {
+        "value": "Crop-level qualitative response; cultivar and growth stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "salinity": {
+        "value": "Sensitive (S) at crop-reference level. EC of soil water while paddy is submerged, NOT saturated-paste ECe; rice is especially sensitive at seedling stage.",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global FAO crop-level classification; not a specific tolerance test of this cultivar.",
+        "source_ids": [
+          "SRC027"
+        ]
+      },
+      "waterlogging": {
+        "value": "Generally low except paddy rice; crop and stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "diseases": [],
+      "pests": []
+    }
+  },
+  "productivity": {
+    "average_yield_t_ha": {
+      "value": null,
+      "unit": "t/ha",
+      "data_type": "unknown",
+      "confidence": "low",
+      "region": "No reliable national mean yield for Guliston found; do not substitute the reported potential yield.",
+      "source_ids": [
+        "SRC029"
+      ]
+    },
+    "maximum_yield_t_ha": {
+      "value": null,
+      "unit": "t/ha",
+      "data_type": "unknown",
+      "confidence": "low",
+      "region": "Reported local trial/potential values are not a verified cultivar maximum across trials and environments.",
+      "source_ids": [
+        "SRC029"
+      ]
+    },
+    "potential_yield_t_ha": {
+      "value": {
+        "min": 8.5,
+        "max": 9.0
+      },
+      "unit": "t/ha (source-reported potential at optimal sowing time)",
+      "data_type": "variety_specific",
+      "confidence": "medium",
+      "region": "Guliston article reports 85–90 q/ha at optimal main-crop sowing; after winter wheat 45–55 q/ha. These are source-reported potential/context values, not a national average or guaranteed farm result.",
+      "source_ids": [
+        "SRC029"
+      ]
+    },
+    "thousand_seed_weight_g": {
+      "value": {
+        "min": 30,
+        "max": 31
+      },
+      "unit": "g per 1000 grains",
+      "data_type": "variety_specific",
+      "confidence": "medium",
+      "region": "Guliston cultivar description in AGRO ILM 2020.",
+      "source_ids": [
+        "SRC029"
+      ]
+    },
+    "quality_parameters": {
+      "faostat_national_yield_2024_t_ha": {
+        "value": 8.39,
+        "unit": "t/ha (paddy rice (unmilled, with husk); national harvested-area yield)",
+        "data_type": "regional_reference",
+        "confidence": "medium",
+        "region": "National 2024 FAOSTAT (secondary reproduction of QCL; SRC060, with dataset metadata in SRC044) paddy-rice yield across varieties; not Guliston-specific. It differs from the Uzbekistan SDG infographic value 3.65 t/ha converted from 36.5 c/ha; definitions are not reconciled.",
+        "source_ids": [
+          "SRC060",
+          "SRC044",
+          "SRC066"
+        ]
+      },
+      "national_sdg_yield_2024_t_ha": {
+        "value": 3.65,
+        "unit": "t/ha (rice; national statistic, converted from centners/ha)",
+        "data_type": "regional_reference",
+        "confidence": "medium",
+        "region": "Uzbekistan National SDG infographic reports 36.5 centners/ha; converted to 3.65 t/ha. The infographic does not specify in enough detail whether the commodity basis matches FAOSTAT paddy rice 8.39 t/ha.",
+        "source_ids": [
+          "SRC043"
+        ]
+      }
+    }
+  },
+  "data_quality": {
+    "overall_confidence": "medium",
+    "regional_validation": "Guliston is a Karakalpakstan-zoned rice cultivar with an official 2024 register record. Phenology, height, grain mass and yield are from a regional 2020 cultivar article; water and salinity coefficients are global FAO references, not local calibrations.",
+    "last_verified": "2026-12-17"
+  },
+  "sources": [
+    "SRC017",
+    "SRC018",
+    "SRC019",
+    "SRC022",
+    "SRC027",
+    "SRC029",
+    "SRC030",
+    "SRC043",
+    "SRC044",
+    "SRC060",
+    "SRC064",
+    "SRC066"
+  ]
+}

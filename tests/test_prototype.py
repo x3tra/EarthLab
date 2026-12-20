@@ -20,7 +20,12 @@ def demo():
 def test_pilot(demo):
     assert client.get("/").status_code == 200
     assert demo["ha"] == pytest.approx(14.823866)
-    assert demo["snapshot"] == {"ph": 7.5, "rain": 74, "temp": 11.7}
+    assert demo["snapshot"] == {
+        "land_cover": "Cropland",
+        "ph": 7.53,
+        "rain": 74,
+        "temp": 11.7,
+    }
     assert client.post("/area", json=demo).json()["ha"] == demo["ha"]
 
 
@@ -74,8 +79,17 @@ def test_export_uses_selected_field_and_current_plan(demo):
     report = response.json()
     assert report["boundary"]["coordinates"] == [[*points, points[0]]]
     assert report["season_end"] == "2027-06-30"
-    assert report["soil"]["snapshot_field_fraction"] == 0
-    assert all(layer["mean"] is None for layer in report["soil"]["layers"])
+    assert report["soil"] is None and report["weather"] is None
     assert report["budget_uzs"] == 0 and report["salinity_ece_ds_m"] is None
     expected = client.post("/compare", json=plan).json()
     assert report["sample_comparison"]["crops"] == expected["crops"]
+
+
+def test_optional_example_missing(monkeypatch, tmp_path):
+    from earthlab import prototype
+
+    monkeypatch.setattr(prototype, "EXAMPLE", tmp_path / "uninstalled.json")
+    assert client.get("/demo").status_code == 404
+    assert client.get("/").status_code == 200
+    points = [[60.5, 41.56], [60.502, 41.56], [60.502, 41.563]]
+    assert client.post("/area", json={"points": points}).status_code == 200
