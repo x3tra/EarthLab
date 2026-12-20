@@ -137,6 +137,8 @@ def acquire_weather(field, pilot, start, end):
 def collect(record, pilot, root):
     key = hashlib.sha256(json.dumps(record, sort_keys=True).encode()).hexdigest()
     folder = root / key
+    if folder.is_symlink() or (folder / ".lock").is_symlink():
+        raise ValueError("Field storage must stay within the configured cache.")
     folder.mkdir(parents=True, exist_ok=True)
     field = shape(record["boundary"])
     with LOCKS[int(key[:2], 16) % len(LOCKS)], (folder / ".lock").open("a") as lockfile:

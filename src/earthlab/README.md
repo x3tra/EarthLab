@@ -34,7 +34,7 @@ also includes the same illustrative comparison returned by POST /compare.
 
 POST /field-data accepts points and season. The server stores field.json,
 soil.json, weather.json and status.json under .earthlab-fields/<field_id>/.
-Set EARTHLAB_FIELD_CACHE to use another persistent directory. Use a POSIX
+EARTHLAB_FIELD_CACHE can select a subdirectory inside this checkout. Relative paths resolve from the checkout root. Paths that resolve outside it are rejected before writing. Use a POSIX
 filesystem supporting file locks and atomic renames. Soil files from a remote
 request are stored under soil-inputs/ with request URLs and SHA-256 hashes.
 Pilot soil uses the versioned rasters in pilot/snapshot. Weather includes the

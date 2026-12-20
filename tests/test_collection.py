@@ -1,6 +1,10 @@
 """Verify durable server acquisition, retry behavior and source reuse."""
 
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import pytest
 from urllib.parse import parse_qs, urlsplit
 
 import requests
@@ -10,8 +14,14 @@ from earthlab import collection
 from earthlab.prototype import PILOT, app
 
 
-def test_remote_collection_and_retry(tmp_path, monkeypatch):
-    monkeypatch.setenv("EARTHLAB_FIELD_CACHE", str(tmp_path))
+@pytest.fixture
+def cache():
+    with TemporaryDirectory(dir=PILOT.parent) as name:
+        yield Path(name)
+
+
+def test_remote_collection_and_retry(cache, monkeypatch):
+    monkeypatch.setenv("EARTHLAB_FIELD_CACHE", str(cache))
     calls = []
     fail_weather = True
 
@@ -33,7 +43,7 @@ def test_remote_collection_and_retry(tmp_path, monkeypatch):
     }
     first = client.post("/field-data", json=plan).json()
     assert first["status"] == "partial" and "weather" in first["issues"]
-    folder = tmp_path / first["field_id"]
+    folder = cache / first["field_id"]
     assert (folder / "soil-inputs/manifest.json").is_file()
     assert len(json.loads((folder / "soil.json").read_text())["layers"]) == 20
     assert not (folder / "weather.json").exists()
@@ -45,3 +55,15 @@ def test_remote_collection_and_retry(tmp_path, monkeypatch):
     assert json.loads((folder / "weather.json").read_text())["complete"]
     assert client.post("/field-data", json=plan).json() == second
     assert len(calls) == 22
+
+@pytest.mark.parametrize("location", ["../outside", "/tmp", "linked"])
+def test_field_cache_rejects_external_paths(location, cache, monkeypatch):
+    if location == "linked":
+        link = cache / "linked"
+        link.symlink_to(PILOT.parent.parent, target_is_directory=True)
+        location = str(link)
+    monkeypatch.setenv("EARTHLAB_FIELD_CACHE", location)
+    client = TestClient(app)
+    response = client.post("/field-data", json=client.get("/demo").json())
+    assert response.status_code == 500
+    assert "inside the project" in response.json()["detail"]

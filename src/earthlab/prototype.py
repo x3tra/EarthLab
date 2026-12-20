@@ -182,7 +182,8 @@ def collect_field(plan: CollectionInput):
         date(year, 10, 1),
         date(year + 1, 6, 30),
     )
-    root = Path(
-        os.environ.get("EARTHLAB_FIELD_CACHE", PILOT.parent / ".earthlab-fields")
-    )
+    project = PILOT.parent.resolve()
+    root = (project / os.environ.get("EARTHLAB_FIELD_CACHE", ".earthlab-fields")).resolve()
+    if project not in root.parents:
+        raise HTTPException(500, "The field cache must be inside the project.")
     return collect(record, PILOT / "snapshot", root)
