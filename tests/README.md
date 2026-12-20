@@ -10,3 +10,7 @@ The M4 suite covers all 17 readiness records, conflicting bounds, exact limits,
 water scenarios, incomplete inputs, crop ordering and cache isolation. The browser
 check exercises the real pilot analysis and JSON download, disabled crops,
 the separate fictional comparison and a saved polygon with mocked downloads.
+
+Run `uv run --with playwright python tests/catalog_browser.py` against the planner
+to check stale API responses, readable failure messages and successful catalogue
+loading at four widths. Set PLANNER_URL to test another server port.
