@@ -4,7 +4,7 @@ Start from the repository root with::
 
     uv run --frozen uvicorn earthlab.prototype:app --port 8015
 
-GET /demo reads the saved Urgench polygon and GIS snapshot. POST /area checks
+GET /demo opens the optional single-file Urgench example. POST /area checks
 a WGS84 polygon and returns hectares. POST /compare evaluates sample water,
 salinity and budget inputs. Crop thresholds and financial inputs are fictional
 examples and must not be used as agricultural recommendations.
@@ -16,19 +16,19 @@ from datetime import date
 from pathlib import Path
 from typing import Annotated, Literal
 
-import rasterio
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from shapely.geometry import Polygon
 
-from earthlab.collection import collect
+from earthlab.collection import collect, field_key
 from earthlab.field_report import area_hectares, field_record
-from earthlab.soil import soil_summary
+from earthlab.weather import summarize_weather
 
 WEB = Path(__file__).with_name("web")
-PILOT = Path(__file__).resolve().parents[2] / "pilot"
+PROJECT = Path(__file__).resolve().parents[2]
+EXAMPLE = PROJECT / "pilot/urgench-example.json"
 app = FastAPI(title="EarthLab prototype")
 app.mount("/static", StaticFiles(directory=WEB), name="static")
 Longitude = Annotated[float, Field(ge=55, le=74)]
@@ -64,28 +64,44 @@ def area(field: Boundary):
 
 @app.get("/demo")
 def demo():
-    points = json.loads((PILOT / "window.geojson").read_text())["geometry"][
-        "coordinates"
-    ][0][:-1]
-    plan = Plan(
-        points=points, season="2024", water=4500, budget=150000000, salinity=3.5
-    )
-    data = PILOT / "snapshot"
-    weather = json.loads((data / "weather.json").read_text())["daily"]
-    center = Polygon(points).centroid.coords[0]
-    with rasterio.open(data / "phh2o_0-5cm_mean.tif") as src:
-        ph = int(next(src.sample([center]))[0])
+    if not EXAMPLE.is_file():
+        raise HTTPException(404, "The optional Urgench example is not installed.")
+    example = json.loads(EXAMPLE.read_text())
     return {
         "name": "Urgench pilot field",
-        **plan.model_dump(),
-        **area(plan),
+        "points": example["boundary"]["geometry"]["coordinates"][0][:-1],
+        "season": example["season_start"][:4],
+        "ha": example["area_ha"],
+        **example["sample_inputs"],
         "snapshot": {
-            "ph": ph / 10 if ph > 0 else None,
-            "rain": round(sum(weather["precipitation_sum_era5"])),
-            "temp": round(
-                sum(weather["temperature_2m_mean_era5_land"]) / len(weather["time"]), 1
-            ),
+            **snapshot(example["soil"], example["weather"], example),
+            "land_cover": example["land_cover"],
         },
+    }
+
+
+def snapshot(soil, weather, record):
+    top = next(
+        (
+            v["mean"]
+            for v in (soil or {}).get("layers", [])
+            if v["property"] == "phh2o" and v["depth_cm"] == "0-5"
+        ),
+        None,
+    )
+    seasonal = {}
+    if weather:
+        seasonal = summarize_weather(
+            weather["data"],
+            date.fromisoformat(record["season_start"]),
+            date.fromisoformat(record["season_end"]),
+        )["seasonal"]
+    temperature = seasonal.get("mean_temperature_c")
+    rain = seasonal.get("precipitation_mm")
+    return {
+        "ph": round(top, 2) if top is not None else None,
+        "temp": round(temperature, 1) if temperature is not None else None,
+        "rain": round(rain) if rain is not None else None,
     }
 
 
@@ -148,7 +164,8 @@ def export_field(plan: ExportPlan):
         schema="earthlab.planner-export.v1",
         budget_uzs=plan.budget,
         salinity_ece_ds_m=plan.salinity,
-        soil=soil_summary(Polygon(ring), PILOT / "snapshot"),
+        soil=stored_source(plan, "soil"),
+        weather=stored_source(plan, "weather"),
         sample_comparison=None,
     )
     if plan.water is not None and plan.budget is not None:
@@ -171,18 +188,37 @@ class CollectionInput(Boundary):
     season: Literal["2024", "2025", "2026"]
 
 
-@app.post("/field-data")
-def collect_field(plan: CollectionInput):
-    """Persist field and season GIS inputs independently of editable farm inputs."""
+def cache_root():
+    root = (
+        PROJECT / os.environ.get("EARTHLAB_FIELD_CACHE", "environmental_data/fields")
+    ).resolve()
+    if PROJECT not in root.parents:
+        raise HTTPException(500, "The field cache must be inside the project.")
+    return root
+
+
+def record_for(plan):
     area(plan)
     ring = [list(point) for point in plan.points]
     year = int(plan.season)
-    record = field_record(
+    return field_record(
         {"type": "Polygon", "coordinates": [[*ring, ring[0]]]},
         date(year, 10, 1),
         date(year + 1, 6, 30),
     )
-    root = Path(
-        os.environ.get("EARTHLAB_FIELD_CACHE", PILOT.parent / ".earthlab-fields")
-    )
-    return collect(record, PILOT / "snapshot", root)
+
+
+def stored_source(plan, source):
+    path = cache_root() / field_key(record_for(plan)) / f"{source}.json"
+    return json.loads(path.read_text()) if path.is_file() else None
+
+
+@app.post("/field-data")
+def collect_field(plan: CollectionInput):
+    record = record_for(plan)
+    status = collect(record, cache_root())
+    weather = stored_source(plan, "weather")
+    return {
+        **status,
+        "snapshot": snapshot(stored_source(plan, "soil"), weather, record),
+    }

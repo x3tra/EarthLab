@@ -1,0 +1,615 @@
+{
+  "database_version": "1.0.0",
+  "crop": {
+    "crop_id": "TOMATO",
+    "name": "Tomato",
+    "scientific_name": "Solanum lycopersicum L.",
+    "category": "vegetable_fruit_crop",
+    "description": "Tomato is a warm-season fruit vegetable; stable moisture, pollination conditions and calcium/potassium nutrition influence marketable fruit yield."
+  },
+  "variety": {
+    "variety_id": "UZ-TOMATO-BOHODIR",
+    "name": "Bohodir",
+    "country_of_origin": "Uzbekistan (2019 Uzbek research publication labels Bohodir as UZ; the breeder/institute and exact registration year are not stated in the available evidence)",
+    "registration_year": null,
+    "growth_type": "Open-field / vegetable tomato (exact type not confirmed from list)",
+    "maturity": "Mid-season in the 2019 Uzbek vegetable-research conference description; a 2021 Samarkand study grouped Bohodir among early/medium-early cultivars for a repeated-crop context. Exact cultivar duration is not reported; retain the context-dependent maturity difference.",
+    "recommended_regions": []
+  },
+  "requirements": {
+    "climate": {
+      "temperature": {
+        "minimum": {
+          "value": 7,
+          "unit": "degC",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC025"
+          ]
+        },
+        "optimal": {
+          "value": {
+            "min": 20,
+            "max": 27
+          },
+          "unit": "degC",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC025"
+          ]
+        },
+        "maximum": {
+          "value": 35,
+          "unit": "degC",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC025"
+          ]
+        }
+      },
+      "growing_degree_days": {
+        "value": null,
+        "unit": "GDD (cultivar-specific base temperature and start/end phase not established)",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "FAO AquaCrop v7.2 tomato parameters are calibrated for processing tomato. Bohodir is described in the Uzbek sources as a table/fresh-market cultivar; no direct evidence establishes equivalence, so processing-tomato GDD is not transferred.",
+        "source_ids": [
+          "SRC064"
+        ]
+      },
+      "photoperiod": {
+        "value": null,
+        "unit": "photoperiod class",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "frost_tolerance": {
+        "value": "Crop-level qualitative response; cultivar and growth stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "heat_tolerance": {
+        "value": "Upper ecological threshold is not a guarantee of yield under heat; reproductive-stage sensitivity must be checked",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "drought_tolerance": {
+        "value": "Medium to high sensitivity to water shortage during flowering and fruit filling.",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      }
+    },
+    "soil": {
+      "ph": {
+        "minimum": {
+          "value": 5.5,
+          "unit": "pH",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019",
+            "SRC020"
+          ]
+        },
+        "optimal": {
+          "value": {
+            "min": 6.0,
+            "max": 6.8
+          },
+          "unit": "pH",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019",
+            "SRC020"
+          ]
+        },
+        "maximum": {
+          "value": 7.3,
+          "unit": "pH",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019",
+            "SRC020"
+          ]
+        }
+      },
+      "texture": [
+        "sandy loam",
+        "loam",
+        "silt loam"
+      ],
+      "drainage": {
+        "value": "Well drained; avoid waterlogging and large fluctuations in root-zone moisture.",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "salinity_ec": {
+        "optimal": {
+          "value": null,
+          "unit": "dS/m ECe (saturated-paste extract)",
+          "data_type": "unknown",
+          "confidence": "low",
+          "region": "Unknown",
+          "source_ids": []
+        },
+        "maximum": {
+          "value": 2.5,
+          "unit": "dS/m ECe (threshold for onset of yield decline; not a target or absolute field maximum)",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO global crop-level tolerance guideline; response varies with stage, soil, climate and management. fruit yield",
+          "source_ids": [
+            "SRC027"
+          ]
+        }
+      },
+      "organic_matter": {
+        "value": null,
+        "unit": "% by dry soil mass; test locally",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "rooting_depth_cm": {
+        "value": 40,
+        "unit": "cm",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC018"
+        ]
+      }
+    },
+    "water": {
+      "seasonal_requirement_mm": {
+        "minimum": {
+          "value": 400,
+          "unit": "mm per total growing period (net crop water need)",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC017"
+          ]
+        },
+        "maximum": {
+          "value": 800,
+          "unit": "mm per total growing period (net crop water need)",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC017"
+          ]
+        }
+      },
+      "irrigation_requirement": {
+        "value": "Calculate from ETc = ETo × Kc, effective rainfall, soil water storage and irrigation efficiency; do not treat seasonal ETc as gross irrigation volume",
+        "unit": "method",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "waterlogging_tolerance": {
+        "value": "Generally low except paddy rice; crop and stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "soil_moisture": {
+        "value": null,
+        "unit": "fraction of field capacity or volumetric water content; local sensor/soil calibration required",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "crop_coefficients": {
+        "initial": {
+          "value": 0.6,
+          "unit": "dimensionless Kc",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO-56 Table 12 standard conditions: non-stressed, well-managed crop, subhumid reference climate (RHmin≈45%, u2≈2 m/s). Values are not site-calibrated; adjust for local RHmin, wind speed, crop height, wetting frequency, plant density and harvest method. FAO-56 Table 12: tomato; Kc end range reflects harvest/wetting conditions.",
+          "source_ids": [
+            "SRC030"
+          ]
+        },
+        "development": {
+          "value": null,
+          "unit": "dimensionless Kc; interpolate between Kc initial and Kc mid",
+          "data_type": "unknown",
+          "confidence": "low",
+          "region": "FAO-56 constructs the crop coefficient curve with Kc initial, Kc mid and Kc end; Kc during crop development is interpolated rather than assigned one universal fixed value.",
+          "source_ids": [
+            "SRC030"
+          ]
+        },
+        "mid_season": {
+          "value": 1.15,
+          "unit": "dimensionless Kc",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO-56 Table 12 standard conditions: non-stressed, well-managed crop, subhumid reference climate (RHmin≈45%, u2≈2 m/s). Values are not site-calibrated; adjust for local RHmin, wind speed, crop height, wetting frequency, plant density and harvest method. FAO-56 Table 12: tomato; Kc end range reflects harvest/wetting conditions.",
+          "source_ids": [
+            "SRC030"
+          ]
+        },
+        "late_season": {
+          "value": {
+            "min": 0.7,
+            "max": 0.9
+          },
+          "unit": "dimensionless Kc; range depends on harvest and/or management conditions",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO-56 Table 12 standard conditions: non-stressed, well-managed crop, subhumid reference climate (RHmin≈45%, u2≈2 m/s). Values are not site-calibrated; adjust for local RHmin, wind speed, crop height, wetting frequency, plant density and harvest method. FAO-56 Table 12: tomato; Kc end range reflects harvest/wetting conditions.",
+          "source_ids": [
+            "SRC030"
+          ]
+        }
+      }
+    },
+    "growth": {
+      "growing_period_days": {
+        "value": {
+          "min": 135,
+          "max": 180
+        },
+        "unit": "days",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "growth_stages": [
+        "nursery/seedling",
+        "transplant establishment",
+        "vegetative growth",
+        "flowering",
+        "fruit set",
+        "fruit enlargement and ripening",
+        "harvest"
+      ],
+      "plant_height_cm": {
+        "value": null,
+        "unit": "cm",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "root_depth_cm": {
+        "value": 40,
+        "unit": "cm",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC018"
+        ]
+      }
+    },
+    "sowing": {
+      "season": {
+        "value": "spring; seedling production precedes transplanting",
+        "unit": "season",
+        "data_type": "regional_reference",
+        "confidence": "medium",
+        "region": "Ministry of Agriculture guidance places warm-season tomato transplants in April–May; not a Bohodir-specific calendar.",
+        "source_ids": [
+          "SRC050"
+        ]
+      },
+      "sowing_period": {
+        "value": "Uzbekistan Ministry guidance: tomato transplants in April–May. Exact seedbed dates depend on region, protected cultivation and transplant age; earlier February–March seedbed timing remains an approximate practice rather than a cultivar-specific recommendation.",
+        "unit": "calendar timing",
+        "data_type": "regional_reference",
+        "confidence": "medium",
+        "region": "Ministry of Agriculture field-edge guidance for warm-season vegetables; not a Bohodir cultivar trial.",
+        "source_ids": [
+          "SRC050"
+        ]
+      },
+      "seeding_rate": {
+        "value": null,
+        "unit": "kg/ha seed; cultivar and seed-size dependent",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "plant_spacing_cm": {
+        "value": null,
+        "unit": "cm within row",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "row_spacing_cm": {
+        "value": null,
+        "unit": "cm between rows",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      }
+    },
+    "nutrients": {
+      "nitrogen": {
+        "value": null,
+        "unit": "kg N/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "phosphorus": {
+        "value": null,
+        "unit": "kg P2O5/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "potassium": {
+        "value": null,
+        "unit": "kg K2O/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "sulfur": {
+        "value": null,
+        "unit": "kg S/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "micronutrients": [
+        "calcium",
+        "magnesium"
+      ]
+    },
+    "resistance": {
+      "drought": {
+        "value": "Medium to high sensitivity to water shortage during flowering and fruit filling.",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "heat": {
+        "value": "Upper ecological threshold is not a guarantee of yield under heat; reproductive-stage sensitivity must be checked",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "frost": {
+        "value": "Crop-level qualitative response; cultivar and growth stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "salinity": {
+        "value": "Moderately sensitive (MS) at crop-reference level. fruit yield",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global FAO crop-level classification; not a specific tolerance test of this cultivar.",
+        "source_ids": [
+          "SRC027"
+        ]
+      },
+      "waterlogging": {
+        "value": "Generally low except paddy rice; crop and stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "diseases": [],
+      "pests": []
+    }
+  },
+  "productivity": {
+    "average_yield_t_ha": {
+      "value": 27.8,
+      "unit": "t/ha total fruit yield (2018–2020 three-year mean; repeated-crop field trial)",
+      "data_type": "variety_specific",
+      "confidence": "medium",
+      "region": "Samarkand Scientific Experimental Station; irrigated meadow-sierozem soils; second/repeated crop; 2018–2020 mean. This is a local research-trial mean, not Uzbekistan national average.",
+      "source_ids": [
+        "SRC033"
+      ]
+    },
+    "maximum_yield_t_ha": {
+      "value": null,
+      "unit": "t/ha",
+      "data_type": "unknown",
+      "confidence": "low",
+      "region": "Unknown",
+      "source_ids": []
+    },
+    "potential_yield_t_ha": {
+      "value": null,
+      "unit": "t/ha",
+      "data_type": "unknown",
+      "confidence": "low",
+      "region": "Unknown",
+      "source_ids": []
+    },
+    "thousand_seed_weight_g": {
+      "value": null,
+      "unit": "g per 1000 seeds",
+      "data_type": "unknown",
+      "confidence": "low",
+      "region": "Unknown",
+      "source_ids": []
+    },
+    "quality_parameters": {
+      "conference_reported_field_yield_range_t_ha": {
+        "value": {
+          "min": 35,
+          "max": 40
+        },
+        "unit": "t/ha fruit (reported cultivar yield range)",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Bohodir described in a 2019 Uzbek research-institute conference paper; reported yield range, with no detailed trial protocol or site-level breakdown.",
+        "source_ids": [
+          "SRC056"
+        ]
+      },
+      "conference_reported_average_fruit_weight_g": {
+        "value": {
+          "min": 300,
+          "max": 350
+        },
+        "unit": "g per fruit",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Bohodir cultivar description in a 2019 Uzbek research-institute conference paper.",
+        "source_ids": [
+          "SRC056"
+        ]
+      },
+      "marketable_yield_t_ha": {
+        "value": 25.6,
+        "unit": "t/ha marketable fruit yield (2018–2020 three-year mean; repeated-crop field trial)",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Samarkand Scientific Experimental Station; irrigated meadow-sierozem soils; second/repeated crop; 2018–2020 mean. Distinct from total fruit yield.",
+        "source_ids": [
+          "SRC033"
+        ]
+      },
+      "trial_average_fruit_weight_g": {
+        "value": 105,
+        "unit": "g per fruit (2018–2020 repeated-crop trial mean)",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Samarkand Scientific Experimental Station; repeated crop; 2018–2020. A separate study reported 300–350 g; fruit size is evidently context-dependent and the sources conflict.",
+        "source_ids": [
+          "SRC033"
+        ]
+      },
+      "trial_fruit_dry_matter_percent": {
+        "value": 6.1,
+        "unit": "% fresh-fruit sample (study-reported dry matter)",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Samarkand Scientific Experimental Station; repeated crop; 2018–2020.",
+        "source_ids": [
+          "SRC033"
+        ]
+      },
+      "trial_fruit_sugar_percent": {
+        "value": 3.2,
+        "unit": "% fresh-fruit sample (study-reported sugar)",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Samarkand Scientific Experimental Station; repeated crop; 2018–2020.",
+        "source_ids": [
+          "SRC033"
+        ]
+      },
+      "faostat_national_yield_2024_t_ha": {
+        "value": 33.9,
+        "unit": "t/ha (tomato fruit; national harvested-area yield)",
+        "data_type": "regional_reference",
+        "confidence": "medium",
+        "region": "National 2024 FAOSTAT (secondary reproduction of QCL; SRC060, with dataset metadata in SRC044) tomato yield across varieties; not Bohodir-specific.",
+        "source_ids": [
+          "SRC060",
+          "SRC044",
+          "SRC066"
+        ]
+      }
+    }
+  },
+  "data_quality": {
+    "overall_confidence": "low_to_medium",
+    "regional_validation": "Variety identity/registration is supported only to the extent stated in the cited variety records. Ecological thresholds, root depth, seasonal water need and Kc values are crop-level/global references, not cultivar-specific measurements in every Uzbek region. Numeric salinity thresholds are FAO crop-level guidelines and must not be interpreted as optimal field EC. Estimated sowing windows and locally tested values require district-level validation. Unknown values are intentionally not inferred. The 2024 State Register separately lists a tomato named “Boxodir” (application 9404878, UZ, registered 2001, regions 1–13). Its spelling differs from “Bohodir” in the 2019 research paper; no explicit synonym or identity proof was found, so the Boxodir registration year and recommended regions were not transferred to the Bohodir profile.",
+    "last_verified": "2026-12-17"
+  },
+  "sources": [
+    "SRC014",
+    "SRC017",
+    "SRC018",
+    "SRC019",
+    "SRC020",
+    "SRC022",
+    "SRC025",
+    "SRC027",
+    "SRC030",
+    "SRC033",
+    "SRC044",
+    "SRC050",
+    "SRC056",
+    "SRC060",
+    "SRC064",
+    "SRC066"
+  ]
+}

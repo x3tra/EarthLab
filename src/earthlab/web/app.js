@@ -34,6 +34,7 @@ $('info').onclick = () =>
 $('sources').onclick = () =>
   modal(
     'Data sources',
+    !field.snapshot?.land_cover ? '<p>SoilGrids supplies modelled soil properties. The server calculates area-weighted values within your boundary. Open-Meteo provides ERA5-Land temperature and ERA5 precipitation at a representative point. Seasonal weather totals require complete coverage. Unknown values remain blank until usable data is available.</p>' :
     `
 <p>The Urgench rectangle is synthetic. Its area uses the WGS84 ellipsoid. ESA WorldCover 2021 maps the rectangle as cropland. Current boundaries and land use are unverified.</p>
 <p>SoilGrids provides modelled pH in water at the centre, 0–5 cm depth, nominal 250 m grid. Temperature and precipitation are nearby Open-Meteo reanalysis values for October 2024 through June 2025, from ERA5-Land and ERA5 respectively.</p>
@@ -103,8 +104,7 @@ const local = L.imageOverlay(
   },
 )
 const overlay = L.layerGroup().addTo(map)
-let demo,
-  field,
+let field = {points: []},
   drawing = false,
   corners = [],
   comparison,
@@ -200,6 +200,7 @@ function center() {
     recenter = true
     return
   }
+  if (!field.points.length) { map.setView([41.4, 64.5], 6); return }
   map.fitBounds(latlngs(field.points), {
     padding: [55, Math.round($('map').clientHeight * 0.21)],
     animate: false,
@@ -237,7 +238,7 @@ function paint() {
       interactive: false,
     }).addTo(overlay),
   )
-  if (!drawing) {
+  if (!drawing && points.length) {
     L.marker(L.latLngBounds(points).getCenter(), {
       interactive: false,
       keyboard: false,
@@ -259,7 +260,8 @@ function draw(active) {
   corners = []
   $('drawing').hidden = !active
   $('map').style.cursor = active ? 'crosshair' : ''
-  for (const id of ['submit', 'draw', 'save', 'collect']) $(id).disabled = active
+  $('draw').disabled = active
+  for (const id of ['submit', 'save', 'collect']) $(id).disabled = active || !field.points.length
   paint()
 }
 $('draw').onclick = () => draw(true)
@@ -295,19 +297,19 @@ $('finish').onclick = async () => {
 
 function snapshot() {
   const data = field.snapshot
-  const season = $('season').value === '2024'
+  const season = $('season').value === (field.snapshotSeason ?? field.season)
   const stats = [
-    ['layers', 'Land cover', data ? 'Cropland' : 'Unknown'],
+    ['layers', 'Land cover', data?.land_cover ?? 'Unknown'],
     ['sprout', 'Topsoil pH', data?.ph ?? 'Unknown'],
     [
       'thermometer',
       'Mean temp.',
-      data && season ? data.temp + ' °C' : 'Unknown',
+      data?.temp != null && season ? data.temp + ' °C' : 'Unknown',
     ],
     [
       'cloud-rain',
       'Precipitation',
-      data && season ? data.rain + ' mm' : 'Unknown',
+      data?.rain != null && season ? data.rain + ' mm' : 'Unknown',
     ],
   ]
   $('stats').innerHTML = stats
@@ -317,7 +319,7 @@ function snapshot() {
     )
     .join('')
 }
-$('season').onchange = () => { snapshot(); collectField() }
+$('season').onchange = () => { snapshot(); if (field.points.length) collectField() }
 function saltState() {
   $('salt').disabled = $('unknown').checked
   $('salt').placeholder = $('unknown').checked ? 'Unknown' : 'Enter ECe'
@@ -336,8 +338,9 @@ function load(saved) {
   field = saved
   edit()
   expand(false)
+  $('sampleInputs').hidden = !field.snapshot?.land_cover
   $('name').textContent = field.name
-  $('region').textContent = field.snapshot
+  $('region').textContent = field.snapshot?.land_cover
     ? 'Khorezm, Uzbekistan'
     : 'Unverified boundary'
   $('size').textContent = field.ha.toFixed(2) + ' ha'
@@ -357,7 +360,9 @@ function load(saved) {
   if (map.hasLayer(local) && !local.getBounds().contains(c)) view(tiles)
   center()
 }
-$('reset').onclick = () => load(demo)
+$('reset').onclick = async () => {
+  try { load(await request('/demo')); view(local) } catch (e) { error(e) }
+}
 $('back').onclick = $('plannerNav').onclick = edit
 function number(id) {
   return Number($(id).value.replaceAll(',', ''))
@@ -400,6 +405,9 @@ async function collectField() {
     const result = await request('/field-data', {points: field.points, season: $('season').value})
     if (version !== collectionVersion) return
     field.field_id = result.field_id
+    field.snapshot = result.snapshot
+    field.snapshotSeason = $('season').value
+    snapshot()
     $('collectionStatus').textContent = result.status === 'collected'
       ? 'Soil and weather data saved on the server.'
       : 'Field saved. ' + Object.values(result.issues).join(' ') + ' Collect again to retry.'
@@ -446,10 +454,10 @@ $('save').onclick = () => {
 $('saved').onclick = () => {
   modal(
     'Saved fields',
-    '<p>Open the built-in pilot or a plan saved in this browser.</p>',
+    '<p>Open a plan saved in this browser.</p>',
   )
   const fields = savedFields()
-  ;[demo, ...fields].forEach((item, i) => {
+  ;fields.forEach((item, i) => {
     const row = document.createElement('div')
     row.className = 'row'
     row.innerHTML =
@@ -459,19 +467,18 @@ $('saved').onclick = () => {
       ' · ' +
       item.ha.toFixed(2) +
       ' ha · ' +
-      item.season +
-      (i ? '' : ' demo')
+      item.season
     row.firstChild.onclick = () => {
       dialog.close()
       load(item)
     }
-    if (i) {
+    {
       const remove = document.createElement('button')
       remove.innerHTML = icon('trash-2')
       remove.setAttribute('aria-label', 'Delete ' + item.name)
       remove.onclick = () => {
         if (confirm('Delete this saved copy?')) {
-          fields.splice(i - 1, 1)
+          fields.splice(i, 1)
           localStorage.setItem(storageKey, JSON.stringify(fields))
           $('saved').click()
         }
@@ -557,10 +564,12 @@ $('inputs').onsubmit = async (e) => {
     error(e)
   }
 }
-request('/demo')
-  .then((data) => {
-    demo = data
-    load(data)
-    view(tiles)
-  })
-  .catch(error)
+$('name').textContent = 'Draw your field'
+$('region').textContent = 'Uzbekistan'
+$('size').textContent = '—'
+$('unknown').checked = true
+saltState()
+center()
+view(tiles)
+draw(false)
+snapshot()

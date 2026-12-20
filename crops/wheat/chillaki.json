@@ -1,7 +1,5 @@
-
 {
   "database_version": "1.0.0",
-
   "crop": {
     "crop_id": "wheat",
     "name": "Wheat",
@@ -9,11 +7,10 @@
     "category": "cereal",
     "description": "Bread wheat"
   },
-
   "variety": {
     "variety_id": "wheat_chillaki",
     "name": "Chillaki",
-    "country_of_origin": "Uzbekistan",
+    "country_of_origin": "Uzbekistan, Russia and China (SRC065, p. 11)",
     "registration_year": 2002,
     "growth_type": "winter",
     "maturity": "very_early",
@@ -33,7 +30,6 @@
       "Fergana"
     ]
   },
-
   "requirements": {
     "climate": {
       "temperature": {
@@ -41,158 +37,143 @@
           "value": null,
           "unit": "°C",
           "data_type": "unknown",
-          "confidence": null,
-          "region": null,
+          "confidence": "low",
+          "region": "Unknown",
           "source_ids": []
         },
         "optimal": {
           "value": null,
           "unit": "°C",
           "data_type": "unknown",
-          "confidence": null,
-          "region": null,
+          "confidence": "low",
+          "region": "Unknown",
           "source_ids": []
         },
         "maximum": {
           "value": null,
           "unit": "°C",
           "data_type": "unknown",
-          "confidence": null,
-          "region": null,
+          "confidence": "low",
+          "region": "Unknown",
           "source_ids": []
         }
       },
-
       "growing_degree_days": {
         "value": null,
         "unit": "°C days",
         "data_type": "unknown",
-        "confidence": null,
-        "region": null,
+        "confidence": "low",
+        "region": "Unknown",
         "source_ids": []
       },
-
       "photoperiod": {
         "value": null,
         "unit": "hours",
         "data_type": "unknown",
-        "confidence": null,
-        "region": null,
+        "confidence": "low",
+        "region": "Unknown",
         "source_ids": []
       },
-
       "frost_tolerance": {
         "value": "moderate",
-        "unit": null,
+        "unit": "qualitative",
         "data_type": "variety_specific",
-        "confidence": "high",
+        "confidence": "low",
         "region": "Uzbekistan",
-        "source_ids": ["SRC001"]
+        "source_ids": [
+          "SRC003"
+        ]
       },
-
       "heat_tolerance": {
         "value": null,
-        "unit": null,
+        "unit": "qualitative",
         "data_type": "unknown",
-        "confidence": null,
-        "region": null,
+        "confidence": "low",
+        "region": "Unknown",
         "source_ids": []
       },
-
       "drought_tolerance": {
         "value": "tolerant",
-        "unit": null,
+        "unit": "qualitative",
         "data_type": "variety_specific",
-        "confidence": "high",
+        "confidence": "low",
         "region": "Uzbekistan",
-        "source_ids": ["SRC001"]
+        "source_ids": [
+          "SRC003"
+        ]
       }
     },
-
     "soil": {
       "ph": {
         "minimum": {
           "value": null,
           "unit": "pH",
           "data_type": "unknown",
-          "confidence": null,
-          "region": null,
+          "confidence": "low",
+          "region": "Unknown",
           "source_ids": []
         },
         "optimal": {
           "value": null,
           "unit": "pH",
           "data_type": "unknown",
-          "confidence": null,
-          "region": null,
+          "confidence": "low",
+          "region": "Unknown",
           "source_ids": []
         },
         "maximum": {
           "value": null,
           "unit": "pH",
           "data_type": "unknown",
-          "confidence": null,
-          "region": null,
+          "confidence": "low",
+          "region": "Unknown",
           "source_ids": []
         }
       },
-
-      "texture": {
-        "value": [],
-        "unit": null,
-        "data_type": "unknown",
-        "confidence": null,
-        "region": null,
-        "source_ids": []
-      },
-
+      "texture": [],
       "drainage": {
         "value": null,
-        "unit": null,
+        "unit": "qualitative",
         "data_type": "unknown",
-        "confidence": null,
-        "region": null,
+        "confidence": "low",
+        "region": "Unknown",
         "source_ids": []
       },
-
       "salinity_ec": {
         "optimal": {
           "value": null,
           "unit": "dS/m",
           "data_type": "unknown",
-          "confidence": null,
-          "region": null,
+          "confidence": "low",
+          "region": "Unknown",
           "source_ids": []
         },
         "maximum": {
           "value": null,
           "unit": "dS/m",
           "data_type": "unknown",
-          "confidence": null,
-          "region": null,
+          "confidence": "low",
+          "region": "Unknown",
           "source_ids": []
         }
       },
-
       "organic_matter": {
         "value": null,
         "unit": "%",
         "data_type": "unknown",
-        "confidence": null,
-        "region": null,
+        "confidence": "low",
+        "region": "Unknown",
         "source_ids": []
       },
-
       "rooting_depth_cm": {
         "value": null,
         "unit": "cm",
         "data_type": "unknown",
-        "confidence": null,
-        "region": null,
+        "confidence": "low",
+        "region": "Unknown",
         "source_ids": []
       }
     },
-
     "water": {
       "seasonal_requirement_mm": {
         "minimum": {
@@ -201,7 +182,9 @@
           "data_type": "crop_reference",
           "confidence": "high",
           "region": "Global",
-          "source_ids": ["SRC003"]
+          "source_ids": [
+            "SRC017"
+          ]
         },
         "maximum": {
           "value": 650,
@@ -209,45 +192,72 @@
           "data_type": "crop_reference",
           "confidence": "high",
           "region": "Global",
-          "source_ids": ["SRC003"]
+          "source_ids": [
+            "SRC017"
+          ]
         }
       },
-
       "irrigation_requirement": {
         "value": "recommended",
-        "unit": null,
+        "unit": "method",
         "data_type": "variety_specific",
         "confidence": "high",
         "region": "Uzbekistan",
-        "source_ids": ["SRC001"]
+        "source_ids": [
+          "SRC065"
+        ]
       },
-
       "waterlogging_tolerance": {
         "value": null,
-        "unit": null,
+        "unit": "qualitative",
         "data_type": "unknown",
-        "confidence": null,
-        "region": null,
+        "confidence": "low",
+        "region": "Unknown",
         "source_ids": []
       },
-
       "soil_moisture": {
         "value": null,
         "unit": "%",
         "data_type": "unknown",
-        "confidence": null,
-        "region": null,
+        "confidence": "low",
+        "region": "Unknown",
         "source_ids": []
       },
-
       "crop_coefficients": {
-        "initial": null,
-        "development": null,
-        "mid_season": null,
-        "late_season": null
+        "initial": {
+          "value": null,
+          "unit": "dimensionless Kc",
+          "data_type": "unknown",
+          "confidence": "low",
+          "region": "Unknown",
+          "source_ids": []
+        },
+        "development": {
+          "value": null,
+          "unit": "dimensionless Kc",
+          "data_type": "unknown",
+          "confidence": "low",
+          "region": "Unknown",
+          "source_ids": []
+        },
+        "mid_season": {
+          "value": null,
+          "unit": "dimensionless Kc",
+          "data_type": "unknown",
+          "confidence": "low",
+          "region": "Unknown",
+          "source_ids": []
+        },
+        "late_season": {
+          "value": null,
+          "unit": "dimensionless Kc",
+          "data_type": "unknown",
+          "confidence": "low",
+          "region": "Unknown",
+          "source_ids": []
+        }
       }
     },
-
     "growth": {
       "growing_period_days": {
         "value": {
@@ -259,11 +269,11 @@
         "data_type": "variety_specific",
         "confidence": "high",
         "region": "Uzbekistan",
-        "source_ids": ["SRC001", "SRC002"]
+        "source_ids": [
+          "SRC065"
+        ]
       },
-
       "growth_stages": [],
-
       "plant_height_cm": {
         "value": {
           "min": 85,
@@ -271,41 +281,41 @@
         },
         "unit": "cm",
         "data_type": "variety_specific",
-        "confidence": "high",
+        "confidence": "low",
         "region": "Uzbekistan",
-        "source_ids": ["SRC001"],
+        "source_ids": [
+          "SRC003"
+        ],
         "notes": "The 2015 CGIAR catalog reports up to 85 cm. The current Uzbekistan seed catalog reports 85-95 cm. Preserve this source discrepancy for further verification."
       },
-
       "root_depth_cm": {
         "value": null,
         "unit": "cm",
         "data_type": "unknown",
-        "confidence": null,
-        "region": null,
+        "confidence": "low",
+        "region": "Unknown",
         "source_ids": []
       }
     },
-
     "sowing": {
       "season": {
         "value": "autumn",
-        "unit": null,
+        "unit": "season",
         "data_type": "variety_specific",
         "confidence": "high",
         "region": "Uzbekistan",
-        "source_ids": ["SRC001"]
+        "source_ids": [
+          "SRC065"
+        ]
       },
-
       "sowing_period": {
         "value": null,
-        "unit": null,
+        "unit": "calendar dates",
         "data_type": "unknown",
-        "confidence": null,
-        "region": null,
+        "confidence": "low",
+        "region": "Unknown",
         "source_ids": []
       },
-
       "seeding_rate": {
         "value": {
           "min": 4500000,
@@ -313,88 +323,142 @@
         },
         "unit": "viable_seeds/ha",
         "data_type": "variety_specific",
-        "confidence": "high",
+        "confidence": "low",
         "region": "Uzbekistan",
-        "source_ids": ["SRC001"]
+        "source_ids": [
+          "SRC003"
+        ]
       },
-
       "plant_spacing_cm": {
         "value": null,
         "unit": "cm",
         "data_type": "unknown",
-        "confidence": null,
-        "region": null,
+        "confidence": "low",
+        "region": "Unknown",
         "source_ids": []
       },
-
       "row_spacing_cm": {
         "value": null,
         "unit": "cm",
         "data_type": "unknown",
-        "confidence": null,
-        "region": null,
+        "confidence": "low",
+        "region": "Unknown",
         "source_ids": []
       }
     },
-
     "nutrients": {
-      "nitrogen": null,
-      "phosphorus": null,
-      "potassium": null,
-      "sulfur": null,
+      "nitrogen": {
+        "value": null,
+        "unit": "kg N/ha",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "phosphorus": {
+        "value": null,
+        "unit": "kg P2O5/ha",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "potassium": {
+        "value": null,
+        "unit": "kg K2O/ha",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "sulfur": {
+        "value": null,
+        "unit": "kg S/ha",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
       "micronutrients": []
     },
-
     "resistance": {
       "drought": {
         "value": "tolerant",
-        "unit": null,
+        "unit": "qualitative",
         "data_type": "variety_specific",
-        "confidence": "high",
+        "confidence": "low",
         "region": "Uzbekistan",
-        "source_ids": ["SRC001"]
+        "source_ids": [
+          "SRC003"
+        ]
       },
-
-      "heat": null,
+      "heat": {
+        "value": null,
+        "unit": "qualitative",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
       "frost": {
         "value": "moderate",
-        "unit": null,
+        "unit": "qualitative",
         "data_type": "variety_specific",
-        "confidence": "high",
+        "confidence": "low",
         "region": "Uzbekistan",
-        "source_ids": ["SRC001"]
+        "source_ids": [
+          "SRC003"
+        ]
       },
-
-      "salinity": null,
-      "waterlogging": null,
-
+      "salinity": {
+        "value": null,
+        "unit": "qualitative",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "waterlogging": {
+        "value": null,
+        "unit": "qualitative",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
       "diseases": [
         {
           "name": "Yellow rust",
           "resistance": "below_average",
-          "source_ids": ["SRC001"]
+          "source_ids": [
+            "SRC003"
+          ]
         },
         {
           "name": "Fusarium head blight",
           "resistance": "below_average",
-          "source_ids": ["SRC001"]
+          "source_ids": [
+            "SRC003"
+          ]
         },
         {
           "name": "Loose smut",
           "resistance": "resistant",
-          "source_ids": ["SRC001"]
+          "source_ids": [
+            "SRC003"
+          ]
         },
         {
           "name": "Common bunt",
           "resistance": "resistant",
-          "source_ids": ["SRC001"]
+          "source_ids": [
+            "SRC003"
+          ]
         }
       ],
-
       "pests": []
     }
   },
-
   "productivity": {
     "average_yield_t_ha": {
       "value": {
@@ -405,20 +469,28 @@
       "data_type": "variety_specific",
       "confidence": "high",
       "region": "Uzbekistan",
-      "source_ids": ["SRC002"]
+      "source_ids": [
+        "SRC065"
+      ]
     },
-
     "maximum_yield_t_ha": {
       "value": 7.94,
       "unit": "t/ha",
       "data_type": "variety_specific",
       "confidence": "high",
-      "region": "Uzbekistan",
-      "source_ids": ["SRC002"]
+      "region": "Uzbekistan, SRC065 p. 11 only. Historical observations in SRC003 exceed this catalogue maximum.",
+      "source_ids": [
+        "SRC065"
+      ]
     },
-
-    "potential_yield_t_ha": null,
-
+    "potential_yield_t_ha": {
+      "value": null,
+      "unit": "t/ha",
+      "data_type": "unknown",
+      "confidence": "low",
+      "region": "Unknown",
+      "source_ids": []
+    },
     "yield_observations": [
       {
         "value": {
@@ -427,7 +499,12 @@
         },
         "unit": "t/ha",
         "condition": "High level of crop management",
-        "source_ids": ["SRC001"]
+        "source_ids": [
+          "SRC003"
+        ],
+        "data_type": "regional_reference",
+        "confidence": "low",
+        "region": "Uzbekistan, High level of crop management"
       },
       {
         "value": {
@@ -436,7 +513,12 @@
         },
         "unit": "t/ha",
         "condition": "Istiklol experimental farm, 2001-2003",
-        "source_ids": ["SRC001"]
+        "source_ids": [
+          "SRC003"
+        ],
+        "data_type": "regional_reference",
+        "confidence": "low",
+        "region": "Uzbekistan, Istiklol experimental farm, 2001-2003"
       },
       {
         "value": {
@@ -445,7 +527,12 @@
         },
         "unit": "t/ha",
         "condition": "Fergana branch, 2001-2003",
-        "source_ids": ["SRC001"]
+        "source_ids": [
+          "SRC003"
+        ],
+        "data_type": "regional_reference",
+        "confidence": "low",
+        "region": "Uzbekistan, Fergana branch, 2001-2003"
       },
       {
         "value": {
@@ -454,10 +541,14 @@
         },
         "unit": "t/ha",
         "condition": "Namangan branch, 2001-2003",
-        "source_ids": ["SRC001"]
+        "source_ids": [
+          "SRC003"
+        ],
+        "data_type": "regional_reference",
+        "confidence": "low",
+        "region": "Uzbekistan, Namangan branch, 2001-2003"
       }
     ],
-
     "thousand_seed_weight_g": {
       "value": {
         "min": 42,
@@ -467,9 +558,10 @@
       "data_type": "variety_specific",
       "confidence": "high",
       "region": "Uzbekistan",
-      "source_ids": ["SRC002"]
+      "source_ids": [
+        "SRC065"
+      ]
     },
-
     "quality_parameters": {
       "protein_percent": {
         "value": 12,
@@ -477,9 +569,10 @@
         "data_type": "variety_specific",
         "confidence": "high",
         "region": "Uzbekistan",
-        "source_ids": ["SRC002"]
+        "source_ids": [
+          "SRC065"
+        ]
       },
-
       "gluten_percent": {
         "value": {
           "min": 24,
@@ -489,56 +582,30 @@
         "data_type": "variety_specific",
         "confidence": "high",
         "region": "Uzbekistan",
-        "source_ids": ["SRC002"]
+        "source_ids": [
+          "SRC065"
+        ]
       },
-
       "gluten_deformation_index": {
         "value": 95,
         "unit": "units",
         "data_type": "variety_specific",
         "confidence": "high",
         "region": "Uzbekistan",
-        "source_ids": ["SRC002"]
+        "source_ids": [
+          "SRC065"
+        ]
       }
     }
   },
-
   "data_quality": {
     "overall_confidence": "partial",
     "regional_validation": "required",
-    "last_verified": "2026-12-15"
+    "last_verified": "2026-12-19"
   },
-
   "sources": [
-    {
-      "source_id": "SRC001",
-      "organization": "Center of Seed Development of Uzbekistan",
-      "title": "Chillaki - Plant Seed Catalog",
-      "url": "https://new.uzbekseeds.uz/en/navlar-katalogi/34/",
-      "publication_year": null,
-      "source_type": "official_variety_catalog",
-      "geographic_scope": "Uzbekistan",
-      "reliability": "high"
-    },
-    {
-      "source_id": "SRC002",
-      "organization": "ICARDA / CGIAR / Ministry of Agriculture of Uzbekistan",
-      "title": "Catalog of the Wheat Varieties Released in Uzbekistan",
-      "url": "https://mel.cgiar.org/reporting/downloadmelspace/hash/bbb4013f85e73b800c62300571d5cfcb/v/9ece45bc3e73051aed9ff849d6b51382",
-      "publication_year": 2015,
-      "source_type": "scientific_variety_catalog",
-      "geographic_scope": "Uzbekistan",
-      "reliability": "high"
-    },
-    {
-      "source_id": "SRC003",
-      "organization": "Food and Agriculture Organization",
-      "title": "Crop Water Needs",
-      "url": "https://www.fao.org/4/s2022e/s2022e07.htm",
-      "publication_year": null,
-      "source_type": "technical_reference",
-      "geographic_scope": "Global",
-      "reliability": "high"
-    }
+    "SRC003",
+    "SRC017",
+    "SRC065"
   ]
 }

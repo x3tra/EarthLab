@@ -12,7 +12,7 @@ DAY = date(2024, 10, 1)
 
 
 def pilot():
-    return json.loads((Path(__file__).parents[1] / "pilot/window.geojson").read_text())
+    return json.loads((Path(__file__).parents[1] / "research/urgench/window.geojson").read_text())
 
 
 def test_reference_area_and_unknown_supply():

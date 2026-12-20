@@ -73,8 +73,20 @@ def exercise(page, width):
         ),
     )
     page.set_default_timeout(5000)
+    example_requests = []
+    page.on(
+        "request",
+        lambda request: (
+            example_requests.append(request.url)
+            if request.url.endswith("/demo")
+            else None
+        ),
+    )
     page.goto(os.environ.get("PLANNER_URL", "http://127.0.0.1:8015"))
     loc = page.locator
+    expect(loc("#name")).to_have_text("Draw your field")
+    assert not example_requests
+    page.click("#reset")
     expect(loc("#layerName")).to_have_text("Pilot image")
     expect(loc("#size")).to_have_text("14.82 ha")
     exercise_zoom(page)
@@ -115,7 +127,7 @@ def exercise(page, width):
     page.get_by_role("button", name="Save field", exact=True).click()
     expect(loc("#content")).to_contain_text("My field")
     page.reload()
-    expect(loc("#name")).to_have_text("Urgench pilot field")
+    expect(loc("#name")).to_have_text("Draw your field")
     page.click("#saved")
     page.get_by_text("My field", exact=False).click()
     expect(loc("#budget")).to_have_value("35,000,000")

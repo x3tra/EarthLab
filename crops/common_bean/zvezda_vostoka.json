@@ -1,0 +1,549 @@
+{
+  "database_version": "1.0.0",
+  "crop": {
+    "crop_id": "COMMON_BEAN",
+    "name": "Common bean",
+    "scientific_name": "Phaseolus vulgaris L.",
+    "category": "legume_pulse",
+    "description": "Common bean is a warm-season pulse/vegetable crop; flowering and pod set are sensitive to heat and moisture stress."
+  },
+  "variety": {
+    "variety_id": "UZ-COMMON-BEAN-ZVEZDA-VOSTOKA",
+    "name": "Zvezda Vostoka",
+    "country_of_origin": null,
+    "registration_year": 2022,
+    "growth_type": "Vegetable/common bean",
+    "maturity": "Early-maturing vegetable bean. First technical green-pod harvest is reported at about 65 days after sprouting; dry seeds reach biological maturity in 90–95 days.",
+    "recommended_regions": [
+      "Irrigated lands in Uzbekistan (research note describes broad regional suitability)"
+    ]
+  },
+  "requirements": {
+    "climate": {
+      "temperature": {
+        "minimum": {
+          "value": 10,
+          "unit": "degC",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        },
+        "optimal": {
+          "value": {
+            "min": 18,
+            "max": 25
+          },
+          "unit": "degC",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        },
+        "maximum": {
+          "value": 32,
+          "unit": "degC",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        }
+      },
+      "growing_degree_days": {
+        "value": null,
+        "unit": "GDD (cultivar-specific base temperature and start/end phase not established)",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "FAO AquaCrop v7.2 includes dry-bean model parameters, whereas Zvezda Vostoka is documented here as a vegetable bean harvested for green pods. Dry-bean GDD is not transferred to the green-pod production system.",
+        "source_ids": [
+          "SRC064"
+        ]
+      },
+      "photoperiod": {
+        "value": "Shorter day lengths are reported to favour faster development of vegetable/common beans; longer days may extend vegetative growth and delay fruiting. This is a qualitative crop-level response, not a measured photoperiod class for Zvezda Vostoka.",
+        "unit": "qualitative crop response; cultivar class not quantified",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Uzbekistan vegetable-bean literature (SRC013); no critical day length in hours or cultivar-specific response curve is supplied.",
+        "source_ids": [
+          "SRC013"
+        ]
+      },
+      "frost_tolerance": {
+        "value": "Crop-level qualitative response; cultivar and growth stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "heat_tolerance": {
+        "value": "Upper ecological threshold is not a guarantee of yield under heat; reproductive-stage sensitivity must be checked",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "drought_tolerance": {
+        "value": "Medium to high drought sensitivity (FAO bean grouping).",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      }
+    },
+    "soil": {
+      "ph": {
+        "minimum": {
+          "value": 5.5,
+          "unit": "pH",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019",
+            "SRC020"
+          ]
+        },
+        "optimal": {
+          "value": {
+            "min": 6.0,
+            "max": 6.5
+          },
+          "unit": "pH",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019",
+            "SRC020"
+          ]
+        },
+        "maximum": {
+          "value": 6.8,
+          "unit": "pH",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019",
+            "SRC020"
+          ]
+        }
+      },
+      "texture": [
+        "loam",
+        "sandy loam",
+        "silt loam"
+      ],
+      "drainage": {
+        "value": "Well drained; sensitive to waterlogging.",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "salinity_ec": {
+        "optimal": {
+          "value": null,
+          "unit": "dS/m ECe (saturated-paste extract)",
+          "data_type": "unknown",
+          "confidence": "low",
+          "region": "Unknown",
+          "source_ids": []
+        },
+        "maximum": {
+          "value": 1.0,
+          "unit": "dS/m ECe (threshold for onset of yield decline; not a target or absolute field maximum)",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO global crop-level tolerance guideline; response varies with stage, soil, climate and management. FAO common-bean threshold is based on seed yield; green-pod use may differ.",
+          "source_ids": [
+            "SRC027"
+          ]
+        }
+      },
+      "organic_matter": {
+        "value": null,
+        "unit": "% by dry soil mass; test locally",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "rooting_depth_cm": {
+        "value": 60,
+        "unit": "cm",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC018"
+        ]
+      }
+    },
+    "water": {
+      "seasonal_requirement_mm": {
+        "minimum": {
+          "value": 300,
+          "unit": "mm per total growing period (net crop water need)",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC017"
+          ]
+        },
+        "maximum": {
+          "value": 500,
+          "unit": "mm per total growing period (net crop water need)",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC017"
+          ]
+        }
+      },
+      "irrigation_requirement": {
+        "value": "Calculate from ETc = ETo × Kc, effective rainfall, soil water storage and irrigation efficiency; do not treat seasonal ETc as gross irrigation volume",
+        "unit": "method",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "waterlogging_tolerance": {
+        "value": "Generally low except paddy rice; crop and stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "soil_moisture": {
+        "value": null,
+        "unit": "fraction of field capacity or volumetric water content; local sensor/soil calibration required",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "crop_coefficients": {
+        "initial": {
+          "value": 0.5,
+          "unit": "dimensionless Kc",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO-56 Table 12 standard conditions: non-stressed, well-managed crop, subhumid reference climate (RHmin≈45%, u2≈2 m/s). Values are not site-calibrated; adjust for local RHmin, wind speed, crop height, wetting frequency, plant density and harvest method. FAO-56 Table 12: green bean values (fresh green-pod harvest), not dry-bean values.",
+          "source_ids": [
+            "SRC030"
+          ]
+        },
+        "development": {
+          "value": null,
+          "unit": "dimensionless Kc; interpolate between Kc initial and Kc mid",
+          "data_type": "unknown",
+          "confidence": "low",
+          "region": "FAO-56 constructs the crop coefficient curve with Kc initial, Kc mid and Kc end; Kc during crop development is interpolated rather than assigned one universal fixed value.",
+          "source_ids": [
+            "SRC030"
+          ]
+        },
+        "mid_season": {
+          "value": 1.05,
+          "unit": "dimensionless Kc",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO-56 Table 12 standard conditions: non-stressed, well-managed crop, subhumid reference climate (RHmin≈45%, u2≈2 m/s). Values are not site-calibrated; adjust for local RHmin, wind speed, crop height, wetting frequency, plant density and harvest method. FAO-56 Table 12: green bean values (fresh green-pod harvest), not dry-bean values.",
+          "source_ids": [
+            "SRC030"
+          ]
+        },
+        "late_season": {
+          "value": 0.9,
+          "unit": "dimensionless Kc",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO-56 Table 12 standard conditions: non-stressed, well-managed crop, subhumid reference climate (RHmin≈45%, u2≈2 m/s). Values are not site-calibrated; adjust for local RHmin, wind speed, crop height, wetting frequency, plant density and harvest method. FAO-56 Table 12: green bean values (fresh green-pod harvest), not dry-bean values.",
+          "source_ids": [
+            "SRC030"
+          ]
+        }
+      }
+    },
+    "growth": {
+      "growing_period_days": {
+        "value": {
+          "min": 90,
+          "max": 95
+        },
+        "unit": "days after emergence to biological maturity",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Zvezda Vostoka; Uzbekistan research note",
+        "source_ids": [
+          "SRC013"
+        ]
+      },
+      "growth_stages": [
+        "germination",
+        "vegetative growth",
+        "flowering",
+        "pod set",
+        "pod filling",
+        "physiological maturity"
+      ],
+      "plant_height_cm": {
+        "value": null,
+        "unit": "cm",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "root_depth_cm": {
+        "value": 60,
+        "unit": "cm",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC018"
+        ]
+      }
+    },
+    "sowing": {
+      "season": {
+        "value": "spring and summer",
+        "unit": "season",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Zvezda Vostoka; Uzbekistan research note",
+        "source_ids": [
+          "SRC013"
+        ]
+      },
+      "sowing_period": {
+        "value": "Spring: 1–20 April; repeated summer crop: 1–25 June (as reported for Zvezda Vostoka; verify locally)",
+        "unit": "calendar months / timing",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Zvezda Vostoka; Uzbekistan research note",
+        "source_ids": [
+          "SRC013"
+        ]
+      },
+      "seeding_rate": {
+        "value": {
+          "min": 70,
+          "max": 75
+        },
+        "unit": "kg/ha seed",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Zvezda Vostoka; Uzbekistan research note",
+        "source_ids": [
+          "SRC013"
+        ]
+      },
+      "plant_spacing_cm": {
+        "value": 15,
+        "unit": "cm within row",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Zvezda Vostoka; Uzbekistan research note",
+        "source_ids": [
+          "SRC013"
+        ]
+      },
+      "row_spacing_cm": {
+        "value": 70,
+        "unit": "cm between rows",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Zvezda Vostoka; Uzbekistan research note",
+        "source_ids": [
+          "SRC013"
+        ]
+      }
+    },
+    "nutrients": {
+      "nitrogen": {
+        "value": null,
+        "unit": "kg N/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "phosphorus": {
+        "value": null,
+        "unit": "kg P2O5/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "potassium": {
+        "value": null,
+        "unit": "kg K2O/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "sulfur": {
+        "value": null,
+        "unit": "kg S/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "micronutrients": []
+    },
+    "resistance": {
+      "drought": {
+        "value": "Medium to high drought sensitivity (FAO bean grouping).",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "heat": {
+        "value": "Upper ecological threshold is not a guarantee of yield under heat; reproductive-stage sensitivity must be checked",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "frost": {
+        "value": "Crop-level qualitative response; cultivar and growth stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "salinity": {
+        "value": "Sensitive (S) at crop-reference level. FAO common-bean threshold is based on seed yield; green-pod use may differ.",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global FAO crop-level classification; not a specific tolerance test of this cultivar.",
+        "source_ids": [
+          "SRC027"
+        ]
+      },
+      "waterlogging": {
+        "value": "Generally low except paddy rice; crop and stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "diseases": [],
+      "pests": []
+    }
+  },
+  "productivity": {
+    "average_yield_t_ha": {
+      "value": {
+        "min": 2.05,
+        "max": 2.13
+      },
+      "unit": "t/ha (green pods at technical maturity)",
+      "data_type": "variety_specific",
+      "confidence": "medium",
+      "region": "Zvezda Vostoka; Uzbekistan research note",
+      "source_ids": [
+        "SRC013"
+      ]
+    },
+    "maximum_yield_t_ha": {
+      "value": null,
+      "unit": "t/ha",
+      "data_type": "unknown",
+      "confidence": "low",
+      "region": "Unknown",
+      "source_ids": []
+    },
+    "potential_yield_t_ha": {
+      "value": null,
+      "unit": "t/ha",
+      "data_type": "unknown",
+      "confidence": "low",
+      "region": "Unknown",
+      "source_ids": []
+    },
+    "thousand_seed_weight_g": {
+      "value": null,
+      "unit": "g per 1000 seeds",
+      "data_type": "unknown",
+      "confidence": "low",
+      "region": "Unknown",
+      "source_ids": []
+    },
+    "quality_parameters": {
+      "first_technical_green_pod_harvest_days": {
+        "value": 65,
+        "unit": "days after sprouting",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Zvezda Vostoka; Uzbekistan research note. Distinct from 90–95 days to biological seed maturity.",
+        "source_ids": [
+          "SRC013"
+        ]
+      }
+    }
+  },
+  "data_quality": {
+    "overall_confidence": "low_to_medium",
+    "regional_validation": "Variety identity/registration is supported only to the extent stated in the cited variety records. Ecological thresholds, root depth, seasonal water need and Kc values are crop-level/global references, not cultivar-specific measurements in every Uzbek region. Numeric salinity thresholds are FAO crop-level guidelines and must not be interpreted as optimal field EC. Estimated sowing windows and locally tested values require district-level validation. Unknown values are intentionally not inferred. Photoperiod note is crop-level and qualitative; it must not be treated as a proven Zvezda Vostoka cultivar class.",
+    "last_verified": "2026-12-17"
+  },
+  "sources": [
+    "SRC013",
+    "SRC017",
+    "SRC018",
+    "SRC019",
+    "SRC020",
+    "SRC021",
+    "SRC027",
+    "SRC030",
+    "SRC064"
+  ]
+}

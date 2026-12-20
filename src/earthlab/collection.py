@@ -4,22 +4,22 @@ import fcntl
 import hashlib
 import json
 import os
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 from threading import Lock
 from urllib.parse import urlencode
+from zoneinfo import ZoneInfo
 
-import rasterio
 import requests
-from shapely.geometry import box, shape
+from shapely.geometry import shape
 
 from earthlab.soil import DEPTHS, LAYERS, soil_summary
+from earthlab.weather import summarize_weather
 
 LOCKS = [Lock() for _ in range(32)]
 WEATHER = "https://archive-api.open-meteo.com/v1/archive"
 SOIL = "https://maps.isric.org/mapserv"
-SERIES = ("temperature_2m_mean_era5_land", "precipitation_sum_era5")
 
 
 def write_json(path, value):
@@ -34,12 +34,7 @@ def download(url):
     return response.content
 
 
-def acquire_soil(field, pilot, folder):
-    reference = pilot / "phh2o_0-5cm_mean.tif"
-    with rasterio.open(reference) as raster:
-        local = box(*raster.bounds).covers(field)
-    if local:
-        return soil_summary(field, pilot)
+def acquire_soil(field, folder):
     target = folder / "soil-inputs"
     if target.exists():
         return soil_summary(field, target)
@@ -83,60 +78,72 @@ def acquire_soil(field, pilot, folder):
         return result
 
 
-def acquire_weather(field, pilot, start, end):
+def acquire_weather(field, start, end):
     point = field.representative_point()
-    until = min(end, date.today() - timedelta(days=5))
+    until = min(end, datetime.now(ZoneInfo("Asia/Tashkent")).date() - timedelta(days=5))
     if until < start:
         raise ValueError("Archived weather is unavailable for this season yet.")
-    # Reuse the documented nearby pilot query only for fields in its immediate vicinity.
-    local = (
-        box(60.49, 41.55, 60.52, 41.58).covers(field)
-        and start == date(2024, 10, 1)
-        and until == date(2025, 6, 30)
-    )
-    if local:
-        manifest = json.loads((pilot / "manifest.json").read_text())
-        data = (pilot / "weather.json").read_bytes()
-        if hashlib.sha256(data).hexdigest() != manifest["sha256"]["weather.json"]:
-            raise ValueError("Pilot weather checksum mismatch.")
-        url = manifest["urls"]["weather.json"]
-    else:
-        url = (
-            WEATHER
-            + "?"
-            + urlencode(
-                {
-                    "longitude": round(point.x, 5),
-                    "latitude": round(point.y, 5),
-                    "start_date": start,
-                    "end_date": until,
-                    "daily": "temperature_2m_min,temperature_2m_mean,temperature_2m_max,precipitation_sum",
-                    "models": "era5_land,era5",
-                    "timezone": "Asia/Tashkent",
-                    "elevation": "nan",
-                }
-            )
+    url = (
+        WEATHER
+        + "?"
+        + urlencode(
+            {
+                "longitude": round(point.x, 5),
+                "latitude": round(point.y, 5),
+                "start_date": start,
+                "end_date": until,
+                "daily": "temperature_2m_min,temperature_2m_mean,temperature_2m_max,precipitation_sum",
+                "models": "era5_land,era5",
+                "timezone": "Asia/Tashkent",
+                "elevation": "nan",
+            }
         )
-        data = download(url)
+    )
+    data = download(url)
     raw = json.loads(data)
-    daily = raw["daily"]
-    dates = [
-        (start + timedelta(days=i)).isoformat() for i in range((until - start).days + 1)
-    ]
-    if daily["time"] != dates or any(len(daily[k]) != len(dates) for k in SERIES):
-        raise ValueError("Weather provider returned an unexpected date range.")
-    counts = {k: sum(v is not None for v in daily[k]) for k in SERIES}
-    return {
-        "url": url,
-        "data": raw,
-        "valid_days": counts,
-        "complete": until == end and all(n == len(dates) for n in counts.values()),
-    }
+    summary = summarize_weather(raw, start, end)
+    if date.fromisoformat(raw["daily"]["time"][-1]) > until:
+        raise ValueError("Weather data exceeds the archive request.")
+    return {"url": url, "data": raw, **summary}
 
 
-def collect(record, pilot, root):
-    key = hashlib.sha256(json.dumps(record, sort_keys=True).encode()).hexdigest()
+def weather_for_season(field, path, record):
+    start = date.fromisoformat(record["season_start"])
+    end = date.fromisoformat(record["season_end"])
+    if path.exists():
+        try:
+            cached = json.loads(path.read_text())
+            summary = summarize_weather(cached["data"], start, end)
+            digest = summary["data_sha256"]
+            if cached.get("data_sha256", digest) != digest:
+                raise ValueError("Cached weather checksum mismatch.")
+        except KeyError, ValueError, TypeError:
+            # Retain the rejected input for diagnosis without exposing it as valid.
+            rejected = hashlib.sha256(path.read_bytes()).hexdigest()
+            path.rename(path.with_name(f"weather-rejected-{rejected}.json"))
+        else:
+            cached.update(summary)
+            if summary["complete"]:
+                return cached
+            history = path.parent / "weather-history"
+            if history.is_symlink():
+                raise ValueError("Weather history must stay in the field cache.")
+            history.mkdir(exist_ok=True)
+            if not (history / f"{digest}.json").exists():
+                write_json(history / f"{digest}.json", cached)
+            write_json(path, cached)
+    return acquire_weather(field, start, end)
+
+
+def field_key(record):
+    return hashlib.sha256(json.dumps(record, sort_keys=True).encode()).hexdigest()
+
+
+def collect(record, root):
+    key = field_key(record)
     folder = root / key
+    if folder.is_symlink() or (folder / ".lock").is_symlink():
+        raise ValueError("Field storage must stay within the configured cache.")
     folder.mkdir(parents=True, exist_ok=True)
     field = shape(record["boundary"])
     with LOCKS[int(key[:2], 16) % len(LOCKS)], (folder / ".lock").open("a") as lockfile:
@@ -145,24 +152,24 @@ def collect(record, pilot, root):
         errors = {}
         for source in ("soil", "weather"):
             path = folder / f"{source}.json"
-            if path.exists() and (
-                source == "soil" or json.loads(path.read_text())["complete"]
-            ):
+            if source == "soil" and path.exists():
                 continue
             try:
                 if source == "soil":
-                    result = acquire_soil(field, pilot, folder)
+                    result = acquire_soil(field, folder)
                 else:
-                    result = acquire_weather(
-                        field,
-                        pilot,
-                        date.fromisoformat(record["season_start"]),
-                        date.fromisoformat(record["season_end"]),
-                    )
+                    result = weather_for_season(field, path, record)
                 write_json(path, result)
                 if source == "weather" and not result["complete"]:
                     errors[source] = "Seasonal weather coverage is incomplete."
-            except (requests.RequestException, OSError, ValueError, KeyError) as exc:
+            except (
+                requests.RequestException,
+                OSError,
+                ValueError,
+                KeyError,
+                IndexError,
+                TypeError,
+            ) as exc:
                 errors[source] = f"{source.title()} unavailable: {type(exc).__name__}."
         soil_path = folder / "soil.json"
         if soil_path.exists():
@@ -174,5 +181,11 @@ def collect(record, pilot, root):
             "status": "partial" if errors else "collected",
             "issues": errors,
         }
+        # Publish one portable review file after both acquisitions have finished.
+        report = {**record, "schema": "earthlab.field-report.v1", "collection": status}
+        for source in ("soil", "weather"):
+            path = folder / f"{source}.json"
+            report[source] = json.loads(path.read_text()) if path.exists() else None
+        write_json(folder / "field-report.json", report)
         write_json(folder / "status.json", status)
         return status

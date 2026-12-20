@@ -2,12 +2,16 @@
 
 [Start FastAPI](../README.md) from the repository root. The static page uses Leaflet, plain JavaScript and CSS. No Node runtime required.
 
-## Demonstration path
+## Planner flow
 
-1. Open the preloaded Urgench pilot. Inspect Field snapshot and Data sources. Only the original October 2024 season has weather data. Select Compare crops.
-2. Compare margin and cash required. Select Downside to see both sample margins turn negative. Edit inputs and raise the budget to 170,000,000 UZS for both options to qualify. Mark salinity Unknown to require a measurement.
-3. Reset demo restores the original example. To try another boundary, pan and zoom, select Draw field, tap successive corners around the perimeter and Finish field. Supply fresh water and budget inputs. Custom fields have unknown GIS data until M3.
-4. Save creates a named copy including inputs in localStorage under earthlab.demo.v1. Saved fields opens and deletes copies on this browser and origin only. The built-in example is always available. Clearing site data removes personal copies.
+1. Select **Draw field**, place corners on the map and select **Finish field**.
+   The server gathers data for that polygon and season. The snapshot shows
+   topsoil pH and seasonal weather when sufficient data is available.
+2. Enter irrigation, budget and measured salinity (or choose **Unknown**).
+   **Compare crops** evaluates illustrative scenarios. Validated agronomic
+   recommendations are a later milestone.
+3. **Save** keeps a named plan in this browser. **Open pilot example** loads
+   the bundled Urgench case on demand. A new page starts with an empty map.
 
 ## Map zoom
 
@@ -22,9 +26,3 @@ Street map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyrig
 pilot.jpg contains modified Copernicus Sentinel-2 data (2025), [Earth Search scene S2C_40TGM_20250601_0_L2A](https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_40TGM_20250601_0_L2A). To reproduce, reproject its visual TCI.tif RGB bands to EPSG:3857 over the projected bounds of 60.46–60.54° E and 41.53–41.59° N with rasterio.warp.reproject, bilinear sampling, 700 × 700 pixels and JPEG quality 92. This fallback covers only the vicinity of the example.
 
 Vendored Leaflet 1.9.4, Lucide Static 1.94.0 SVG symbols and DM Sans variable Latin from Fontsource 5.3.1 include their respective licence files here.
-
-**Finish field** starts soil and weather collection on the server. Changing
-season starts collection for that season. **Collect field data** repeats the
-request and reuses saved sources. The status tells you when sources are missing.
-Outside the local snapshot the server sends the bounding box to ISRIC and
-a representative coordinate and dates to Open-Meteo.

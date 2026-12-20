@@ -80,7 +80,10 @@ def main():
     parser.add_argument("end", type=date.fromisoformat)
     parser.add_argument("--irrigation-m3-ha", type=float)
     parser.add_argument(
-        "--soil", action="store_true", help="Include cached pilot SoilGrids summaries."
+        "--soil",
+        type=Path,
+        metavar="SNAPSHOT",
+        help="Include soil summaries from this raster snapshot.",
     )
     args = parser.parse_args()
     try:
@@ -95,7 +98,7 @@ def main():
             geometry = (
                 boundary["geometry"] if boundary["type"] == "Feature" else boundary
             )
-            snapshot = Path(__file__).resolve().parents[2] / "pilot/snapshot"
+            snapshot = args.soil
             record["schema"] = "earthlab.field-report.v1"
             record["soil"] = soil_summary(shape(geometry), snapshot)
     except (TypeError, ValueError, OSError) as error:

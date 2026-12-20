@@ -1,0 +1,14 @@
+crop,item_code,item,kg_ha,flag
+barley,44,Barley,1596.0,A
+chickpea,191,"Chick peas, dry",2480.2,E
+cotton,328,"Seed cotton, unginned",3050.7,A
+cucumber,397,Cucumbers and gherkins,30558.3,A
+maize,56,Maize (corn),11915.1,A
+onion,403,"Onions and shallots, dry (excluding dehydrated)",28879.3,A
+potato,116,Potatoes,29801.5,A
+rice,27,Rice,8385.4,A
+sesame,289,Sesame seed,1765.1,A
+soybean,236,Soya beans,4326.0,A
+sugar_beet,157,Sugar beet,12859.7,A
+sunflower,267,Sunflower seed,2289.3,A
+tomato,388,Tomatoes,33944.2,A
