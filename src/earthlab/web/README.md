@@ -19,11 +19,9 @@ Wheel scrolling uses 90 CSS pixels per zoom level and accumulates small trackpad
 
 ## Assets and privacy
 
-Open the Satellite menu and choose **OpenStreetMap** to see roads and places while keeping the current field and zoom. Satellite remains the default. The browser requests tiles for the visible area from the selected provider, Esri or OpenStreetMap. The map switches to the local pilot image on tile failure near the pilot. Other regions require connectivity. Display imagery does not establish parcel ownership or measured conditions.
+Open the Satellite menu and choose **OpenStreetMap** to see roads and places while keeping the current field and zoom. Satellite remains the default. The browser requests tiles for the visible area from the selected provider, Esri or OpenStreetMap. Map imagery requires connectivity. Display imagery does not establish parcel ownership or measured conditions.
 
 Street map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Use the [standard tile service](https://operations.osmfoundation.org/policies/tiles/) only for interactive viewing. Browser tests use mock street tiles.
-
-pilot.jpg contains modified Copernicus Sentinel-2 data (2025), [Earth Search scene S2C_40TGM_20250601_0_L2A](https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_40TGM_20250601_0_L2A). To reproduce, reproject its visual TCI.tif RGB bands to EPSG:3857 over the projected bounds of 60.46–60.54° E and 41.53–41.59° N with rasterio.warp.reproject, bilinear sampling, 700 × 700 pixels and JPEG quality 92. This fallback covers only the vicinity of the example.
 
 Vendored Leaflet 1.9.4, Lucide Static 1.94.0 SVG symbols and DM Sans variable Latin from Fontsource 5.3.1 include their respective licence files here.
 

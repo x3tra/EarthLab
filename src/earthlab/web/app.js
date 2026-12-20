@@ -24,7 +24,7 @@ $('help').onclick = () =>
 <p>Start with the saved Urgench example or select Draw field, tap at least three corners and finish. Drag or zoom to move around Uzbekistan.</p>
 <p>Set the season, seasonal irrigation per hectare, whole-field budget and root-zone salinity. Choose Unknown if you lack a soil test. Save keeps a copy in this browser.</p>
 <p>Compare two winter grains, then change the yield and price scenario. All crop rules and financial inputs are fictional examples. A different season changes the planning dates only.</p>
-<p>Use the layer menu to switch between satellite imagery and OpenStreetMap streets. Live maps request the visible area from the selected provider. Pilot imagery works locally around the example field.</p>`,
+<p>Use the layer menu to switch between satellite imagery and OpenStreetMap streets. Live maps request the visible area from the selected provider.</p>`,
   )
 $('info').onclick = () =>
   modal(
@@ -38,7 +38,7 @@ $('sources').onclick = () =>
     `
 <p>The Urgench rectangle is synthetic. Its area uses the WGS84 ellipsoid. ESA WorldCover 2021 maps the rectangle as cropland. Current boundaries and land use are unverified.</p>
 <p>SoilGrids provides modelled pH in water at the centre, 0–5 cm depth, nominal 250 m grid. Temperature and precipitation are nearby Open-Meteo reanalysis values for October 2024 through June 2025, from ERA5-Land and ERA5 respectively.</p>
-<p>Maps use Esri World Imagery, OpenStreetMap contributors or modified Copernicus Sentinel-2 data from 1 June 2025. Maps are for orientation only.</p>
+<p>Maps use Esri World Imagery or OpenStreetMap contributors. Maps are for orientation only.</p>
 <p>Canal-fed surface irrigation is assumed. Salinity, water, prices, yields, costs and budget are examples. No GIS values determine crop eligibility in this demo.</p>`,
   )
 
@@ -93,16 +93,6 @@ const streets = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19,
   updateWhenZooming: false,
 })
-const local = L.imageOverlay(
-  '/static/pilot.jpg',
-  [
-    [41.53, 60.46],
-    [41.59, 60.54],
-  ],
-  {
-    attribution: 'Modified Copernicus Sentinel-2 data 2025',
-  },
-)
 const overlay = L.layerGroup().addTo(map)
 let field = {points: []},
   drawing = false,
@@ -112,7 +102,6 @@ let field = {points: []},
 const basemaps = new Map([
   [tiles, 'Satellite'],
   [streets, 'OpenStreetMap'],
-  [local, 'Pilot image'],
 ])
 function view(layer) {
   $('layers').hidden = true
@@ -123,19 +112,9 @@ function view(layer) {
   $('layerName').textContent = basemaps.get(layer)
   layer.addTo(map)
 }
-for (const base of [tiles, streets]) {
-  base.on('tileerror', () => {
-    if (map.hasLayer(base) && local.getBounds().contains(map.getCenter()))
-      view(local)
-  })
-}
 $('layer').onclick = () => ($('layers').hidden = !$('layers').hidden)
 $('satellite').onclick = () => view(tiles)
 $('osm').onclick = () => view(streets)
-$('offline').onclick = () => {
-  view(local)
-  map.setView([41.56, 60.5], 15)
-}
 // Leaflet ignores setZoomAround during an active CSS transition. Combine
 // rapid wheel ticks and clicks into the next zoom instead of dropping them.
 let queuedZoom = 0
@@ -359,11 +338,10 @@ function load(saved) {
   saltState()
   snapshot()
   draw(false)
-  if (map.hasLayer(local) && !local.getBounds().contains(c)) view(tiles)
   center()
 }
 $('reset').onclick = async () => {
-  try { load(await request('/demo')); view(local) } catch (e) { error(e) }
+  try { load(await request('/demo')); view(tiles) } catch (e) { error(e) }
 }
 $('back').onclick = $('plannerNav').onclick = edit
 function number(id) {
