@@ -13,3 +13,12 @@ named with a field ID represents one boundary and season.
 | soil-inputs/ | Downloaded rasters when the field needs a new soil request |
 
 A partial collection may contain only some of these files. The optional [offline example](../pilot/urgench-example.json) is independent of this cache.
+
+Open `weather.seasonal` in field-report.json for inclusive dates, missing
+days by series, seasonal mean temperature (°C) and precipitation total (mm).
+A null aggregate indicates an incomplete series. Recollecting a field upgrades
+older cached weather records offline when coverage is complete. Before
+refreshing partial data, the server keeps previous versions in weather-history/.
+The data_sha256 field identifies the raw data object serialized with Python
+json.dumps, sorted keys, ASCII escaping and compact separators. The pilot's
+additional sha256 identifies the original source file bytes.

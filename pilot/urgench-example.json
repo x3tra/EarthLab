@@ -2829,6 +2829,28 @@
         ]
       }
     },
+    "schema": "earthlab.weather.v1",
+    "data_sha256": "1af33709ab0d8c7c3ffc2aee62f94bedf50e35aa1b78b1010e785845964bc269",
+    "valid_days": {
+      "temperature_2m_mean_era5_land": 273,
+      "precipitation_sum_era5": 273
+    },
+    "complete": true,
+    "seasonal": {
+      "start": "2024-10-01",
+      "end": "2025-06-30",
+      "expected_days": 273,
+      "first_returned_date": "2024-10-01",
+      "last_returned_date": "2025-06-30",
+      "missing_days": {
+        "temperature_2m_mean_era5_land": 0,
+        "precipitation_sum_era5": 0
+      },
+      "mean_temperature_c": 11.734065934065935,
+      "precipitation_mm": 74.1,
+      "method": "Mean of ERA5-Land daily mean 2 m temperatures and sum of ERA5 daily precipitation over complete local days.",
+      "spatial_scope": "Regional grid estimates at a point. Within-field weather variation is unresolved."
+    },
     "url": "https://archive-api.open-meteo.com/v1/archive?latitude=41.57&longitude=60.51&start_date=2024-10-01&end_date=2025-06-30&daily=temperature_2m_min,temperature_2m_mean,temperature_2m_max,precipitation_sum&models=era5_land,era5&timezone=Asia%2FTashkent&elevation=nan",
     "sha256": "0345b0212eb080a0eb0a07d4714765815e557280a2fcb241450b77cdff080691"
   },

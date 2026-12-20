@@ -8,6 +8,7 @@ from shapely.geometry import shape
 
 from earthlab.field_report import field_record
 from earthlab.soil import soil_summary
+from earthlab.weather import summarize_weather
 
 ROOT = Path(__file__).resolve().parent
 
@@ -22,6 +23,11 @@ def build():
     manifest = json.loads((data / "manifest.json").read_text())
     report["weather"] = {
         "data": weather,
+        **summarize_weather(
+            weather,
+            date.fromisoformat(report["season_start"]),
+            date.fromisoformat(report["season_end"]),
+        ),
         "url": manifest["urls"]["weather.json"],
         "sha256": manifest["sha256"]["weather.json"],
     }
