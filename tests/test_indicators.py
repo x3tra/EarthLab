@@ -2,9 +2,10 @@
 
 import json
 from datetime import date
+
 from shapely.geometry import Point
 
-from earthlab.indicators import vegetation, regional_classes
+from earthlab.indicators import regional_classes, vegetation
 
 
 def test_composite_quality():

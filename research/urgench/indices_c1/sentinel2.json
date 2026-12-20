@@ -1,0 +1,186 @@
+{
+  "product": "Sentinel-2 L2A",
+  "provider": "Copernicus / Element 84 Earth Search",
+  "search_url": "https://earth-search.aws.element84.com/v1/search",
+  "query": {
+    "collections": [
+      "sentinel-2-c1-l2a"
+    ],
+    "bbox": [
+      60.498,
+      41.558,
+      60.502,
+      41.562
+    ],
+    "datetime": "2024-10-01T00:00:00Z/2025-06-30T23:59:59Z",
+    "query": {
+      "eo:cloud_cover": {
+        "lt": 20
+      }
+    },
+    "limit": 100
+  },
+  "boundary": {
+    "type": "Feature",
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            60.502,
+            41.558
+          ],
+          [
+            60.502,
+            41.562
+          ],
+          [
+            60.498,
+            41.562
+          ],
+          [
+            60.498,
+            41.558
+          ],
+          [
+            60.502,
+            41.558
+          ]
+        ]
+      ]
+    },
+    "properties": {
+      "name": "Synthetic GIS window",
+      "verified_field": false
+    }
+  },
+  "grid_m": 20,
+  "selection": "Lowest tile cloud percentage per month, <20%; monthly samples only",
+  "quality": "SCL 4/5 only; polygon pixel centres; no-data and negative reflectance excluded",
+  "reflectance": "DN * STAC raster:bands scale + offset; retain item metadata for audit",
+  "formulas": {
+    "ndvi": "(B08-B04)/(B08+B04)",
+    "evi": "2.5*(B08-B04)/(B08+6*B04-7.5*B02+1)",
+    "ndmi": "(B08-B11)/(B08+B11)"
+  },
+  "limitations": "Monthly samples; no gap filling. Tile cloud cover does not describe window clouds. Indices outside [-1,1] excluded. No calibrated soil moisture or yield estimates.",
+  "observations": [
+    {
+      "date": "2024-10-14T06:57:50.846000Z",
+      "scene": "S2A_T41TKG_20241014T064833_L2A",
+      "tile_cloud_percent": 0.206433,
+      "window_pixels": 353,
+      "valid_pixels": 353,
+      "valid_fraction": 1.0,
+      "means": {
+        "ndvi": 0.4158329665660858,
+        "evi": 0.2713809907436371,
+        "ndmi": 0.016248606145381927
+      }
+    },
+    {
+      "date": "2024-11-13T06:57:50.747000Z",
+      "scene": "S2A_T40TGM_20241113T065129_L2A",
+      "tile_cloud_percent": 2.49112,
+      "window_pixels": 371,
+      "valid_pixels": 371,
+      "valid_fraction": 1.0,
+      "means": {
+        "ndvi": 0.3516172468662262,
+        "evi": 0.22665224969387054,
+        "ndmi": -0.022475427016615868
+      }
+    },
+    {
+      "date": "2024-12-23T06:57:52.284000Z",
+      "scene": "S2A_T40TGM_20241223T065308_L2A",
+      "tile_cloud_percent": 1.173762,
+      "window_pixels": 371,
+      "valid_pixels": 371,
+      "valid_fraction": 1.0,
+      "means": {
+        "ndvi": 0.20544590055942535,
+        "evi": 0.13245436549186707,
+        "ndmi": -0.08694649487733841
+      }
+    },
+    {
+      "date": "2025-01-27T06:57:54.295000Z",
+      "scene": "S2B_T40TGM_20250127T065723_L2A",
+      "tile_cloud_percent": 1.198649,
+      "window_pixels": 371,
+      "valid_pixels": 371,
+      "valid_fraction": 1.0,
+      "means": {
+        "ndvi": 0.16159400343894958,
+        "evi": 0.11023634672164917,
+        "ndmi": -0.13307055830955505
+      }
+    },
+    {
+      "date": "2025-02-06T06:57:53.212000Z",
+      "scene": "S2B_T41TKG_20250206T065022_L2A",
+      "tile_cloud_percent": 0.092939,
+      "window_pixels": 353,
+      "valid_pixels": 353,
+      "valid_fraction": 1.0,
+      "means": {
+        "ndvi": 0.17223714292049408,
+        "evi": 0.11187508702278137,
+        "ndmi": -0.13753008842468262
+      }
+    },
+    {
+      "date": "2025-03-08T06:57:54.720000Z",
+      "scene": "S2B_T40TGM_20250308T065425_L2A",
+      "tile_cloud_percent": 0.001997,
+      "window_pixels": 371,
+      "valid_pixels": 371,
+      "valid_fraction": 1.0,
+      "means": {
+        "ndvi": 0.14499248564243317,
+        "evi": 0.09396422654390335,
+        "ndmi": -0.16115806996822357
+      }
+    },
+    {
+      "date": "2025-04-07T06:57:52.882000Z",
+      "scene": "S2B_T40TGM_20250407T065102_L2A",
+      "tile_cloud_percent": 0.000713,
+      "window_pixels": 371,
+      "valid_pixels": 371,
+      "valid_fraction": 1.0,
+      "means": {
+        "ndvi": 0.18399372696876526,
+        "evi": 0.1339505910873413,
+        "ndmi": -0.10769198089838028
+      }
+    },
+    {
+      "date": "2025-05-22T06:58:10.451000Z",
+      "scene": "S2C_T41TKG_20250522T065637_L2A",
+      "tile_cloud_percent": 0.458768,
+      "window_pixels": 353,
+      "valid_pixels": 353,
+      "valid_fraction": 1.0,
+      "means": {
+        "ndvi": 0.1254754662513733,
+        "evi": 0.1018732339143753,
+        "ndmi": 0.08012229949235916
+      }
+    },
+    {
+      "date": "2025-06-16T06:57:51.167000Z",
+      "scene": "S2B_T41TKG_20250616T065212_L2A",
+      "tile_cloud_percent": 0.000206,
+      "window_pixels": 353,
+      "valid_pixels": 353,
+      "valid_fraction": 1.0,
+      "means": {
+        "ndvi": 0.27969861030578613,
+        "evi": 0.1943790167570114,
+        "ndmi": 0.24835573136806488
+      }
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "scenario": {
+    "year": "1981-2010",
+    "water_supply": "Gravity Irrigation",
+    "input_level": "Low",
+    "variable": "Crop suitability index in classes; current cropland in grid cell"
+  },
+  "layers": {
+    "Potato": {
+      "crop": "White potato",
+      "file": "scLg_wpo.tif",
+      "download_url": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_wpo.tif",
+      "source_sha256": "11c76d76c0924bdbf19fb9d3d1b3e7fdb68a7cd9f5831e0fe3f54785cf9a6127",
+      "sha256": "e0553a46b93f658618b39858f1d19865312477e049df48fab03ded4facf73896"
+    },
+    "Wheat": {
+      "crop": "Wheat",
+      "file": "scLg_whe.tif",
+      "download_url": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_whe.tif",
+      "source_sha256": "122d3781f3da333e075a7243e0ccc65910eb8a657879534663e034e9f71e8886",
+      "sha256": "ae23d1fc2081a01b6b0fe3a8502fc43e265a91674c72bac4ad171c5b2bae9cde"
+    },
+    "Rice": {
+      "crop": "Wetland rice",
+      "file": "scLg_rcw.tif",
+      "download_url": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_rcw.tif",
+      "source_sha256": "de6070a1065ea636ccc49e5bbe2c680291c1cbdb49a72e26cf9a7c3e158f8848",
+      "sha256": "92a66991e5991853c04003988c52043d94589bf00078c9e789a13b663b292a55"
+    },
+    "Tomato": {
+      "crop": "Tomato",
+      "file": "scLg_tom.tif",
+      "download_url": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_tom.tif",
+      "source_sha256": "586588fb5d7b9f9fa9cc29252a0a72eed187c0b357bd4b1082f9b39c2f1aa8c8",
+      "sha256": "2aa734556cbba89e9879f776d82879a5d6a61147521eb2daa1c91ae93173455b"
+    },
+    "Sunflower": {
+      "crop": "Sunflower",
+      "file": "scLg_sfl.tif",
+      "download_url": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_sfl.tif",
+      "source_sha256": "dae8c842a6ccad58b0251d86deb8e6503f819a7604f111e1412deb68d80b7a33",
+      "sha256": "19a04a50965b53b369a0b8242aa6ccfff08c855c3a003db9a6fbcd356885ca5d"
+    },
+    "Sugar beet": {
+      "crop": "Sugarbeet",
+      "file": "scLg_sub.tif",
+      "download_url": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_sub.tif",
+      "source_sha256": "6fd6aef8fdd7de9a16263a23a60897d8c2bf2c7f451c98ab82729091b76527ca",
+      "sha256": "20b3f44c0614b2012ed9010e7e9bd61b1177f98672d7ccc9ac6cc9affb7d0309"
+    },
+    "Soybean": {
+      "crop": "Soybean",
+      "file": "scLg_soy.tif",
+      "download_url": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_soy.tif",
+      "source_sha256": "e243ff9a3ea47b228bec1ea548e1e5cce7bb968319c5690a5aeaec25105df76a",
+      "sha256": "21cd88e92d1d2e4a3b29d3711506d9bff8721239c5e0654027fa1a20262b32ed"
+    },
+    "Common bean": {
+      "crop": "Phaseolus bean",
+      "file": "scLg_phb.tif",
+      "download_url": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_phb.tif",
+      "source_sha256": "779c9b1dd08283c72b18b15528de914845b4f0aa70ad9ecfc4f02ea31a26ee57",
+      "sha256": "6b2d925f1b9b73d71ccddae45bf6ce70a46c49f7016d337eb78e285ae07dea4e"
+    },
+    "Onion": {
+      "crop": "Onion",
+      "file": "scLg_oni.tif",
+      "download_url": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_oni.tif",
+      "source_sha256": "b888190574811f426969a401f0639bd7e28602bf56f40b688ceb6d3856bc4151",
+      "sha256": "2e029e5b8afbc58c4061a82547ab95c356c49f4c7150841ad4ae8b1e71146701"
+    },
+    "Maize": {
+      "crop": "Maize",
+      "file": "scLg_mze.tif",
+      "download_url": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_mze.tif",
+      "source_sha256": "2c12b1531221cb3606c4f961912473ef4cfae385e237f75fc95476f8710ec1c3",
+      "sha256": "5ac0847d65f4ed6d05e12167f761731913c55d157d8b47c69b1cf000e73dc3e7"
+    },
+    "Peanut": {
+      "crop": "Groundnut",
+      "file": "scLg_grd.tif",
+      "download_url": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_grd.tif",
+      "source_sha256": "8306fcb36b59b9595ef98ffa884d17c6804285650873c70670cc37a3ea72b73b",
+      "sha256": "696879ac8bb8e17ee654e752539f73228ed7456b780af9e045075a10a6bc2e7d"
+    },
+    "Cotton": {
+      "crop": "Cotton",
+      "file": "scLg_cot.tif",
+      "download_url": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_cot.tif",
+      "source_sha256": "5e45ce8e6123a87dcb703f7750d41f338187969458af170e6720e69325df4fc7",
+      "sha256": "36a9cad9d8371f662d1ba75052e3e161a340705d90e898c21e919c41d4533c8a"
+    },
+    "Chickpea": {
+      "crop": "Chickpea",
+      "file": "scLg_chk.tif",
+      "download_url": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_chk.tif",
+      "source_sha256": "d95f7a3977f2e913962e6532a0f8f66955182706bcca51a40a35ec81f61dd12e",
+      "sha256": "8839cba927b152ff6b437cfa95286d023b58d2431011c7b332b9b178bca6556f"
+    },
+    "Carrot": {
+      "crop": "Carrot",
+      "file": "scLg_car.tif",
+      "download_url": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_car.tif",
+      "source_sha256": "71de8e1316854bed581f187951d1ede2f4636074e03c8b464a5aab6a486ece7d",
+      "sha256": "44767c248a72c5134fe9768d5ec6018421932ac02c3ca404bf7997735c2108d2"
+    },
+    "Barley": {
+      "crop": "Barley",
+      "file": "scLg_brl.tif",
+      "download_url": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_brl.tif",
+      "source_sha256": "1d17d53155ec5538a6d3b289cd95be565ef278555298e7e813ce3f3c30cf7865",
+      "sha256": "8ba294e0866f3e6c12dee47908cc454fad777423694f286caf87bf05bedadfb6"
+    }
+  }
+}

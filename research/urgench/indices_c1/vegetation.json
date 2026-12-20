@@ -1,0 +1,192 @@
+{
+  "product": "MOD13Q1",
+  "nominal_grid_m": 250,
+  "point_lon_lat": [
+    60.5,
+    41.56
+  ],
+  "expected_composites": 17,
+  "complete": true,
+  "sources": [
+    {
+      "url": "https://modis.ornl.gov/rst/api/v1/MOD13Q1/subset?longitude=60.5&latitude=41.56&startDate=A2024289&endDate=A2025049&kmAboveBelow=0&kmLeftRight=0",
+      "sha256": "52270b619bb4fee9974034c21656882709382f9523e169a70309f9c225860649"
+    },
+    {
+      "url": "https://modis.ornl.gov/rst/api/v1/MOD13Q1/subset?longitude=60.5&latitude=41.56&startDate=A2025065&endDate=A2025177&kmAboveBelow=0&kmLeftRight=0",
+      "sha256": "fa64ad9459a1dffdce8669116a3f795e1fd9b6b972569530cc0a34cdc8ef571d"
+    }
+  ],
+  "observations": [
+    {
+      "date": "2024-10-15",
+      "raw": {
+        "pixel_reliability": 0,
+        "NDVI": 4045,
+        "EVI": 2708
+      },
+      "ndvi": 0.4045,
+      "evi": 0.2708
+    },
+    {
+      "date": "2024-10-31",
+      "raw": {
+        "pixel_reliability": 0,
+        "NDVI": 3627,
+        "EVI": 2622
+      },
+      "ndvi": 0.3627,
+      "evi": 0.2622
+    },
+    {
+      "date": "2024-11-16",
+      "raw": {
+        "pixel_reliability": 0,
+        "NDVI": 3075,
+        "EVI": 2162
+      },
+      "ndvi": 0.3075,
+      "evi": 0.2162
+    },
+    {
+      "date": "2024-12-02",
+      "raw": {
+        "pixel_reliability": 0,
+        "NDVI": 2714,
+        "EVI": 1711
+      },
+      "ndvi": 0.2714,
+      "evi": 0.1711
+    },
+    {
+      "date": "2024-12-18",
+      "raw": {
+        "pixel_reliability": 0,
+        "NDVI": 2319,
+        "EVI": 1395
+      },
+      "ndvi": 0.2319,
+      "evi": 0.1395
+    },
+    {
+      "date": "2025-01-01",
+      "raw": {
+        "pixel_reliability": 0,
+        "NDVI": 2085,
+        "EVI": 1245
+      },
+      "ndvi": 0.2085,
+      "evi": 0.1245
+    },
+    {
+      "date": "2025-01-17",
+      "raw": {
+        "pixel_reliability": 0,
+        "NDVI": 2104,
+        "EVI": 1365
+      },
+      "ndvi": 0.2104,
+      "evi": 0.1365
+    },
+    {
+      "date": "2025-02-02",
+      "raw": {
+        "pixel_reliability": 0,
+        "NDVI": 1791,
+        "EVI": 1054
+      },
+      "ndvi": 0.1791,
+      "evi": 0.1054
+    },
+    {
+      "date": "2025-02-18",
+      "raw": {
+        "pixel_reliability": 0,
+        "NDVI": 1824,
+        "EVI": 1034
+      },
+      "ndvi": 0.1824,
+      "evi": 0.1034
+    },
+    {
+      "date": "2025-03-06",
+      "raw": {
+        "pixel_reliability": 0,
+        "NDVI": 1805,
+        "EVI": 1149
+      },
+      "ndvi": 0.1805,
+      "evi": 0.1149
+    },
+    {
+      "date": "2025-03-22",
+      "raw": {
+        "pixel_reliability": 0,
+        "NDVI": 1824,
+        "EVI": 1047
+      },
+      "ndvi": 0.1824,
+      "evi": 0.1047
+    },
+    {
+      "date": "2025-04-07",
+      "raw": {
+        "pixel_reliability": 0,
+        "NDVI": 3189,
+        "EVI": 2382
+      },
+      "ndvi": 0.3189,
+      "evi": 0.2382
+    },
+    {
+      "date": "2025-04-23",
+      "raw": {
+        "pixel_reliability": 0,
+        "NDVI": 3222,
+        "EVI": 2250
+      },
+      "ndvi": 0.3222,
+      "evi": 0.225
+    },
+    {
+      "date": "2025-05-09",
+      "raw": {
+        "pixel_reliability": 0,
+        "NDVI": 3194,
+        "EVI": 2272
+      },
+      "ndvi": 0.3194,
+      "evi": 0.2272
+    },
+    {
+      "date": "2025-05-25",
+      "raw": {
+        "pixel_reliability": 0,
+        "NDVI": 4049,
+        "EVI": 2466
+      },
+      "ndvi": 0.4049,
+      "evi": 0.2466
+    },
+    {
+      "date": "2025-06-10",
+      "raw": {
+        "pixel_reliability": 0,
+        "NDVI": 5218,
+        "EVI": 3389
+      },
+      "ndvi": 0.5218,
+      "evi": 0.3389
+    },
+    {
+      "date": "2025-06-26",
+      "raw": {
+        "pixel_reliability": 0,
+        "NDVI": 6575,
+        "EVI": 4757
+      },
+      "ndvi": 0.6575,
+      "evi": 0.4757
+    }
+  ]
+}

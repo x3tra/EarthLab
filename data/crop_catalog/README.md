@@ -25,3 +25,14 @@ uv run --frozen python -m earthlab.inventory.report
 - A passing profile is an inventory record. The future decision engine should consume explicitly reviewed parameters only. M1 grants no automatic eligibility based on confidence labels.
 
 The Russian audit and delivery documents record an earlier dataset. Use the generated inventory for current counts.
+
+## M4 screening records
+
+[screening.json](screening.json) keeps reviewed species references separate from cultivar profiles.
+Keys match index crop names. The id is an FAO EcoCrop data sheet number. The ph and temp
+arrays use lower, preferred lower, preferred upper and upper values (pH and °C). The days
+and water pairs give cycle days and approximate seasonal mm. Null means unavailable.
+A calendar records an assumed MM-DD start, inclusive duration and planting reference.
+Only add a scenario after reviewing the source and documenting its scope in
+[SCIENCE.md](../../SCIENCE.md#m4--historical-crop-suitability-screening).
+Restart FastAPI after changing the file. The web list and Python model use the same readiness checks.
