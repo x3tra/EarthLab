@@ -41,3 +41,13 @@ For each crop require one-sided 95% exact upper error bounds ≤10% for false su
 Both inclusive conditions and a known ECe are required. Assume all variable expenses paid before any sales. Cash required equals hectares × variable cost per hectare. Revenue equals hectares × marketable t/ha × UZS/t. Round each whole-field amount to UZS before subtracting costs for gross margin. Fixed costs are excluded. Downside multiplies yield and price by 0.75 and 0.80 respectively. Upside uses 1.15 and 1.10. These are sensitivity examples without assigned probabilities. Changing the season does not forecast yield.
 
 For the default plan, wheat requires 163,062,529 UZS and returns a sample gross margin of 74,119,331 UZS. Barley requires 118,590,930 UZS and returns 53,365,919 UZS. Only barley fits the sample budget. Unknown ECe withholds both options. A real comparison requires the M2 evidence and M3–M6 validation.
+
+## M3 field geometry
+
+The field input record uses longitude then latitude on WGS84. Ring orientation
+is normalized for area calculation so interior rings subtract area regardless
+of their input order. Geodesic edges bound the area on the ellipsoid. Divide
+square metres by 10,000 to obtain hectares. The synthetic pilot rectangle is
+approximately 14.8 ha. Its coordinates describe a test window. Seasonal
+irrigation supply is user-reported in cubic metres per hectare. A missing
+supply is unknown and an explicit zero means no supply.

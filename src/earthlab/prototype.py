@@ -19,14 +19,14 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-from pyproj import Geod
 from shapely.geometry import Polygon
+
+from earthlab.field_report import area_hectares
 
 WEB = Path(__file__).with_name("web")
 PILOT = Path(__file__).resolve().parents[2] / "pilot"
 app = FastAPI(title="EarthLab prototype")
 app.mount("/static", StaticFiles(directory=WEB), name="static")
-GEOD = Geod(ellps="WGS84")
 Longitude = Annotated[float, Field(ge=55, le=74)]
 Latitude = Annotated[float, Field(ge=37, le=46)]
 
@@ -50,7 +50,7 @@ def index():
 @app.post("/area")
 def area(field: Boundary):
     polygon = Polygon(field.points)
-    hectares = abs(GEOD.geometry_area_perimeter(polygon)[0]) / 10000
+    hectares = area_hectares(polygon)
     if not polygon.is_valid or len(set(field.points)) != len(field.points):
         raise HTTPException(422, "Use separate corners and avoid crossing edges.")
     if not 0.01 <= hectares <= 10000:

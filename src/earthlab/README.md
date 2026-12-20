@@ -10,3 +10,13 @@ From the checkout root, run `uv run --frozen uvicorn earthlab.prototype:app --ho
 - [Browser](web/README.md) computes scenario revenue, gross margin and differences from budget in whole-field UZS for immediate comparison. Demo assumptions are isolated in prototype.py and web/app.js. Replace with validated shared model functions in M4–M7.
 
 No plans are written to the server. Use only non-sensitive example data. Run [tests](../../tests/README.md) before changes.
+
+## M3 field input
+
+From the repository root, run
+`uv run --frozen python -m earthlab.field_report pilot/window.geojson 2024-10-01 2025-06-30 > field-input.json`.
+Supply inclusive local season dates and optionally `--irrigation-m3-ha 3000`
+for a known seasonal supply. Omission records unknown supply. The command
+accepts a two-dimensional RFC 7946 Polygon or Polygon Feature within the
+planner envelope, including holes, and retains the original GeoJSON in the
+record. The record is the geometry and user-input portion of the M3 report.
