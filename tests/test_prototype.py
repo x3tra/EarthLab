@@ -93,3 +93,26 @@ def test_optional_example_missing(monkeypatch, tmp_path):
     assert client.get("/").status_code == 200
     points = [[60.5, 41.56], [60.502, 41.56], [60.502, 41.563]]
     assert client.post("/area", json={"points": points}).status_code == 200
+
+
+def test_export_preserves_field_evidence(demo):
+    response = client.post("/field-export", json=demo | {"water": None, "salinity": 0})
+    report = response.json()
+    assert report["irrigation_m3_ha"] is None
+    assert report["salinity_ece_ds_m"] == 0
+    assert len(report["missing_field_evidence"]) == 2
+    response = client.post(
+        "/field-export",
+        json=demo | {"water": 0, "salinity_method": "saturated_paste_extract"},
+    )
+    report = response.json()
+    assert report["irrigation_m3_ha"] == 0
+    assert report["salinity_method"] == "saturated_paste_extract"
+    assert report["missing_field_evidence"] == []
+
+
+def test_pilot_export_reuses_bundled_data(demo):
+    report = client.post("/field-export", json=demo).json()
+    assert report["input_scope"] == "illustrative pilot"
+    assert len(report["soil"]["layers"]) == 20
+    assert report["weather"]["seasonal"]["precipitation_mm"] == pytest.approx(74.1)

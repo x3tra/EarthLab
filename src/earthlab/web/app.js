@@ -261,7 +261,7 @@ function draw(active) {
   $('drawing').hidden = !active
   $('map').style.cursor = active ? 'crosshair' : ''
   $('draw').disabled = active
-  for (const id of ['submit', 'save', 'collect']) $(id).disabled = active || !field.points.length
+  for (const id of ['submit', 'save', 'collect', 'downloadReport']) $(id).disabled = active || !field.points.length
   paint()
 }
 $('draw').onclick = () => draw(true)
@@ -322,6 +322,7 @@ function snapshot() {
 $('season').onchange = () => { snapshot(); if (field.points.length) collectField() }
 function saltState() {
   $('salt').disabled = $('unknown').checked
+  $('saltMethod').disabled = $('unknown').checked
   $('salt').placeholder = $('unknown').checked ? 'Unknown' : 'Enter ECe'
   if ($('unknown').checked) $('salt').value = ''
 }
@@ -354,6 +355,7 @@ function load(saved) {
   }
   $('unknown').checked = field.salinity == null
   $('salt').value = field.salinity ?? ''
+  $('saltMethod').value = field.salinity_method ?? 'unknown'
   saltState()
   snapshot()
   draw(false)
@@ -393,6 +395,31 @@ function read() {
     water: number('water'),
     budget: number('budget'),
     salinity: $('unknown').checked ? null : Number($('salt').value),
+    salinity_method: $('unknown').checked ? null : $('saltMethod').value,
+  }
+}
+
+$('downloadReport').onclick = async () => {
+  for (const id of ['water', 'budget', 'salt']) {
+    const input = $(id)
+    if (!input.validity.valid && !input.validity.valueMissing && !input.reportValidity()) return
+  }
+  try {
+    const data = { ...read(), pilot_example: field.pilot_example === true }
+    for (const [key, id] of [['water', 'water'], ['budget', 'budget'], ['salinity', 'salt']]) {
+      if (!$(id).value) data[key] = null
+    }
+    const report = await request('/field-export', data)
+    const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], {type: 'application/json'}))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'earthlab-field-report.json'
+    document.body.append(link)
+    link.click()
+    link.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  } catch (e) {
+    error(e)
   }
 }
 

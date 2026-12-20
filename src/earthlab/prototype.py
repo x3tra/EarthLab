@@ -69,6 +69,7 @@ def demo():
     example = json.loads(EXAMPLE.read_text())
     return {
         "name": "Urgench pilot field",
+        "pilot_example": True,
         "points": example["boundary"]["geometry"]["coordinates"][0][:-1],
         "season": example["season_start"][:4],
         "ha": example["area_ha"],
@@ -148,6 +149,8 @@ class ExportPlan(Boundary):
     water: int | None = Field(default=None, ge=0, le=100000)
     budget: int | None = Field(default=None, ge=0, le=10**15)
     salinity: float | None = Field(default=None, ge=0, le=100)
+    pilot_example: bool = False
+    salinity_method: Literal["saturated_paste_extract", "unknown"] | None = None
 
 
 @app.post("/field-export")
@@ -160,12 +163,30 @@ def export_field(plan: ExportPlan):
     report = field_record(
         boundary, date(year, 10, 1), date(year + 1, 6, 30), plan.water
     )
+    example = {}
+    if plan.pilot_example and EXAMPLE.is_file():
+        candidate = json.loads(EXAMPLE.read_text())
+        if (
+            candidate["boundary"]["geometry"] == boundary
+            and candidate["season_start"] == report["season_start"]
+        ):
+            example = candidate
+    missing = []
+    if plan.salinity is None or plan.salinity_method != "saturated_paste_extract":
+        missing.append("Measured soil ECe from a saturated paste extract.")
+    if plan.water is None:
+        missing.append("Available seasonal irrigation supply in m³/ha.")
     report.update(
+        missing_field_evidence=missing,
+        salinity_method=plan.salinity_method if plan.salinity is not None else None,
         schema="earthlab.planner-export.v1",
         budget_uzs=plan.budget,
         salinity_ece_ds_m=plan.salinity,
-        soil=stored_source(plan, "soil"),
-        weather=stored_source(plan, "weather"),
+        soil=example["soil"] if example else stored_source(plan, "soil"),
+        weather=example["weather"] if example else stored_source(plan, "weather"),
+        input_scope="illustrative pilot"
+        if example
+        else "user-provided planning inputs",
         sample_comparison=None,
     )
     if plan.water is not None and plan.budget is not None:

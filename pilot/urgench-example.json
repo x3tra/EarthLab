@@ -45,6 +45,15 @@
     "method": "EPSG:6933 area-weighted mean over valid pixel intersections",
     "mask": "Exclude masked, nonpositive or nonfinite values and cells without positive pH at the same depth.",
     "nominal_native_resolution_m": 250,
+    "export_pixel_size_degrees": [
+      0.0022596153846153734,
+      0.0023893805309735
+    ],
+    "uncertainty": {
+      "range": "Min and max of intersecting mean predictions.",
+      "local_accuracy": null,
+      "prediction_interval": null
+    },
     "field_smaller_than_nominal_cell": false,
     "overlapping_export_pixels": 6,
     "snapshot_field_fraction": 0.9999999999999999,
@@ -2830,6 +2839,16 @@
       }
     },
     "schema": "earthlab.weather.v1",
+    "sources": {
+      "temperature_2m_mean_era5_land": {
+        "dataset": "ERA5-Land",
+        "grid_degrees": 0.1
+      },
+      "precipitation_sum_era5": {
+        "dataset": "ERA5",
+        "grid_degrees": 0.25
+      }
+    },
     "data_sha256": "1af33709ab0d8c7c3ffc2aee62f94bedf50e35aa1b78b1010e785845964bc269",
     "valid_days": {
       "temperature_2m_mean_era5_land": 273,
