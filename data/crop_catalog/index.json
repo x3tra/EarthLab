@@ -1,0 +1,87 @@
+[
+  {
+    "crop": "Barley",
+    "variety": "Dobrinya 3",
+    "path": "crops/barley/dobrinya_3.json"
+  },
+  {
+    "crop": "Carrot",
+    "variety": "Mirzoi qizil-228",
+    "path": "crops/carrot/mirzoi_qizil_228.json"
+  },
+  {
+    "crop": "Chickpea",
+    "variety": "Iroda 96",
+    "path": "crops/chickpea/iroda_96.json"
+  },
+  {
+    "crop": "Common bean",
+    "variety": "Zvezda Vostoka",
+    "path": "crops/common_bean/zvezda_vostoka.json"
+  },
+  {
+    "crop": "Cotton",
+    "variety": "Buxoro-102",
+    "path": "crops/cotton/buxoro_102.json"
+  },
+  {
+    "crop": "Cucumber",
+    "variety": "Zilol",
+    "path": "crops/cucumber/zilol.json"
+  },
+  {
+    "crop": "Maize",
+    "variety": "O‘zbekiston 601 YESV",
+    "path": "crops/maize/ozbekiston_601_esv.json"
+  },
+  {
+    "crop": "Onion",
+    "variety": "Peshpaz",
+    "path": "crops/onion/peshpaz.json"
+  },
+  {
+    "crop": "Peanut",
+    "variety": "Salomat",
+    "path": "crops/peanut/salomat.json"
+  },
+  {
+    "crop": "Potato",
+    "variety": "Arizona",
+    "path": "crops/potato/arizona.json"
+  },
+  {
+    "crop": "Rice",
+    "variety": "Guliston",
+    "path": "crops/rice/guliston.json"
+  },
+  {
+    "crop": "Sesame",
+    "variety": "Tashkentskiy 122",
+    "path": "crops/sesame/tashkentskiy_122.json"
+  },
+  {
+    "crop": "Soybean",
+    "variety": "Nafis",
+    "path": "crops/soybean/nafis.json"
+  },
+  {
+    "crop": "Sugar beet",
+    "variety": "Ariana",
+    "path": "crops/sugar_beet/reference_profile.json"
+  },
+  {
+    "crop": "Sunflower",
+    "variety": "KK-60",
+    "path": "crops/sunflower/kk_60.json"
+  },
+  {
+    "crop": "Tomato",
+    "variety": "Bohodir",
+    "path": "crops/tomato/bohodir.json"
+  },
+  {
+    "crop": "Wheat",
+    "variety": "Chillaki",
+    "path": "crops/wheat/chillaki.json"
+  }
+]

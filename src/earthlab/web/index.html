@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="/static/leaflet.css" />
     <link rel="stylesheet" href="/static/style.css" />
     <script defer src="/static/leaflet.js"></script>
-    <script defer src="/static/app.js"></script>
+    <script defer src="/static/app.js?v=named-downloads-1"></script>
   </head>
   <body>
     <header>
@@ -37,7 +37,7 @@
         <nav>
           <button id="plannerNav" class="current">
             <i data-i="map"></i>Field planner</button
-          ><button id="saved"><i data-i="bookmark"></i>Saved fields</button>
+          ><button id="downloads" type="button">Downloads</button><button id="saved"><i data-i="bookmark"></i>Saved fields</button>
         </nav>
         <div class="end">
           <span class="badge"><i data-i="flask-conical"></i>Demo mode</span
@@ -54,7 +54,7 @@
             <h1>Field planner</h1>
             <p>Choose a field and set your inputs to compare crops.</p>
           </div>
-          <button id="reset"><i data-i="rotate-ccw"></i>Reset demo</button>
+          <button id="reset"><i data-i="rotate-ccw"></i>Open pilot example</button>
         </div>
         <div class="layout">
           <article class="field card">
@@ -77,7 +77,6 @@
               <div id="layers" hidden>
                 <button id="satellite">Satellite · Esri</button>
                 <button id="osm">OpenStreetMap</button>
-                <button id="offline">Pilot · Sentinel-2</button>
               </div>
               <button class="float expand" id="expand" aria-label="Expand map">
                 <i data-i="maximize"></i>
@@ -110,7 +109,7 @@
           <form id="inputs" class="card">
             <h2>
               <i data-i="sliders-horizontal"></i>Planting inputs<span
-                class="sample"
+                id="sampleInputs" class="sample" hidden
                 >Sample data</span
               >
             </h2>
@@ -165,9 +164,19 @@
                 /><span>dS/m</span></span
               >
             </div>
+            <label for="saltMethod">Salinity test method
+              <span class="control"><select id="saltMethod" disabled>
+                <option value="unknown">Unknown</option>
+                <option value="saturated_paste_extract">Saturated paste extract (ECe)</option>
+              </select></span>
+            </label>
+            <button id="downloadReport" class="outline" type="button" disabled>Download field report</button>
+            <details><summary>Available crops</summary><fieldset id="cropChoices"><legend>Select crops to compare</legend></fieldset></details>
             <button id="submit" class="primary">
               Compare crops<i data-i="arrow-right"></i>
             </button>
+            <button id="collect" class="outline" type="button" disabled>Download field data</button>
+            <small id="collectionStatus" role="status">Select Download field data to start collection.</small>
           </form>
         </div>
         <section class="snapshot card">
@@ -182,7 +191,7 @@
         <button id="back"><i data-i="arrow-left"></i>Edit inputs</button>
         <div class="intro">
           <div>
-            <h1>Crop comparison</h1>
+            <h1>Illustrative crop comparison</h1>
             <p id="summary"></p>
           </div>
         </div>

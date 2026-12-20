@@ -1,12 +1,24 @@
 # EarthLab backend
 
-From the checkout root, run `uv run --frozen uvicorn earthlab.prototype:app --host 127.0.0.1 --port 8015`. Open [the planner](http://127.0.0.1:8015/) or [the API schema](http://127.0.0.1:8015/docs). Use the checkout since the saved [pilot files](../../pilot/README.md) live outside the Python package. No NASA credentials, database or frontend build required.
+From the checkout root, run `uv run --frozen uvicorn earthlab.prototype:app --host 127.0.0.1 --port 8015`. Open [the planner](http://127.0.0.1:8015/) or [the API schema](http://127.0.0.1:8015/docs). Start from the checkout to keep collected data in the project. No NASA credentials, database or frontend build required.
 
 ## M2.5 contract
 
-- GET /demo reads the synthetic polygon from pilot/window.geojson, the central SoilGrids pH pixel and nearby daily weather from pilot/snapshot. It adds the illustrative plan in [SCIENCE.md](../../SCIENCE.md#m25-field-planner). Only the saved pilot has snapshot data.
+- GET /demo reads the optional [Urgench example](../../pilot/urgench-example.json) on request. The page starts without calling this endpoint.
 - POST /area takes points as an open list of 3–200 WGS84 [longitude, latitude] corners, checks polygon validity and returns ha calculated on the WGS84 ellipsoid. The 55–74° E, 37–46° N envelope and 0.01–10,000 ha bounds are interface limits. No cadastral or national boundary check is performed.
 - POST /compare takes points, season (October start year as a string), water (seasonal m³/ha), budget (whole-field UZS) and salinity (root-zone ECe in dS/m or null). Returns ha and two sample crops with water minimum, salinity limit, reasons, missing evidence flag, suitability, affordability, yield (tonnes per ha), price (UZS/t), cost (UZS/ha) and cash (whole-field UZS).
 - [Browser](web/README.md) computes scenario revenue, gross margin and differences from budget in whole-field UZS for immediate comparison. Demo assumptions are isolated in prototype.py and web/app.js. Replace with validated shared model functions in M4–M7.
 
-No plans are written to the server. Use only non-sensitive example data. Run [tests](../../tests/README.md) before changes.
+POST /field-data collects or reuses soil and weather for the submitted polygon and season. It saves a portable field-report.json under environmental_data/fields/<field_id>/ and returns coverage status and display values. POST /field-export combines the cached data with the submitted planning inputs. Use only non-sensitive example data. Run [tests](../../tests/README.md) before changes.
+
+## Background collection API
+
+The planner starts collections with `POST /downloads` (points, season and a required name of 1–48 characters) and
+polls `GET /downloads`. `POST /downloads/{field_id}/pause`, `/resume`, and
+`/delete` control a collection. Deletion waits for the active provider request
+to finish, then removes cached files. `GET /downloads/{field_id}/file?name=...`
+serves saved sources; JSON can be previewed in the planner. Path traversal
+and symlink file access are rejected. `/snapshot` returns the field summary.
+Names are stored in `download.json` separately from the scientific input record. Renaming the same boundary and season reuses its cache identity.
+Use one server process: task controls are in memory, source files persist.
+The synchronous `/field-data` endpoint remains for existing callers.

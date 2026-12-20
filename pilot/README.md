@@ -1,7 +1,11 @@
-# Urgench pilot
+# Offline field example
 
-![Urgench land cover and test window](location.png)
+[urgench-example.json](urgench-example.json) contains the synthetic field,
+area, season, 20 depth-specific soil estimates, daily weather, source details
+and illustrative planting inputs. Choose **Open pilot example** to inspect it.
+The normal planner can start and collect a field with this directory absent.
 
-Open [window.geojson](window.geojson) and [district.geojson](snapshot/district.geojson) in QGIS. The rectangle at 41.56 N, 60.50 E was selected for contiguous mapped cropland. It may cross real parcel boundaries. The district excludes the separately indexed city. See [research design](../SCIENCE.md#m2-urgench-district) and [data dictionary](snapshot/README.md).
-
-From the repository root, run `uv run --frozen python -m pytest -q` offline with dependencies installed. Run `uv run --frozen python pilot/map.py` to regenerate the map and synthetic rectangle from the saved snapshot. To download a new comparison copy run `uv run --frozen python pilot/download.py /tmp/urgench-new` with an unused destination. The script crops terrain and cover tiles to a bounding box, requests soil grids over that box and extracts the district. Compare manifests before adopting updates. Live services can revise results and timestamps. A missing manifest indicates an incomplete download.
+To reproduce the file from archived inputs, run
+`uv run --frozen python research/urgench/build_example.py` from the project root.
+The [research archive](../research/urgench/README.md) is only needed to rebuild
+or audit the example.

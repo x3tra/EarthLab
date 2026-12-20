@@ -113,6 +113,9 @@ button:disabled {
   margin: auto;
 }
 header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
   background: white;
   border-bottom: 1px solid var(--line);
 }
@@ -829,3 +832,10 @@ dialog::backdrop {
 #map .leaflet-zoom-anim .leaflet-zoom-animated {
   transition-duration: 100ms;
 }
+
+/* Download manager keeps source filenames and JSON within the dialog. */
+.download-item { border-top: 1px solid var(--line); padding: 16px 0; }
+.download-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.download-file { margin: 8px 0; overflow-wrap: anywhere; }
+.download-file button { margin-left: 8px; }
+.download-file pre { max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }

@@ -20,7 +20,12 @@ def demo():
 def test_pilot(demo):
     assert client.get("/").status_code == 200
     assert demo["ha"] == pytest.approx(14.823866)
-    assert demo["snapshot"] == {"ph": 7.5, "rain": 74, "temp": 11.7}
+    assert demo["snapshot"] == {
+        "land_cover": "Cropland",
+        "ph": 7.53,
+        "rain": 74,
+        "temp": 11.7,
+    }
     assert client.post("/area", json=demo).json()["ha"] == demo["ha"]
 
 
@@ -64,3 +69,69 @@ def test_missing_evidence(demo):
 )
 def test_invalid_inputs(demo, bad):
     assert client.post("/compare", json=demo | bad).status_code == 422
+
+
+def test_export_uses_selected_field_and_current_plan(demo):
+    points = [[61, 41], [61.002, 41], [61.002, 41.002]]
+    plan = demo | {"points": points, "budget": 0, "season": "2026", "salinity": None}
+    response = client.post("/field-export", json=plan)
+    assert response.status_code == 200
+    report = response.json()
+    assert report["boundary"]["coordinates"] == [[*points, points[0]]]
+    assert report["season_end"] == "2027-06-30"
+    assert report["soil"] is None and report["weather"] is None
+    assert report["budget_uzs"] == 0 and report["salinity_ece_ds_m"] is None
+    expected = client.post("/compare", json=plan).json()
+    assert report["sample_comparison"]["crops"] == expected["crops"]
+
+
+def test_optional_example_missing(monkeypatch, tmp_path):
+    from earthlab import prototype
+
+    monkeypatch.setattr(prototype, "EXAMPLE", tmp_path / "uninstalled.json")
+    assert client.get("/demo").status_code == 404
+    assert client.get("/").status_code == 200
+    points = [[60.5, 41.56], [60.502, 41.56], [60.502, 41.563]]
+    assert client.post("/area", json={"points": points}).status_code == 200
+
+
+def test_export_preserves_field_evidence(demo):
+    response = client.post("/field-export", json=demo | {"water": None, "salinity": 0})
+    report = response.json()
+    assert report["irrigation_m3_ha"] is None
+    assert report["salinity_ece_ds_m"] == 0
+    assert len(report["missing_field_evidence"]) == 2
+    response = client.post(
+        "/field-export",
+        json=demo | {"water": 0, "salinity_method": "saturated_paste_extract"},
+    )
+    report = response.json()
+    assert report["irrigation_m3_ha"] == 0
+    assert report["salinity_method"] == "saturated_paste_extract"
+    assert report["missing_field_evidence"] == []
+
+
+def test_pilot_export_reuses_bundled_data(demo):
+    report = client.post("/field-export", json=demo).json()
+    assert report["input_scope"] == "illustrative pilot"
+    assert len(report["soil"]["layers"]) == 20
+    assert report["weather"]["seasonal"]["precipitation_mm"] == pytest.approx(74.1)
+
+
+def test_crop_selection(demo):
+    options = client.get("/crop-options").json()
+    assert len(options) == 17
+    for selected in [[], ["Barley", "Cotton"]]:
+        plan = demo | {"selected_crops": selected}
+        report = client.post("/field-export", json=plan).json()
+        assert report["selected_crops"] == selected
+        comparison = report["sample_comparison"]
+        assert [r["name"] for r in comparison["crops"]] == (
+            ["Winter barley"] if selected else []
+        )
+        assert comparison["insufficient_evidence"] == (["Cotton"] if selected else [])
+    for invalid in [["Other"], ["Barley", "Barley"]]:
+        assert (
+            client.post("/compare", json=demo | {"selected_crops": invalid}).status_code
+            == 422
+        )

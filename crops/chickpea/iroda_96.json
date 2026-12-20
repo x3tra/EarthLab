@@ -1,0 +1,549 @@
+{
+  "database_version": "1.0.0",
+  "crop": {
+    "crop_id": "CHICKPEA",
+    "name": "Chickpea",
+    "scientific_name": "Cicer arietinum L.",
+    "category": "legume_pulse",
+    "description": "Chickpea is a cool-season pulse crop; well-drained soil and effective rhizobial nodulation are important."
+  },
+  "variety": {
+    "variety_id": "UZ-CHICKPEA-IRODA-96",
+    "name": "Iroda 96",
+    "country_of_origin": "Uzbekistan",
+    "registration_year": 2010,
+    "growth_type": "Chickpea",
+    "maturity": "Early-maturing; confirmed in the Gallaorol 2020–2022 competitive variety test. Exact days for Iroda 96 are not separately reported.",
+    "recommended_regions": [
+      "Regions 1–13; register category notation “L” retained exactly as printed in the 2024 State Register"
+    ]
+  },
+  "requirements": {
+    "climate": {
+      "temperature": {
+        "minimum": {
+          "value": 5,
+          "unit": "degC",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        },
+        "optimal": {
+          "value": {
+            "min": 15,
+            "max": 25
+          },
+          "unit": "degC",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        },
+        "maximum": {
+          "value": 35,
+          "unit": "degC",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        }
+      },
+      "growing_degree_days": {
+        "value": null,
+        "unit": "GDD (cultivar-specific base temperature and start/end phase not established)",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "FAO AquaCrop v7.2 Annex I does not provide a chickpea phenology/GDD table; dry-bean parameters are not interchangeable with chickpea. No base-temperature/GDD definition for Iroda 96 was substantiated.",
+        "source_ids": [
+          "SRC064"
+        ]
+      },
+      "photoperiod": {
+        "value": null,
+        "unit": "photoperiod class",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "frost_tolerance": {
+        "value": "Crop-level qualitative response; cultivar and growth stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "heat_tolerance": {
+        "value": "Upper ecological threshold is not a guarantee of yield under heat; reproductive-stage sensitivity must be checked",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "drought_tolerance": {
+        "value": "Generally adapted to semi-arid conditions, but reproductive stages still require adequate soil moisture.",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      }
+    },
+    "soil": {
+      "ph": {
+        "minimum": {
+          "value": 5.5,
+          "unit": "pH",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        },
+        "optimal": {
+          "value": {
+            "min": 6.0,
+            "max": 8.0
+          },
+          "unit": "pH",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        },
+        "maximum": {
+          "value": 8.5,
+          "unit": "pH",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        }
+      },
+      "texture": [
+        "sandy loam",
+        "loam",
+        "clay loam"
+      ],
+      "drainage": {
+        "value": "Well drained; poor tolerance of waterlogging.",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "salinity_ec": {
+        "optimal": {
+          "value": null,
+          "unit": "dS/m ECe (saturated-paste extract)",
+          "data_type": "unknown",
+          "confidence": "low",
+          "region": "Unknown",
+          "source_ids": []
+        },
+        "maximum": {
+          "value": 3.0,
+          "unit": "dS/m ECe (experimental threshold for shoot-growth effects; not a universal yield threshold)",
+          "data_type": "crop_reference",
+          "confidence": "low",
+          "region": "Peer-reviewed chickpea study outside Uzbekistan: most tested genotypes showed shoot-growth and nodulation effects above about ECe 3 dS/m; a selected high-nodulation genotype was more tolerant. Not measured for Iroda 96.",
+          "source_ids": [
+            "SRC027",
+            "SRC055"
+          ]
+        }
+      },
+      "organic_matter": {
+        "value": null,
+        "unit": "% by dry soil mass; test locally",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "rooting_depth_cm": {
+        "value": 60,
+        "unit": "cm",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC018"
+        ]
+      }
+    },
+    "water": {
+      "seasonal_requirement_mm": {
+        "minimum": {
+          "value": null,
+          "unit": "mm per total growing period (net crop water need)",
+          "data_type": "unknown",
+          "confidence": "low",
+          "region": "Unknown",
+          "source_ids": []
+        },
+        "maximum": {
+          "value": null,
+          "unit": "mm per total growing period (net crop water need)",
+          "data_type": "unknown",
+          "confidence": "low",
+          "region": "Unknown",
+          "source_ids": []
+        }
+      },
+      "irrigation_requirement": {
+        "value": "Calculate from ETc = ETo × Kc, effective rainfall, soil water storage and irrigation efficiency; do not treat seasonal ETc as gross irrigation volume",
+        "unit": "method",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "waterlogging_tolerance": {
+        "value": "Generally low except paddy rice; crop and stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "soil_moisture": {
+        "value": null,
+        "unit": "fraction of field capacity or volumetric water content; local sensor/soil calibration required",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "crop_coefficients": {
+        "initial": {
+          "value": 0.4,
+          "unit": "dimensionless Kc",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO-56 Table 12 standard conditions: non-stressed, well-managed crop, subhumid reference climate (RHmin≈45%, u2≈2 m/s). Values are not site-calibrated; adjust for local RHmin, wind speed, crop height, wetting frequency, plant density and harvest method. FAO-56 Table 12: general legume initial coefficient and chickpea mid/end values.",
+          "source_ids": [
+            "SRC030"
+          ]
+        },
+        "development": {
+          "value": null,
+          "unit": "dimensionless Kc; interpolate between Kc initial and Kc mid",
+          "data_type": "unknown",
+          "confidence": "low",
+          "region": "FAO-56 constructs the crop coefficient curve with Kc initial, Kc mid and Kc end; Kc during crop development is interpolated rather than assigned one universal fixed value.",
+          "source_ids": [
+            "SRC030"
+          ]
+        },
+        "mid_season": {
+          "value": 1.0,
+          "unit": "dimensionless Kc",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO-56 Table 12 standard conditions: non-stressed, well-managed crop, subhumid reference climate (RHmin≈45%, u2≈2 m/s). Values are not site-calibrated; adjust for local RHmin, wind speed, crop height, wetting frequency, plant density and harvest method. FAO-56 Table 12: general legume initial coefficient and chickpea mid/end values.",
+          "source_ids": [
+            "SRC030"
+          ]
+        },
+        "late_season": {
+          "value": 0.35,
+          "unit": "dimensionless Kc",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO-56 Table 12 standard conditions: non-stressed, well-managed crop, subhumid reference climate (RHmin≈45%, u2≈2 m/s). Values are not site-calibrated; adjust for local RHmin, wind speed, crop height, wetting frequency, plant density and harvest method. FAO-56 Table 12: general legume initial coefficient and chickpea mid/end values.",
+          "source_ids": [
+            "SRC030"
+          ]
+        }
+      }
+    },
+    "growth": {
+      "growing_period_days": {
+        "value": {
+          "min": 73,
+          "max": 84
+        },
+        "unit": "days",
+        "data_type": "regional_reference",
+        "confidence": "low_to_medium",
+        "region": "Gallaorol 2020–2022 competitive variety test: 73–84 days across 16 chickpea varieties/lines; Iroda-96 is classified as early, but its exact duration is not separately reported.",
+        "source_ids": [
+          "SRC045"
+        ]
+      },
+      "growth_stages": [
+        "germination",
+        "vegetative growth",
+        "branching",
+        "flowering",
+        "pod formation",
+        "seed filling",
+        "maturity"
+      ],
+      "plant_height_cm": {
+        "value": {
+          "min": 35.1,
+          "max": 42.3
+        },
+        "unit": "cm",
+        "data_type": "regional_reference",
+        "confidence": "low_to_medium",
+        "region": "Gallaorol 2020–2022 biometric range across 16 chickpea entries; this is a multi-entry range, not a measured Iroda-96-only height.",
+        "source_ids": [
+          "SRC045"
+        ]
+      },
+      "root_depth_cm": {
+        "value": 60,
+        "unit": "cm",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC018"
+        ]
+      }
+    },
+    "sowing": {
+      "season": {
+        "value": "early spring; rainfed crop",
+        "unit": "season",
+        "data_type": "regional_reference",
+        "confidence": "medium",
+        "region": "Uzbekistan rainfed areas; crop-level agronomy paper describes chickpea as an early-spring crop.",
+        "source_ids": [
+          "SRC046"
+        ]
+      },
+      "sowing_period": {
+        "value": "Rainfed hill-step zones: second decade of March. Foothills/mountains: end of March to first decade of April. Plain zones: late February to first ten days of March is described for spring crops; local moisture and zone govern the date.",
+        "unit": "calendar timing",
+        "data_type": "regional_reference",
+        "confidence": "medium",
+        "region": "Uzbekistan rainfed agroclimatic zones; not a cultivar-specific date and not for irrigated systems.",
+        "source_ids": [
+          "SRC046"
+        ]
+      },
+      "seeding_rate": {
+        "value": "60–70 kg/ha in rainfed hill-step zones; 75–80 kg/ha in foothill and mountain zones",
+        "unit": "kg/ha",
+        "data_type": "regional_reference",
+        "confidence": "medium",
+        "region": "Uzbekistan rainfed chickpea recommendations; source notes that large-seeded cultivars require higher rates. Not an Iroda-96 seed-size calibration.",
+        "source_ids": [
+          "SRC046"
+        ]
+      },
+      "plant_spacing_cm": {
+        "value": null,
+        "unit": "cm within row",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "row_spacing_cm": {
+        "value": {
+          "min": 45,
+          "max": 60
+        },
+        "unit": "cm between rows",
+        "data_type": "regional_reference",
+        "confidence": "medium",
+        "region": "Uzbekistan rainfed chickpea guidance; spacing varies with soil moisture.",
+        "source_ids": [
+          "SRC046"
+        ]
+      }
+    },
+    "nutrients": {
+      "nitrogen": {
+        "value": null,
+        "unit": "kg N/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "phosphorus": {
+        "value": null,
+        "unit": "kg P2O5/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "potassium": {
+        "value": null,
+        "unit": "kg K2O/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "sulfur": {
+        "value": null,
+        "unit": "kg S/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "micronutrients": []
+    },
+    "resistance": {
+      "drought": {
+        "value": "Generally adapted to semi-arid conditions, but reproductive stages still require adequate soil moisture.",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "heat": {
+        "value": "Upper ecological threshold is not a guarantee of yield under heat; reproductive-stage sensitivity must be checked",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "frost": {
+        "value": "Crop-level qualitative response; cultivar and growth stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "salinity": {
+        "value": "Moderately sensitive (MS) at crop-reference level. FAO gives a qualitative moderately-sensitive rating but no numerical ECe threshold.",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global FAO crop-level classification; not a specific tolerance test of this cultivar.",
+        "source_ids": [
+          "SRC027"
+        ]
+      },
+      "waterlogging": {
+        "value": "Generally low except paddy rice; crop and stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "diseases": [],
+      "pests": []
+    }
+  },
+  "productivity": {
+    "average_yield_t_ha": {
+      "value": 0.76,
+      "unit": "t/ha seed (7.6 quintals/ha)",
+      "data_type": "variety_specific",
+      "confidence": "medium",
+      "region": "Iroda-96 in the Gallaorol 2020–2022 competitive variety test; trial result, not national average or yield potential.",
+      "source_ids": [
+        "SRC045"
+      ]
+    },
+    "maximum_yield_t_ha": {
+      "value": null,
+      "unit": "t/ha",
+      "data_type": "unknown",
+      "confidence": "low",
+      "region": "Unknown",
+      "source_ids": []
+    },
+    "potential_yield_t_ha": {
+      "value": null,
+      "unit": "t/ha",
+      "data_type": "unknown",
+      "confidence": "low",
+      "region": "Unknown",
+      "source_ids": []
+    },
+    "thousand_seed_weight_g": {
+      "value": null,
+      "unit": "g per 1000 seeds",
+      "data_type": "unknown",
+      "confidence": "low",
+      "region": "Unknown",
+      "source_ids": []
+    },
+    "quality_parameters": {
+      "faostat_national_yield_2024_t_ha": {
+        "value": 2.48,
+        "unit": "t/ha (dry chickpea grain; national harvested-area yield)",
+        "data_type": "regional_reference",
+        "confidence": "low_to_medium",
+        "region": "National 2024 FAOSTAT dry-chickpea yield across varieties; the reproduced page marks chickpea production as estimated (E), so interpret the derived yield cautiously; not Iroda-96-specific.",
+        "source_ids": [
+          "SRC060",
+          "SRC044",
+          "SRC066"
+        ]
+      }
+    }
+  },
+  "data_quality": {
+    "overall_confidence": "medium",
+    "regional_validation": "Variety identity/registration is supported only to the extent stated in the cited variety records. Ecological thresholds, root depth, seasonal water need and Kc values are crop-level/global references, not cultivar-specific measurements in every Uzbek region. Numeric salinity thresholds are FAO crop-level guidelines and must not be interpreted as optimal field EC. Estimated sowing windows and locally tested values require district-level validation. Unknown values are intentionally not inferred.",
+    "last_verified": "2026-12-17"
+  },
+  "sources": [
+    "SRC006",
+    "SRC017",
+    "SRC018",
+    "SRC019",
+    "SRC022",
+    "SRC027",
+    "SRC030",
+    "SRC044",
+    "SRC045",
+    "SRC046",
+    "SRC055",
+    "SRC060",
+    "SRC064",
+    "SRC066"
+  ]
+}

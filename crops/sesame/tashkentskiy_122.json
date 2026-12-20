@@ -1,0 +1,611 @@
+{
+  "database_version": "1.0.0",
+  "crop": {
+    "crop_id": "SESAME",
+    "name": "Sesame",
+    "scientific_name": "Sesamum indicum L.",
+    "category": "industrial_oilseed_crop",
+    "description": "Sesame is a warm-season oilseed; it prefers warm, well-aerated soil and is sensitive to waterlogging."
+  },
+  "variety": {
+    "variety_id": "UZ-SESAME-TASHKENTSKIY-122",
+    "name": "Tashkentskiy 122",
+    "country_of_origin": "Uzbekistan",
+    "registration_year": 1942,
+    "growth_type": "Medium-maturing sesame",
+    "maturity": "Medium-maturing; a 2025 Uzbek variety description reports 110–126 days, while a 2023–2024 Kashkadarya study reported 119 days for Tashkent-122 as the standard comparator. The sources use different trial/reporting contexts.",
+    "recommended_regions": [
+      "Karakalpakstan",
+      "Andijan",
+      "Bukhara",
+      "Jizzakh",
+      "Kashkadarya",
+      "Navoi",
+      "Namangan",
+      "Samarkand",
+      "Surkhandarya",
+      "Syrdarya",
+      "Tashkent",
+      "Fergana",
+      "Khorezm"
+    ]
+  },
+  "requirements": {
+    "climate": {
+      "temperature": {
+        "minimum": {
+          "value": 15,
+          "unit": "degC",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        },
+        "optimal": {
+          "value": {
+            "min": 25,
+            "max": 32
+          },
+          "unit": "degC",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        },
+        "maximum": {
+          "value": 40,
+          "unit": "degC",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        }
+      },
+      "growing_degree_days": {
+        "value": null,
+        "unit": "GDD (cultivar-specific base temperature and start/end phase not established)",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "FAO AquaCrop v7.2 Annex I does not provide a dedicated sesame phenology/GDD table. Tashkentskiy 122 cultivar thermal-time accumulation remains unconfirmed.",
+        "source_ids": [
+          "SRC064"
+        ]
+      },
+      "photoperiod": {
+        "value": null,
+        "unit": "photoperiod class",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "frost_tolerance": {
+        "value": "Crop-level qualitative response; cultivar and growth stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "heat_tolerance": {
+        "value": "Upper ecological threshold is not a guarantee of yield under heat; reproductive-stage sensitivity must be checked",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "drought_tolerance": {
+        "value": "Cultivar description reports drought adaptation; do not infer zero irrigation need.",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      }
+    },
+    "soil": {
+      "ph": {
+        "minimum": {
+          "value": 5.0,
+          "unit": "pH",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        },
+        "optimal": {
+          "value": {
+            "min": 5.5,
+            "max": 7.5
+          },
+          "unit": "pH",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        },
+        "maximum": {
+          "value": 8.0,
+          "unit": "pH",
+          "data_type": "estimated",
+          "confidence": "low",
+          "region": "Global crop reference; requires Uzbekistan/local validation",
+          "source_ids": [
+            "SRC019"
+          ]
+        }
+      },
+      "texture": [
+        "sandy loam",
+        "loam",
+        "light loam"
+      ],
+      "drainage": {
+        "value": "Well drained; avoid waterlogging and soil crusting.",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "salinity_ec": {
+        "optimal": {
+          "value": null,
+          "unit": "dS/m ECe (saturated-paste extract)",
+          "data_type": "unknown",
+          "confidence": "low",
+          "region": "Unknown",
+          "source_ids": []
+        },
+        "maximum": {
+          "value": null,
+          "unit": "dS/m ECe; FAO table supplies no numeric threshold for this crop",
+          "data_type": "unknown",
+          "confidence": "low",
+          "region": "FAO salt-tolerance annex reports qualitative class only; not a measured optimal or safe EC. FAO gives no numerical threshold; two specific cultivars Sesaco 7 and 8 may be more tolerant, but that exception is not transferable to Tashkentskiy 122.",
+          "source_ids": [
+            "SRC027"
+          ]
+        }
+      },
+      "organic_matter": {
+        "value": null,
+        "unit": "% by dry soil mass; test locally",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "rooting_depth_cm": {
+        "value": 100,
+        "unit": "cm",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC018"
+        ]
+      }
+    },
+    "water": {
+      "seasonal_requirement_mm": {
+        "minimum": {
+          "value": null,
+          "unit": "mm per total growing period (net crop water need)",
+          "data_type": "unknown",
+          "confidence": "low",
+          "region": "Unknown",
+          "source_ids": []
+        },
+        "maximum": {
+          "value": null,
+          "unit": "mm per total growing period (net crop water need)",
+          "data_type": "unknown",
+          "confidence": "low",
+          "region": "Unknown",
+          "source_ids": []
+        }
+      },
+      "irrigation_requirement": {
+        "value": "Calculate from ETc = ETo × Kc, effective rainfall, soil water storage and irrigation efficiency; do not treat seasonal ETc as gross irrigation volume",
+        "unit": "method",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "waterlogging_tolerance": {
+        "value": "Generally low except paddy rice; crop and stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "soil_moisture": {
+        "value": null,
+        "unit": "fraction of field capacity or volumetric water content; local sensor/soil calibration required",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "crop_coefficients": {
+        "initial": {
+          "value": 0.35,
+          "unit": "dimensionless Kc",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO-56 Table 12 standard conditions: non-stressed, well-managed crop, subhumid reference climate (RHmin≈45%, u2≈2 m/s). Values are not site-calibrated; adjust for local RHmin, wind speed, crop height, wetting frequency, plant density and harvest method. FAO-56 Table 12: oil-crop group initial coefficient and sesame mid/end values.",
+          "source_ids": [
+            "SRC030"
+          ]
+        },
+        "development": {
+          "value": null,
+          "unit": "dimensionless Kc; interpolate between Kc initial and Kc mid",
+          "data_type": "unknown",
+          "confidence": "low",
+          "region": "FAO-56 constructs the crop coefficient curve with Kc initial, Kc mid and Kc end; Kc during crop development is interpolated rather than assigned one universal fixed value.",
+          "source_ids": [
+            "SRC030"
+          ]
+        },
+        "mid_season": {
+          "value": 1.1,
+          "unit": "dimensionless Kc",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO-56 Table 12 standard conditions: non-stressed, well-managed crop, subhumid reference climate (RHmin≈45%, u2≈2 m/s). Values are not site-calibrated; adjust for local RHmin, wind speed, crop height, wetting frequency, plant density and harvest method. FAO-56 Table 12: oil-crop group initial coefficient and sesame mid/end values.",
+          "source_ids": [
+            "SRC030"
+          ]
+        },
+        "late_season": {
+          "value": 0.25,
+          "unit": "dimensionless Kc",
+          "data_type": "crop_reference",
+          "confidence": "medium",
+          "region": "FAO-56 Table 12 standard conditions: non-stressed, well-managed crop, subhumid reference climate (RHmin≈45%, u2≈2 m/s). Values are not site-calibrated; adjust for local RHmin, wind speed, crop height, wetting frequency, plant density and harvest method. FAO-56 Table 12: oil-crop group initial coefficient and sesame mid/end values.",
+          "source_ids": [
+            "SRC030"
+          ]
+        }
+      }
+    },
+    "growth": {
+      "growing_period_days": {
+        "value": {
+          "min": 110,
+          "max": 126
+        },
+        "unit": "days (variety description; compare with 119-day local standard-comparator result)",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Cross-source Tashkentskiy 122 description: 110–126 days in 2025 varietal article; 119 days in a Kashkadarya 2023–2024 study.",
+        "source_ids": [
+          "SRC011",
+          "SRC031"
+        ]
+      },
+      "growth_stages": [
+        "emergence",
+        "vegetative growth",
+        "branching",
+        "flowering",
+        "capsule formation",
+        "seed filling",
+        "capsule ripening"
+      ],
+      "plant_height_cm": {
+        "value": {
+          "min": 120,
+          "max": 150
+        },
+        "unit": "cm",
+        "data_type": "variety_specific",
+        "confidence": "high",
+        "region": "Selected variety; source-specific Uzbekistan description",
+        "source_ids": [
+          "SRC011"
+        ]
+      },
+      "root_depth_cm": {
+        "value": 100,
+        "unit": "cm",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC018"
+        ]
+      }
+    },
+    "sowing": {
+      "season": {
+        "value": "late spring",
+        "unit": "season",
+        "data_type": "regional_reference",
+        "confidence": "medium",
+        "region": "Karakalpakstan 2025 and 2026 local studies indicate early-to-mid-May establishment for sesame; the Kashkadarya Tashkent-122 trial included 15 May.",
+        "source_ids": [
+          "SRC023",
+          "SRC048",
+          "SRC049"
+        ]
+      },
+      "sowing_period": {
+        "value": "Kashkadarya Tashkent-122 trial: 15 May tested against 15 June; Karakalpakstan 2026 cultivar trial compared 1, 10 and 20 May for Tashkent-122; a 2025 regional study recommends early-to-mid-May sowing.",
+        "unit": "calendar dates",
+        "data_type": "regional_reference",
+        "confidence": "medium",
+        "region": "Multiple Uzbek regional studies; dates vary by province, soil temperature and irrigation.",
+        "source_ids": [
+          "SRC023",
+          "SRC048",
+          "SRC049"
+        ]
+      },
+      "seeding_rate": {
+        "value": 2000000,
+        "unit": "seeds/ha",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Tashkent-122 local field experiment in Kashkadarya Region; tested at 2.0 million seeds/ha.",
+        "source_ids": [
+          "SRC023"
+        ]
+      },
+      "plant_spacing_cm": {
+        "value": null,
+        "unit": "cm within row",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "row_spacing_cm": {
+        "value": null,
+        "unit": "cm between rows",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      }
+    },
+    "nutrients": {
+      "nitrogen": {
+        "value": null,
+        "unit": "kg N/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "phosphorus": {
+        "value": null,
+        "unit": "kg P2O5/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "potassium": {
+        "value": null,
+        "unit": "kg K2O/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "sulfur": {
+        "value": null,
+        "unit": "kg S/ha; prescribe only after soil test",
+        "data_type": "unknown",
+        "confidence": "low",
+        "region": "Unknown",
+        "source_ids": []
+      },
+      "micronutrients": []
+    },
+    "resistance": {
+      "drought": {
+        "value": "Cultivar description reports drought adaptation; do not infer zero irrigation need.",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "heat": {
+        "value": "Upper ecological threshold is not a guarantee of yield under heat; reproductive-stage sensitivity must be checked",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "frost": {
+        "value": "Crop-level qualitative response; cultivar and growth stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC019"
+        ]
+      },
+      "salinity": {
+        "value": "Sensitive (S) at crop-reference level. FAO gives no numerical threshold; two specific cultivars Sesaco 7 and 8 may be more tolerant, but that exception is not transferable to Tashkentskiy 122.",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "medium",
+        "region": "Global FAO crop-level classification; not a specific tolerance test of this cultivar.",
+        "source_ids": [
+          "SRC027"
+        ]
+      },
+      "waterlogging": {
+        "value": "Generally low except paddy rice; crop and stage dependent",
+        "unit": "qualitative",
+        "data_type": "crop_reference",
+        "confidence": "low",
+        "region": "Global crop reference; requires Uzbekistan/local validation",
+        "source_ids": [
+          "SRC017"
+        ]
+      },
+      "diseases": [],
+      "pests": []
+    }
+  },
+  "productivity": {
+    "average_yield_t_ha": {
+      "value": {
+        "min": 1.0,
+        "max": 1.75
+      },
+      "unit": "t/ha",
+      "data_type": "variety_specific",
+      "confidence": "medium",
+      "region": "Tashkentskiy 122; cultivar description",
+      "source_ids": [
+        "SRC011"
+      ]
+    },
+    "maximum_yield_t_ha": {
+      "value": null,
+      "unit": "t/ha",
+      "data_type": "unknown",
+      "confidence": "low",
+      "region": "Unknown",
+      "source_ids": []
+    },
+    "potential_yield_t_ha": {
+      "value": null,
+      "unit": "t/ha",
+      "data_type": "unknown",
+      "confidence": "low",
+      "region": "Unknown",
+      "source_ids": []
+    },
+    "thousand_seed_weight_g": {
+      "value": {
+        "min": 2.7,
+        "max": 3.5
+      },
+      "unit": "g per 1000 seeds",
+      "data_type": "variety_specific",
+      "confidence": "medium",
+      "region": "Cross-study range: 2.7 g in Kashkadarya 2023–2024 standard-comparator study; 3.0–3.5 g in the 2025 Uzbek variety description; 3.2–3.4 g in Karakalpakstan 2026 study. Values reflect different study contexts.",
+      "source_ids": [
+        "SRC011",
+        "SRC031",
+        "SRC048"
+      ]
+    },
+    "quality_parameters": {
+      "capsules_per_plant": {
+        "value": 120,
+        "unit": "capsules/plant",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Tashkent-122 standard comparator in Kashkadarya study, 2023–2024.",
+        "source_ids": [
+          "SRC031"
+        ]
+      },
+      "seeds_per_capsule": {
+        "value": 65,
+        "unit": "seeds/capsule",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Tashkent-122 standard comparator in Kashkadarya study, 2023–2024.",
+        "source_ids": [
+          "SRC031"
+        ]
+      },
+      "plant_productivity_g": {
+        "value": 23.4,
+        "unit": "g per plant",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Tashkent-122 standard comparator in Kashkadarya study; not field yield per hectare.",
+        "source_ids": [
+          "SRC031"
+        ]
+      },
+      "seed_oil_content_percent": {
+        "value": 49.4,
+        "unit": "% of seed mass",
+        "data_type": "variety_specific",
+        "confidence": "medium",
+        "region": "Tashkent-122 standard comparator in Kashkadarya study.",
+        "source_ids": [
+          "SRC031"
+        ]
+      },
+      "faostat_national_yield_2024_t_ha": {
+        "value": 1.77,
+        "unit": "t/ha (sesame seed; national harvested-area yield)",
+        "data_type": "regional_reference",
+        "confidence": "low",
+        "region": "National 2024 FAOSTAT sesame-seed yield across varieties; the reproduced table shows this at over three times the world average, so treat it as a reported series requiring verification, not a normal agronomic benchmark.",
+        "source_ids": [
+          "SRC060",
+          "SRC044",
+          "SRC066"
+        ]
+      }
+    }
+  },
+  "data_quality": {
+    "overall_confidence": "low_to_medium",
+    "regional_validation": "Variety identity/registration is supported only to the extent stated in the cited variety records. Ecological thresholds, root depth, seasonal water need and Kc values are crop-level/global references, not cultivar-specific measurements in every Uzbek region. Numeric salinity thresholds are FAO crop-level guidelines and must not be interpreted as optimal field EC. Estimated sowing windows and locally tested values require district-level validation. Unknown values are intentionally not inferred.",
+    "last_verified": "2026-12-17"
+  },
+  "sources": [
+    "SRC011",
+    "SRC017",
+    "SRC018",
+    "SRC019",
+    "SRC022",
+    "SRC023",
+    "SRC027",
+    "SRC030",
+    "SRC031",
+    "SRC044",
+    "SRC048",
+    "SRC049",
+    "SRC060",
+    "SRC064",
+    "SRC066"
+  ]
+}

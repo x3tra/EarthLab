@@ -2,24 +2,23 @@
 
 Start the prototype at http://127.0.0.1:8015, then run
 ``uv run --with playwright python tests/planner_browser.py`` from the
-repository root. Google Chrome is required. Street tiles are mocked and the
-local pilot image is used so the interaction checks do not require map access.
+repository root. Google Chrome is required. Map tiles are mocked so the interaction checks do not require map access.
 """
+
+import os
 
 from playwright.sync_api import expect, sync_playwright
 
 
 def exercise_zoom(page):
-    # Measure the scale of the local basemap, independent of tile latency.
-    image = page.locator("#map .leaflet-image-layer").first
-    width = image.bounding_box()["width"]
+    initial = page.evaluate("map.getZoom()")
 
     def expect_scale(factor):
+        import math
+
         page.wait_for_function(
-            """target => !document.querySelector('.leaflet-zoom-anim') &&
-              Math.abs(document.querySelector('#map .leaflet-image-layer')
-                .getBoundingClientRect().width - target) < 5""",
-            arg=width * factor,
+            "target => !document.querySelector('.leaflet-zoom-anim') && Math.abs(map.getZoom()-target)<0.01",
+            arg=min(page.evaluate("map.getMaxZoom()"), initial + math.log2(factor)),
         )
 
     page.locator("#map").hover()
@@ -52,7 +51,7 @@ def exercise_layers(page):
     assert boundary.bounding_box() == before
     page.click("#layer")
     page.click("#satellite")
-    expect(page.locator("#layerName")).to_have_text("Pilot image")
+    expect(page.locator("#layerName")).to_have_text("Satellite")
     expect(page.locator(".leaflet-control-attribution")).not_to_contain_text(
         "OpenStreetMap"
     )
@@ -62,7 +61,13 @@ def exercise_layers(page):
 def exercise(page, width):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.route("https://server.arcgisonline.com/**", lambda route: route.abort())
+    page.route(
+        "https://server.arcgisonline.com/**",
+        lambda route: route.fulfill(
+            content_type="image/svg+xml",
+            body='<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"/>',
+        ),
+    )
     page.route(
         "https://tile.openstreetmap.org/**",
         lambda route: route.fulfill(
@@ -71,12 +76,82 @@ def exercise(page, width):
         ),
     )
     page.set_default_timeout(5000)
-    page.goto("http://127.0.0.1:8015")
+    example_requests = []
+    page.on(
+        "request",
+        lambda request: (
+            example_requests.append(request.url)
+            if request.url.endswith("/demo")
+            else None
+        ),
+    )
+    collection_requests = []
+    download_items = [{"name": "North field", "field_id": "browser-test", "state": "running",
+                       "season": "2024-10-01", "issues": {},
+                       "files": [{"name": "soil.json", "bytes": 50}]}]
+
+    def downloads_route(route):
+        if route.request.method == 'POST':
+            collection_requests.append(route.request.post_data_json)
+            download_items[:] = [{"name": route.request.post_data_json["name"], "field_id": "browser-test", "state": "collected",
+                                  "season": "2024-10-01", "issues": {}, "files": []}]
+            route.fulfill(json={"field_id": "browser-test", "state": "collected"})
+        else:
+            route.fulfill(json=download_items)
+
+    def control_route(route):
+        action = route.request.url.rsplit('/', 1)[-1]
+        if action == 'delete':
+            download_items.clear()
+            state = 'deleted'
+        else:
+            state = 'paused' if action == 'pause' else 'running'
+            download_items[0]['state'] = state
+        route.fulfill(json={"state": state})
+
+    page.route("**/downloads", downloads_route)
+    page.route("**/downloads/browser-test/*", control_route)
+    page.route("**/downloads/browser-test/snapshot", lambda route: route.fulfill(json={}))
+    page.route("**/downloads/browser-test/file?*", lambda route: route.fulfill(json={"layers": []}))
+    page.goto(os.environ.get("PLANNER_URL", "http://127.0.0.1:8015"))
     loc = page.locator
-    expect(loc("#layerName")).to_have_text("Pilot image")
+    expect(loc("#name")).to_have_text("Draw your field")
+    assert not example_requests
+    page.click("#downloads")
+    expect(page.locator("#content")).to_contain_text("North field")
+    page.get_by_text("View downloaded data", exact=True).click()
+    page.get_by_role("button", name="View", exact=True).click()
+    expect(page.locator("#content pre")).to_contain_text('"layers"')
+    page.get_by_role("button", name="Pause", exact=True).click()
+    expect(page.locator("#content")).to_contain_text("paused")
+    page.get_by_role("button", name="Continue", exact=True).click()
+    expect(page.locator("#content")).to_contain_text("running")
+    page.get_by_role("button", name="Delete", exact=True).click()
+    expect(page.locator("#content")).to_contain_text("No downloads yet")
+    page.keyboard.press("Escape")
+    page.click("#reset")
+    expect(loc("#layerName")).to_have_text("Satellite")
     expect(loc("#size")).to_have_text("14.82 ha")
     exercise_zoom(page)
     exercise_layers(page)
+    page.evaluate("map.setZoom(30, {animate: false})")
+    assert page.evaluate("map.getZoom()") == 17
+    page.locator("#zoomIn").click(click_count=3, delay=30)
+    page.wait_for_timeout(250)
+    assert page.evaluate("map.getZoom()") == 17
+    assert page.evaluate("tiles.options.maxNativeZoom") == 17
+    assert all(
+        int(tile.get_attribute("src").split("/tile/")[1].split("/")[0]) <= 17
+        for tile in page.locator('img.leaflet-tile[src*="arcgisonline"]').all()
+    )
+    page.click("#layer")
+    page.click("#osm")
+    page.evaluate("map.setZoom(19, {animate: false})")
+    assert page.evaluate("map.getZoom()") == 19
+    page.click("#layer")
+    page.click("#satellite")
+    page.wait_for_function("() => map.getZoom() === 17")
+    page.click("#center")
     assert page.evaluate("document.documentElement.scrollWidth") <= width
     page.click("#submit")
     expect(loc("#outcome")).to_contain_text("barley alone")
@@ -94,29 +169,51 @@ def exercise(page, width):
     page.click("#reset")
     page.fill("#budget", "0")
     page.click("#submit")
-    expect(loc("#outcome")).to_contain_text("Neither")
+    expect(loc("#outcome")).to_contain_text("No selected crop")
     page.click("#back")
     page.click("#draw")
     for x, y in [(60, 90), (195, 90), (175, 165), (60, 165)]:
         page.locator("#map").click(position={"x": x, "y": y})
     page.click("#finish")
-    expect(loc("#name")).to_have_text("Custom field")
+    page.get_by_role("button", name="Use this name", exact=True).click()
+    expect(loc("#regionName")).to_be_visible()
+    page.fill("#regionName", "  South field  ")
+    page.get_by_role("button", name="Use this name", exact=True).click()
+    expect(loc("#name")).to_have_text("South field")
+    assert not collection_requests
+    page.select_option("#season", "2025")
+    assert not collection_requests
+    page.click("#collect")
     expect(loc("#stats")).not_to_contain_text("Cropland")
     expect(loc("#unknown")).to_be_checked()
+    expect(loc("#collectionStatus")).to_have_text(
+        "Field data saved on the server.", timeout=15000
+    )
+    assert len(collection_requests) == 1
+    assert collection_requests[0]["name"] == "South field"
+    assert collection_requests[0]["season"] == "2025"
+    page.click("#downloads")
+    expect(page.locator("#content")).to_contain_text("South field")
+    page.keyboard.press("Escape")
     page.fill("#budget", "35000000")
     page.fill("#water", "4200")
+    page.get_by_text("Available crops", exact=True).click()
+    page.locator('#cropChoices input[value="Wheat"]').uncheck()
+    page.locator('#cropChoices input[value="Cotton"]').check()
     page.click("#save")
     page.fill("#fieldName", "My field")
     page.get_by_role("button", name="Save field", exact=True).click()
     expect(loc("#content")).to_contain_text("My field")
     page.reload()
-    expect(loc("#name")).to_have_text("Urgench pilot field")
+    expect(loc("#name")).to_have_text("Draw your field")
     page.click("#saved")
     page.get_by_text("My field", exact=False).click()
     expect(loc("#budget")).to_have_value("35,000,000")
     expect(loc("#name")).to_have_text("My field")
     page.click("#submit")
     expect(loc("#crops")).to_contain_text("Measure root-zone")
+    expect(loc("#crops")).not_to_contain_text("Winter wheat")
+    expect(loc("#outcome")).to_contain_text("Cotton")
     assert not errors, errors
     print(width, "passed")
 

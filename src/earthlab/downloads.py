@@ -1,0 +1,173 @@
+"""Manage local background collections with cooperative pause and deletion.
+
+Run one server process. A pause takes effect between network requests; an
+in-flight request finishes first. Completed source files survive server restarts.
+"""
+
+import json
+import logging
+import re
+import shutil
+from datetime import datetime, timezone
+from dataclasses import dataclass, field
+from threading import Condition, Thread
+
+from earthlab.collection import collect, write_json
+
+
+class Cancelled(Exception):
+    """Stop collection without publishing a completed report."""
+
+
+@dataclass
+class Job:
+    state: str = "running"
+    condition: Condition = field(default_factory=Condition)
+
+    def checkpoint(self):
+        with self.condition:
+            if self.state == "pausing":
+                self.state = "paused"
+            while self.state == "paused":
+                self.condition.wait()
+            if self.state == "deleting":
+                raise Cancelled
+
+
+JOBS = {}
+
+
+def folder_for(root, key):
+    if not re.fullmatch(r"[0-9a-f]{64}", key):
+        raise ValueError("Invalid download ID.")
+    folder = root / key
+    if folder.is_symlink():
+        raise ValueError("Linked download folders are not supported.")
+    return folder
+
+
+def start(root, key, record, name=None):
+    folder = folder_for(root, key)
+    # API calls serialize creation through this shared condition.
+    with GUARD:
+        if name is not None:
+            folder.mkdir(parents=True, exist_ok=True)
+            metadata_path = folder / "download.json"
+            metadata = (
+                json.loads(metadata_path.read_text())
+                if metadata_path.exists()
+                else {"created_at": datetime.now(timezone.utc).isoformat()}
+            )
+            metadata["name"] = name
+            write_json(metadata_path, metadata)
+        previous = JOBS.get((root, key))
+        if previous and previous.state in {"running", "pausing", "paused", "deleting"}:
+            return previous
+        job = Job()
+        JOBS[root, key] = job
+        folder.mkdir(parents=True, exist_ok=True)
+        write_json(folder / "field.json", record)
+
+        def run():
+            try:
+                result = collect(record, root, checkpoint=job.checkpoint)
+                with job.condition:
+                    job.checkpoint()
+                    job.state = result["status"]
+            except Cancelled:
+                pass
+            except Exception:
+                logging.getLogger(__name__).exception("Background collection failed")
+                with job.condition:
+                    if job.state != "deleting":
+                        job.state = "failed"
+            finally:
+                with GUARD, job.condition:
+                    if job.state == "deleting":
+                        shutil.rmtree(folder, ignore_errors=True)
+                        job.state = "deleted"
+
+        Thread(target=run, daemon=True).start()
+        return job
+
+
+GUARD = Condition()
+
+
+def control(root, key, action):
+    folder = folder_for(root, key)
+    with GUARD:
+        job = JOBS.get((root, key))
+        if not folder.exists():
+            raise FileNotFoundError
+        if action == "resume" and (
+            not job or job.state in {"failed", "partial", "collected"}
+        ):
+            return start(
+                root, key, json.loads((folder / "field.json").read_text())
+            ).state
+        if job and job.state in {"running", "pausing", "paused", "deleting"}:
+            with job.condition:
+                if job.state == "deleting":
+                    return job.state
+                job.state = {
+                    "pause": "pausing",
+                    "resume": "running",
+                    "delete": "deleting",
+                }[action]
+                job.condition.notify_all()
+                return job.state
+        if action == "delete":
+            shutil.rmtree(folder)
+            if job:
+                job.state = "deleted"
+            return "deleted"
+        return job.state if job else "interrupted"
+
+
+def listing(root):
+    with GUARD:
+        return _listing(root)
+
+
+def _listing(root):
+    result = []
+    for folder in sorted(root.glob("*")):
+        if folder.is_symlink() or not re.fullmatch(r"[0-9a-f]{64}", folder.name):
+            continue
+        record_path = folder / "field.json"
+        if not record_path.is_file():
+            continue
+        job = JOBS.get((root, folder.name))
+        status_path = folder / "status.json"
+        status = json.loads(status_path.read_text()) if status_path.exists() else {}
+        record = json.loads(record_path.read_text())
+        metadata = folder / "download.json"
+        metadata_value = json.loads(metadata.read_text()) if metadata.exists() else {}
+        name = metadata_value.get("name")
+        created_at = metadata_value.get("created_at")
+        if not created_at:
+            created_at = datetime.fromtimestamp(
+                folder.stat().st_mtime, timezone.utc
+            ).isoformat()
+        files = [
+            {"name": str(p.relative_to(folder)), "bytes": p.stat().st_size}
+            for p in sorted(folder.rglob("*"))
+            if p.is_file()
+            and not p.is_symlink()
+            and not any(
+                part.startswith((".", "tmp")) for part in p.relative_to(folder).parts
+            )
+        ]
+        result.append(
+            {
+                "field_id": folder.name,
+                "name": name or f"Unnamed field · {folder.name[:8]}",
+                "created_at": created_at,
+                "state": job.state if job else status.get("status", "interrupted"),
+                "season": record["season_start"],
+                "files": files,
+                "issues": status.get("issues", {}),
+            }
+        )
+    return result
