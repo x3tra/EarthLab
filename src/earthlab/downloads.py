@@ -8,8 +8,8 @@ import json
 import logging
 import re
 import shutil
-from datetime import datetime, timezone
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from threading import Condition, Thread
 
 from earthlab.collection import collect, write_json
@@ -56,7 +56,7 @@ def start(root, key, record, name=None):
             metadata = (
                 json.loads(metadata_path.read_text())
                 if metadata_path.exists()
-                else {"created_at": datetime.now(timezone.utc).isoformat()}
+                else {"created_at": datetime.now(UTC).isoformat()}
             )
             metadata["name"] = name
             write_json(metadata_path, metadata)
@@ -148,7 +148,7 @@ def _listing(root):
         created_at = metadata_value.get("created_at")
         if not created_at:
             created_at = datetime.fromtimestamp(
-                folder.stat().st_mtime, timezone.utc
+                folder.stat().st_mtime, UTC
             ).isoformat()
         files = [
             {"name": str(p.relative_to(folder)), "bytes": p.stat().st_size}
