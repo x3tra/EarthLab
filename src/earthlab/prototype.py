@@ -19,7 +19,7 @@ from typing import Annotated, Literal
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from shapely.geometry import Polygon
 
 from earthlab.collection import collect, field_key
@@ -39,7 +39,29 @@ class Boundary(BaseModel):
     points: list[tuple[Longitude, Latitude]] = Field(min_length=3, max_length=200)
 
 
-class Plan(Boundary):
+CATALOG = json.loads((PROJECT / "data/crop_catalog/index.json").read_text())
+CROP_NAMES = {entry["crop"] for entry in CATALOG}
+
+
+@app.get("/crop-options")
+def crop_options():
+    return [{"crop": e["crop"], "variety": e["variety"]} for e in CATALOG]
+
+
+class CropSelection(Boundary):
+    selected_crops: list[str] = Field(
+        default_factory=lambda: ["Wheat", "Barley"], max_length=len(CATALOG)
+    )
+
+    @field_validator("selected_crops")
+    @classmethod
+    def known_crops(cls, values):
+        if len(set(values)) != len(values) or set(values) - CROP_NAMES:
+            raise ValueError("Choose distinct crops from the catalogue.")
+        return values
+
+
+class Plan(CropSelection):
     season: Literal["2024", "2025", "2026"]
     water: int = Field(ge=0, le=100000)
     budget: int = Field(ge=0, le=10**15)
@@ -118,6 +140,8 @@ def compare(plan: Plan):
     ha = area(plan)["ha"]
     crops = []
     for name, water, limit, tonnes, price, cost in EXAMPLES:
+        if name.removeprefix("Winter ").capitalize() not in plan.selected_crops:
+            continue
         cash = round(ha * cost)
         reasons = []
         if plan.water < water:
@@ -141,10 +165,16 @@ def compare(plan: Plan):
                 "missing": plan.salinity is None,
             }
         )
-    return {"ha": ha, "crops": crops}
+    return {
+        "ha": ha,
+        "crops": crops,
+        "insufficient_evidence": [
+            c for c in plan.selected_crops if c not in {"Wheat", "Barley"}
+        ],
+    }
 
 
-class ExportPlan(Boundary):
+class ExportPlan(CropSelection):
     season: Literal["2024", "2025", "2026"]
     water: int | None = Field(default=None, ge=0, le=100000)
     budget: int | None = Field(default=None, ge=0, le=10**15)
@@ -177,6 +207,12 @@ def export_field(plan: ExportPlan):
     if plan.water is None:
         missing.append("Available seasonal irrigation supply in m³/ha.")
     report.update(
+        vegetation=example.get("vegetation")
+        if example
+        else stored_source(plan, "vegetation"),
+        gaez=example.get("gaez") if example else stored_source(plan, "gaez"),
+        sentinel2=example.get("sentinel2") if example else None,
+        selected_crops=plan.selected_crops,
         missing_field_evidence=missing,
         salinity_method=plan.salinity_method if plan.salinity is not None else None,
         schema="earthlab.planner-export.v1",
@@ -243,3 +279,66 @@ def collect_field(plan: CollectionInput):
         **status,
         "snapshot": snapshot(stored_source(plan, "soil"), weather, record),
     }
+
+
+class DownloadInput(CollectionInput):
+    name: str = Field(min_length=1, max_length=48)
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def trim_name(cls, value):
+        return value.strip() if isinstance(value, str) else value
+
+
+@app.post("/downloads")
+def start_download(plan: DownloadInput):
+    from earthlab import downloads
+    record = record_for(plan)
+    key = field_key(record)
+    job = downloads.start(cache_root(), key, record, name=plan.name)
+    return {"field_id": key, "state": job.state}
+
+
+@app.get("/downloads")
+def list_downloads():
+    from earthlab import downloads
+    return downloads.listing(cache_root())
+
+
+@app.post("/downloads/{key}/{action}")
+def control_download(key: str, action: Literal["pause", "resume", "delete"]):
+    from earthlab import downloads
+    try:
+        return {"state": downloads.control(cache_root(), key, action)}
+    except (ValueError, FileNotFoundError):
+        raise HTTPException(404, "Download not found.") from None
+
+
+@app.get("/downloads/{key}/file")
+def download_file(key: str, name: str):
+    from earthlab import downloads
+    try:
+        folder = downloads.folder_for(cache_root(), key)
+        relative = Path(name)
+        if relative.is_absolute() or any(p.startswith((".", "tmp")) for p in relative.parts):
+            raise ValueError
+        path = folder / relative
+        if any(p.is_symlink() for p in [path, *path.parents]) or not path.is_file():
+            raise ValueError
+        return FileResponse(path, filename=path.name)
+    except ValueError:
+        raise HTTPException(404, "File not found.") from None
+
+
+@app.get("/downloads/{key}/snapshot")
+def download_snapshot(key: str):
+    from earthlab import downloads
+    try:
+        folder = downloads.folder_for(cache_root(), key)
+        record = json.loads((folder / "field.json").read_text())
+        def source(name):
+            path = folder / f"{name}.json"
+            return json.loads(path.read_text()) if path.exists() else None
+        return snapshot(source("soil"), source("weather"), record)
+    except (ValueError, FileNotFoundError):
+        raise HTTPException(404, "Download not found.") from None

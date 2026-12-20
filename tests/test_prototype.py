@@ -116,3 +116,22 @@ def test_pilot_export_reuses_bundled_data(demo):
     assert report["input_scope"] == "illustrative pilot"
     assert len(report["soil"]["layers"]) == 20
     assert report["weather"]["seasonal"]["precipitation_mm"] == pytest.approx(74.1)
+
+
+def test_crop_selection(demo):
+    options = client.get("/crop-options").json()
+    assert len(options) == 17
+    for selected in [[], ["Barley", "Cotton"]]:
+        plan = demo | {"selected_crops": selected}
+        report = client.post("/field-export", json=plan).json()
+        assert report["selected_crops"] == selected
+        comparison = report["sample_comparison"]
+        assert [r["name"] for r in comparison["crops"]] == (
+            ["Winter barley"] if selected else []
+        )
+        assert comparison["insufficient_evidence"] == (["Cotton"] if selected else [])
+    for invalid in [["Other"], ["Barley", "Barley"]]:
+        assert (
+            client.post("/compare", json=demo | {"selected_crops": invalid}).status_code
+            == 422
+        )

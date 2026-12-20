@@ -7,6 +7,7 @@ from pathlib import Path
 from shapely.geometry import shape
 
 from earthlab.field_report import field_record
+from earthlab.indicators import regional_classes
 from earthlab.soil import soil_summary
 from earthlab.weather import summarize_weather
 
@@ -38,6 +39,11 @@ def build():
         "salinity": "ECe dS/m",
     }
     report["land_cover"] = "Cropland"
+    report["gaez"] = regional_classes(shape(boundary["geometry"]).centroid)
+    for key, filename in (("vegetation", "vegetation.json"), ("sentinel2", "sentinel2.json")):
+        path = ROOT / "indices_c1" / filename
+        if path.exists():
+            report[key] = json.loads(path.read_text())
     return report
 
 

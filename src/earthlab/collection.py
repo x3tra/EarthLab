@@ -7,17 +7,25 @@ import os
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
-from threading import Lock
+from threading import Lock, local
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
 import requests
 from shapely.geometry import shape
 
+from earthlab.indicators import regional_classes, vegetation
 from earthlab.soil import DEPTHS, LAYERS, soil_summary
 from earthlab.weather import summarize_weather
 
 LOCKS = [Lock() for _ in range(32)]
+CONTEXT = local()
+
+
+def checkpoint():
+    getattr(CONTEXT, "checkpoint", lambda: None)()
+
+
 WEATHER = "https://archive-api.open-meteo.com/v1/archive"
 SOIL = "https://maps.isric.org/mapserv"
 
@@ -29,6 +37,7 @@ def write_json(path, value):
 
 
 def download(url):
+    checkpoint()
     response = requests.get(url, timeout=(5, 30))
     response.raise_for_status()
     return response.content
@@ -139,7 +148,15 @@ def field_key(record):
     return hashlib.sha256(json.dumps(record, sort_keys=True).encode()).hexdigest()
 
 
-def collect(record, root):
+def collect(record, root, checkpoint=lambda: None):
+    CONTEXT.checkpoint = checkpoint
+    try:
+        return _collect(record, root, checkpoint)
+    finally:
+        del CONTEXT.checkpoint
+
+
+def _collect(record, root, checkpoint):
     key = field_key(record)
     folder = root / key
     if folder.is_symlink() or (folder / ".lock").is_symlink():
@@ -150,13 +167,27 @@ def collect(record, root):
         fcntl.flock(lockfile, fcntl.LOCK_EX)
         write_json(folder / "field.json", record)
         errors = {}
-        for source in ("soil", "weather"):
+        for source in ("soil", "weather", "gaez", "vegetation"):
+            checkpoint()
             path = folder / f"{source}.json"
-            if source == "soil" and path.exists():
+            if source in {"soil", "gaez"} and path.exists():
                 continue
             try:
                 if source == "soil":
                     result = acquire_soil(field, folder)
+                elif source == "gaez":
+                    result = regional_classes(field.representative_point())
+                elif source == "vegetation":
+                    if path.exists() and json.loads(path.read_text()).get("complete"):
+                        continue
+                    result = vegetation(
+                        field.representative_point(),
+                        date.fromisoformat(record["season_start"]),
+                        date.fromisoformat(record["season_end"]),
+                        download,
+                    )
+                    if not result["complete"]:
+                        errors[source] = "The vegetation series has missing composites."
                 else:
                     result = weather_for_season(field, path, record)
                 write_json(path, result)
@@ -183,7 +214,7 @@ def collect(record, root):
         }
         # Publish one portable review file after both acquisitions have finished.
         report = {**record, "schema": "earthlab.field-report.v1", "collection": status}
-        for source in ("soil", "weather"):
+        for source in ("soil", "weather", "gaez", "vegetation"):
             path = folder / f"{source}.json"
             report[source] = json.loads(path.read_text()) if path.exists() else None
         write_json(folder / "field-report.json", report)

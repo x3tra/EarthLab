@@ -10,3 +10,15 @@ From the checkout root, run `uv run --frozen uvicorn earthlab.prototype:app --ho
 - [Browser](web/README.md) computes scenario revenue, gross margin and differences from budget in whole-field UZS for immediate comparison. Demo assumptions are isolated in prototype.py and web/app.js. Replace with validated shared model functions in M4–M7.
 
 POST /field-data collects or reuses soil and weather for the submitted polygon and season. It saves a portable field-report.json under environmental_data/fields/<field_id>/ and returns coverage status and display values. POST /field-export combines the cached data with the submitted planning inputs. Use only non-sensitive example data. Run [tests](../../tests/README.md) before changes.
+
+## Background collection API
+
+The planner starts collections with `POST /downloads` (points, season and a required name of 1–48 characters) and
+polls `GET /downloads`. `POST /downloads/{field_id}/pause`, `/resume`, and
+`/delete` control a collection. Deletion waits for the active provider request
+to finish, then removes cached files. `GET /downloads/{field_id}/file?name=...`
+serves saved sources; JSON can be previewed in the planner. Path traversal
+and symlink file access are rejected. `/snapshot` returns the field summary.
+Names are stored in `download.json` separately from the scientific input record. Renaming the same boundary and season reuses its cache identity.
+Use one server process: task controls are in memory, source files persist.
+The synchronous `/field-data` endpoint remains for existing callers.

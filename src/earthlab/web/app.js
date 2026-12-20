@@ -21,7 +21,7 @@ $('help').onclick = () =>
   modal(
     'How it works',
     `
-<p>Start with the saved Urgench example or select Draw field, tap at least three corners and finish. Drag or zoom to move around Uzbekistan.</p>
+<p>Start with the saved Urgench example or select Draw field, tap at least three corners, finish and name the field. Select Download field data to start collection. Drag or zoom to move around Uzbekistan.</p>
 <p>Set the season, seasonal irrigation per hectare, whole-field budget and root-zone salinity. Choose Unknown if you lack a soil test. Save keeps a copy in this browser.</p>
 <p>Compare two winter grains, then change the yield and price scenario. All crop rules and financial inputs are fictional examples. A different season changes the planning dates only.</p>
 <p>Use the layer menu to switch between satellite imagery and OpenStreetMap streets. Live maps request the visible area from the selected provider.</p>`,
@@ -71,8 +71,9 @@ const map = L.map('map', {
   scrollWheelZoom: false,
   fadeAnimation: false,
   minZoom: 5,
-  maxZoom: 19,
+  maxZoom: 17,
   zoomSnap: 0.25,
+  bounceAtZoomLimits: false,
   maxBounds: [
     [35, 53],
     [48, 76],
@@ -85,7 +86,8 @@ const tiles = L.tileLayer(
   'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
   {
     attribution: 'Esri · Maxar · Earthstar Geographics',
-    maxZoom: 19,
+    maxZoom: 17,
+    maxNativeZoom: 17,
   },
 )
 const streets = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -110,6 +112,7 @@ function view(layer) {
   }
   $('map').classList.toggle('streets', layer === streets)
   $('layerName').textContent = basemaps.get(layer)
+  map.setMaxZoom(layer.options.maxZoom)
   layer.addTo(map)
 }
 $('layer').onclick = () => ($('layers').hidden = !$('layers').hidden)
@@ -255,20 +258,44 @@ map.on('click', (e) => {
     paint()
   }
 })
+function askFieldName() {
+  return new Promise(resolve => {
+    modal('Name your field', `<form id="nameRegionForm">
+      <label>Field name<span class="control"><input id="regionName" maxlength="48" required></span></label>
+      <p>Give this area a name. Data is downloaded only when you select Download field data.</p>
+      <button class="primary">Use this name</button></form>`)
+    $('regionName').focus()
+    dialog.addEventListener('close', () => resolve(null), {once: true})
+    $('regionName').oninput = () => $('regionName').setCustomValidity('')
+    $('nameRegionForm').onsubmit = event => {
+      event.preventDefault()
+      const name = $('regionName').value.trim()
+      if (!name) {
+        $('regionName').setCustomValidity('Enter a field name.')
+        $('regionName').reportValidity()
+        return
+      }
+      resolve(name)
+      dialog.close()
+    }
+  })
+}
 $('finish').onclick = async () => {
   const points = corners.slice()
   try {
     const { ha } = await request('/area', { points })
+    const name = await askFieldName()
+    if (!name) return
     load({
       points,
       ha,
-      name: 'Custom field',
+      name,
+      selected_crops: read().selected_crops,
       season: $('season').value,
       water: null,
       budget: null,
       salinity: null,
     })
-    collectField()
   } catch (e) {
     $('hint').textContent = e.message
   }
@@ -298,7 +325,12 @@ function snapshot() {
     )
     .join('')
 }
-$('season').onchange = () => { snapshot(); if (field.points.length) collectField() }
+$('season').onchange = () => {
+  collectionVersion++
+  snapshot()
+  $('collect').disabled = drawing || !field.points.length
+  $('collectionStatus').textContent = 'Select Download field data to collect this season.'
+}
 function saltState() {
   $('salt').disabled = $('unknown').checked
   $('saltMethod').disabled = $('unknown').checked
@@ -314,8 +346,9 @@ function edit() {
 }
 function load(saved) {
   collectionVersion++
-  $('collectionStatus').textContent = 'Finishing a field saves its boundary and GIS data on the server.'
+  $('collectionStatus').textContent = 'Select Download field data to start collection.'
   field = saved
+  restoreCrops(field.selected_crops)
   edit()
   expand(false)
   $('sampleInputs').hidden = !field.snapshot?.land_cover
@@ -366,12 +399,27 @@ for (const [id, max] of [
     if (input.value && input.validity.valid) input.value = fmt(number(id))
   }
 }
+function restoreCrops(selected = ['Wheat', 'Barley']) {
+  for (const input of $('cropChoices').querySelectorAll('input')) input.checked = selected.includes(input.value)
+}
+const cropOptionsReady = request('/crop-options').then(options => {
+  for (const option of options) {
+    const label = document.createElement('label')
+    const input = document.createElement('input')
+    input.type = 'checkbox'
+    input.value = option.crop
+    label.append(input, ' ' + option.crop + ' · ' + option.variety)
+    $('cropChoices').append(label)
+  }
+  restoreCrops(field.selected_crops)
+})
 function read() {
   return {
     points: field.points,
     season: $('season').value,
     water: number('water'),
     budget: number('budget'),
+    selected_crops: [...$('cropChoices').querySelectorAll('input:checked')].map(input => input.value),
     salinity: $('unknown').checked ? null : Number($('salt').value),
     salinity_method: $('unknown').checked ? null : $('saltMethod').value,
   }
@@ -403,22 +451,48 @@ $('downloadReport').onclick = async () => {
 
 let collectionVersion = 0
 async function collectField() {
+  if (!field.name?.trim()) {
+    const name = await askFieldName()
+    if (!name) return
+    field.name = name
+    $('name').textContent = name
+  }
   const version = ++collectionVersion
+  const season = $('season').value
   $('collect').disabled = true
-  $('collectionStatus').textContent = 'Collecting soil and weather data on the server…'
+  $('collectionStatus').textContent = 'Starting collection…'
   try {
-    const result = await request('/field-data', {points: field.points, season: $('season').value})
-    if (version !== collectionVersion) return
-    field.field_id = result.field_id
-    field.snapshot = result.snapshot
-    field.snapshotSeason = $('season').value
-    snapshot()
-    $('collectionStatus').textContent = result.status === 'collected'
-      ? 'Soil and weather data saved on the server.'
-      : 'Field saved. ' + Object.values(result.issues).join(' ') + ' Collect again to retry.'
+    const job = await request('/downloads', {points: field.points, season, name: field.name})
+    field.field_id = job.field_id
+    while (version === collectionVersion) {
+      const jobs = await request('/downloads')
+      const current = jobs.find(item => item.field_id === job.field_id)
+      if (!current || ['deleted', 'deleting'].includes(current.state)) {
+        $('collectionStatus').textContent = 'Collection deleted.'
+        break
+      }
+      $('collectionStatus').textContent = {
+        running: 'Collecting field data… Manage it in Downloads.',
+        pausing: 'Pausing after the current request…',
+        paused: 'Collection paused. Continue in Downloads.',
+        collected: 'Field data saved on the server.',
+        partial: 'Some data is unavailable. Review or retry in Downloads.',
+        failed: 'Collection failed. Retry in Downloads.',
+        interrupted: 'Collection interrupted. Continue in Downloads.',
+      }[current.state] || current.state
+      if (['collected', 'partial'].includes(current.state)) {
+        const data = await request(`/downloads/${job.field_id}/snapshot`)
+        if (version !== collectionVersion) return
+        field.snapshot = data
+        field.snapshotSeason = season
+        snapshot()
+        break
+      }
+      if (['failed', 'interrupted'].includes(current.state)) break
+      await new Promise(resolve => setTimeout(resolve, 1000))
+    }
   } catch (e) {
-    if (version === collectionVersion)
-      $('collectionStatus').textContent = 'Could not confirm collection. Collect again to retry.'
+    if (version === collectionVersion) $('collectionStatus').textContent = 'Could not confirm collection. Check Downloads or retry.'
   } finally {
     if (version === collectionVersion) $('collect').disabled = drawing
   }
@@ -516,13 +590,17 @@ function scenario(index) {
     .filter((c) => c.suitable && c.affordable)
     .sort((a, b) => b.margin - a.margin)
   $('outcome').textContent = !eligible.length
-    ? 'Neither crop clears both checks. Review the reasons below.'
+    ? 'No selected crop clears both checks. Review the reasons below.'
     : eligible[0].margin <= 0
       ? 'No eligible crop has a positive sample gross margin.'
       : eligible[0].name +
         (eligible.length === 1
           ? ' alone meets the sample conditions and budget.'
           : ' has the higher sample gross margin among eligible crops.')
+  if (!rows.length) $('outcome').textContent = comparison.insufficient_evidence.length
+    ? 'Insufficient evidence for a crop comparison.' : 'Select at least one available crop.'
+  if (comparison.insufficient_evidence.length)
+    $('outcome').textContent += ' Missing evaluated rules: ' + comparison.insufficient_evidence.join(', ') + '.'
   const line = (label, value) =>
     `<div class="row"><span>${label}</span><b>${value}</b></div>`
   $('crops').innerHTML = rows
@@ -550,6 +628,7 @@ $('inputs').onsubmit = async (e) => {
   e.preventDefault()
   if (drawing) return
   try {
+    await cropOptionsReady
     plan = read()
     comparison = await request('/compare', plan)
     $('planner').hidden = true
@@ -578,3 +657,117 @@ center()
 view(tiles)
 draw(false)
 snapshot()
+
+
+// Keep server download controls separate from browser-saved planning inputs.
+let downloadsOpen = false
+let downloadsSignature = ''
+async function refreshDownloads() {
+  if (!downloadsOpen || !dialog.open) return
+  try {
+    const jobs = (await request('/downloads')).sort(
+      (a, b) => new Date(b.created_at) - new Date(a.created_at)
+    )
+    if (!downloadsOpen || !dialog.open) return
+    const signature = JSON.stringify(jobs)
+    if (signature === downloadsSignature) return
+    downloadsSignature = signature
+    const content = $('content')
+    content.replaceChildren()
+    const note = document.createElement('p')
+    note.textContent = 'Pause finishes the current request first. Delete removes this collection and its saved files from the server. After a server restart, interrupted collections can be continued.'
+    content.append(note)
+    if (!jobs.length) {
+      const empty = document.createElement('p')
+      empty.textContent = 'No downloads yet. Draw and name a field, then select Download field data.'
+      content.append(empty)
+    }
+    for (const job of jobs) {
+      const section = document.createElement('section')
+      section.className = 'download-item'
+      const title = document.createElement('h3')
+      title.textContent = job.name || `Unnamed field · ${job.field_id.slice(0, 8)}`
+      const status = document.createElement('p')
+      const bytes = job.files.reduce((sum, file) => sum + file.bytes, 0)
+      const created = new Date(job.created_at).toLocaleDateString()
+      status.textContent = `${created} · ${job.season} · ${job.state} · ${job.files.length} files · ${(bytes / 1024).toFixed(1)} KB`
+      section.append(title, status)
+      if (Object.keys(job.issues).length) {
+        const issues = document.createElement('p')
+        issues.textContent = Object.values(job.issues).join(' ')
+        section.append(issues)
+      }
+      const actions = document.createElement('div')
+      actions.className = 'download-actions'
+      const active = ['running', 'pausing', 'paused'].includes(job.state)
+      const choices = job.state === 'deleting' ? [] : [
+        ...(job.state === 'running' ? [['pause', 'Pause']] : []),
+        ...(!['running', 'pausing', 'collected'].includes(job.state) ? [['resume', active ? 'Continue' : 'Retry / continue']] : []),
+        ['delete', 'Delete'],
+      ]
+      for (const [action, label] of choices) {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.textContent = label
+        button.onclick = async () => {
+          button.disabled = true
+          try {
+            await request(`/downloads/${job.field_id}/${action}`, {})
+            if (action === 'delete' && field.field_id === job.field_id) {
+              collectionVersion++
+              delete field.snapshot
+              delete field.field_id
+              snapshot()
+              $('collect').disabled = drawing || !field.points.length
+              $('collectionStatus').textContent = 'Collection deleted.'
+            }
+            downloadsSignature = ''
+            await refreshDownloads()
+          } catch (e) { error(e) }
+        }
+        actions.append(button)
+      }
+      section.append(actions)
+      const files = document.createElement('details')
+      const summary = document.createElement('summary')
+      summary.textContent = 'View downloaded data'
+      files.append(summary)
+      for (const file of job.files) {
+        const row = document.createElement('div')
+        row.className = 'download-file'
+        const url = `/downloads/${job.field_id}/file?name=${encodeURIComponent(file.name)}`
+        const link = document.createElement('a')
+        link.href = url
+        link.textContent = `${file.name} (${(file.bytes / 1024).toFixed(1)} KB)`
+        row.append(link)
+        if (file.name.endsWith('.json')) {
+          const view = document.createElement('button')
+          view.type = 'button'
+          view.textContent = 'View'
+          view.onclick = async () => {
+            try {
+              const data = await request(url)
+              let pre = row.querySelector('pre')
+              if (!pre) { pre = document.createElement('pre'); row.append(pre) }
+              pre.textContent = JSON.stringify(data, null, 2)
+            } catch (e) { error(e) }
+          }
+          row.append(view)
+        }
+        files.append(row)
+      }
+      section.append(files)
+      content.append(section)
+    }
+  } catch (e) {
+    if (downloadsOpen) $('content').textContent = e.message
+  }
+}
+$('downloads').onclick = () => {
+  modal('Downloads', '<p>Loading downloads…</p>')
+  downloadsOpen = true
+  downloadsSignature = ''
+  refreshDownloads()
+}
+dialog.addEventListener('close', () => { downloadsOpen = false })
+setInterval(refreshDownloads, 1500)

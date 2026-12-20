@@ -41,6 +41,9 @@ def test_remote_collection_and_retry(cache, monkeypatch):
         return (PILOT / "snapshot/weather.json").read_bytes()
 
     monkeypatch.setattr(collection, "download", download)
+    monkeypatch.setattr(
+        collection, "vegetation", lambda *args: {"complete": True, "observations": []}
+    )
     client = TestClient(app)
     plan = {
         "points": [[60.8, 41.56], [60.803, 41.56], [60.803, 41.563]],
@@ -59,6 +62,8 @@ def test_remote_collection_and_retry(cache, monkeypatch):
     assert report["collection"] == {k: v for k, v in second.items() if k != "snapshot"}
     assert report["weather"]["valid_days"]["precipitation_sum_era5"] == 273
     assert len(report["soil"]["layers"]) == 20
+    assert "Wheat" in report["gaez"]["layers"]
+    assert report["vegetation"]["complete"]
     assert "weather" not in second["issues"]
     assert len(calls) == 22
     assert json.loads((folder / "weather.json").read_text())["complete"]

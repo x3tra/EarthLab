@@ -6,6 +6,7 @@ named with a field ID represents one boundary and season.
 | File | Contents |
 | --- | --- |
 | field-report.json | All available GIS values, polygon, season, source details and collection status in one file |
+| download.json | User-provided collection name, separate from the scientific cache identity |
 | field.json | Original polygon, area in hectares and season dates |
 | soil.json | Soil estimates by depth, spatial coverage, units and sources |
 | weather.json | Daily weather data, source URL and coverage |
@@ -22,3 +23,7 @@ refreshing partial data, the server keeps previous versions in weather-history/.
 The data_sha256 field identifies the raw data object serialized with Python
 json.dumps, sorted keys, ASCII escaping and compact separators. The pilot's
 additional sha256 identifies the original source file bytes.
+
+The planner's **Downloads** menu lists these saved collections, previews JSON
+and offers source file downloads. Pause/continue controls background requests.
+Deleting a collection removes its directory once the current request stops.

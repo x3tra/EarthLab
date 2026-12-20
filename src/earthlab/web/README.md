@@ -5,8 +5,10 @@
 ## Planner flow
 
 1. Select **Draw field**, place corners on the map and select **Finish field**.
-   The server gathers data for that polygon and season. The snapshot shows
-   topsoil pH and seasonal weather when sufficient data is available.
+   Enter a required field name. Select **Download field data** when ready to
+   collect data for that polygon and season. Drawing, naming and changing the
+   season do not start collection. The snapshot shows topsoil pH and seasonal
+   weather when sufficient data is available.
 2. Enter irrigation, budget and measured salinity (or choose **Unknown**).
    **Compare crops** evaluates illustrative scenarios. Validated agronomic
    recommendations are a later milestone.
@@ -15,7 +17,7 @@
 
 ## Map zoom
 
-Wheel scrolling uses 90 CSS pixels per zoom level and accumulates small trackpad movements in quarter-level increments. Trackpad pinch events reported as Ctrl + wheel use 15 pixels per level. Touchscreen pinch remains native to Leaflet. The planner batches input during each 100 ms transition and applies the pending change around the latest pointer location. This avoids Leaflet discarding input while animating. The centre button clears pending changes. Satellite detail can still take time to download.
+Wheel scrolling uses 90 CSS pixels per zoom level and accumulates small trackpad movements in quarter-level increments. Trackpad pinch events reported as Ctrl + wheel use 15 pixels per level. Touchscreen pinch remains native to Leaflet. The planner batches input during each 100 ms transition and applies the pending change around the latest pointer location. This avoids Leaflet discarding input while animating. The centre button clears pending changes. Satellite zoom and native tile requests are capped at level 17 to avoid requesting unavailable high-detail imagery. OpenStreetMap allows level 19; switching back to satellite clamps the current zoom to 17. Touch pinch cannot overshoot the active layer limit. Satellite detail can still take time to download.
 
 ## Assets and privacy
 
@@ -29,3 +31,20 @@ Vendored Leaflet 1.9.4, Lucide Static 1.94.0 SVG symbols and DM Sans variable La
 current form values. Unentered irrigation remains null. If ECe is available,
 select the method shown on the lab report. An unspecified method remains
 a gap in the evidence.
+
+## Downloads
+
+Open **Downloads** in the header to see server collections by field name and
+season. Names are kept on the server with the collection, so they survive page
+reloads. Use **Delete** on the named collection to remove its data. Older
+collections without names display **Unnamed field** with a short identifier. Expand **View downloaded data** to inspect JSON or download source
+files, including soil rasters. The list shows saved file count and byte size,
+not an estimated completion percentage. **Pause** takes effect between provider
+requests; the current request completes first. **Continue** resumes the same
+worker. **Delete** stops the job and removes its saved collection after the
+current request finishes. Browser-saved planning inputs remain separate.
+
+Run a single server process. Active workers and pause state live in memory.
+After a restart, unfinished collections appear as interrupted and can be
+continued; completed sources are reused. An unfinished source may restart
+from the beginning. No data collection resumes automatically on restart.

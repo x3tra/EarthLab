@@ -2883,5 +2883,489 @@
     "budget": "UZS per field",
     "salinity": "ECe dS/m"
   },
-  "land_cover": "Cropland"
+  "land_cover": "Cropland",
+  "gaez": {
+    "product": "GAEZ v4",
+    "scenario": {
+      "year": "1981-2010",
+      "water_supply": "Gravity Irrigation",
+      "input_level": "Low",
+      "variable": "Crop suitability index in classes; current cropland in grid cell"
+    },
+    "grid_arc_minutes": 5,
+    "point_lon_lat": [
+      60.5,
+      41.56
+    ],
+    "layers": {
+      "Potato": {
+        "source": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_wpo.tif",
+        "source_sha256": "11c76d76c0924bdbf19fb9d3d1b3e7fdb68a7cd9f5831e0fe3f54785cf9a6127",
+        "crop": "White potato",
+        "raw_class_code": 4
+      },
+      "Wheat": {
+        "source": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_whe.tif",
+        "source_sha256": "122d3781f3da333e075a7243e0ccc65910eb8a657879534663e034e9f71e8886",
+        "crop": "Wheat",
+        "raw_class_code": 3
+      },
+      "Rice": {
+        "source": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_rcw.tif",
+        "source_sha256": "de6070a1065ea636ccc49e5bbe2c680291c1cbdb49a72e26cf9a7c3e158f8848",
+        "crop": "Wetland rice",
+        "raw_class_code": 3
+      },
+      "Tomato": {
+        "source": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_tom.tif",
+        "source_sha256": "586588fb5d7b9f9fa9cc29252a0a72eed187c0b357bd4b1082f9b39c2f1aa8c8",
+        "crop": "Tomato",
+        "raw_class_code": 4
+      },
+      "Sunflower": {
+        "source": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_sfl.tif",
+        "source_sha256": "dae8c842a6ccad58b0251d86deb8e6503f819a7604f111e1412deb68d80b7a33",
+        "crop": "Sunflower",
+        "raw_class_code": 4
+      },
+      "Sugar beet": {
+        "source": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_sub.tif",
+        "source_sha256": "6fd6aef8fdd7de9a16263a23a60897d8c2bf2c7f451c98ab82729091b76527ca",
+        "crop": "Sugarbeet",
+        "raw_class_code": 8
+      },
+      "Soybean": {
+        "source": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_soy.tif",
+        "source_sha256": "e243ff9a3ea47b228bec1ea548e1e5cce7bb968319c5690a5aeaec25105df76a",
+        "crop": "Soybean",
+        "raw_class_code": 3
+      },
+      "Common bean": {
+        "source": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_phb.tif",
+        "source_sha256": "779c9b1dd08283c72b18b15528de914845b4f0aa70ad9ecfc4f02ea31a26ee57",
+        "crop": "Phaseolus bean",
+        "raw_class_code": 4
+      },
+      "Onion": {
+        "source": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_oni.tif",
+        "source_sha256": "b888190574811f426969a401f0639bd7e28602bf56f40b688ceb6d3856bc4151",
+        "crop": "Onion",
+        "raw_class_code": 4
+      },
+      "Maize": {
+        "source": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_mze.tif",
+        "source_sha256": "2c12b1531221cb3606c4f961912473ef4cfae385e237f75fc95476f8710ec1c3",
+        "crop": "Maize",
+        "raw_class_code": 3
+      },
+      "Peanut": {
+        "source": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_grd.tif",
+        "source_sha256": "8306fcb36b59b9595ef98ffa884d17c6804285650873c70670cc37a3ea72b73b",
+        "crop": "Groundnut",
+        "raw_class_code": 3
+      },
+      "Cotton": {
+        "source": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_cot.tif",
+        "source_sha256": "5e45ce8e6123a87dcb703f7750d41f338187969458af170e6720e69325df4fc7",
+        "crop": "Cotton",
+        "raw_class_code": 3
+      },
+      "Chickpea": {
+        "source": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_chk.tif",
+        "source_sha256": "d95f7a3977f2e913962e6532a0f8f66955182706bcca51a40a35ec81f61dd12e",
+        "crop": "Chickpea",
+        "raw_class_code": 5
+      },
+      "Carrot": {
+        "source": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_car.tif",
+        "source_sha256": "71de8e1316854bed581f187951d1ede2f4636074e03c8b464a5aab6a486ece7d",
+        "crop": "Carrot",
+        "raw_class_code": 5
+      },
+      "Barley": {
+        "source": "https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/res05/CRUTS32/Hist/8110L/scLg_brl.tif",
+        "source_sha256": "1d17d53155ec5538a6d3b289cd95be565ef278555298e7e813ce3f3c30cf7865",
+        "crop": "Barley",
+        "raw_class_code": 3
+      }
+    }
+  },
+  "vegetation": {
+    "product": "MOD13Q1",
+    "nominal_grid_m": 250,
+    "point_lon_lat": [
+      60.5,
+      41.56
+    ],
+    "expected_composites": 17,
+    "complete": true,
+    "sources": [
+      {
+        "url": "https://modis.ornl.gov/rst/api/v1/MOD13Q1/subset?longitude=60.5&latitude=41.56&startDate=A2024289&endDate=A2025049&kmAboveBelow=0&kmLeftRight=0",
+        "sha256": "52270b619bb4fee9974034c21656882709382f9523e169a70309f9c225860649"
+      },
+      {
+        "url": "https://modis.ornl.gov/rst/api/v1/MOD13Q1/subset?longitude=60.5&latitude=41.56&startDate=A2025065&endDate=A2025177&kmAboveBelow=0&kmLeftRight=0",
+        "sha256": "fa64ad9459a1dffdce8669116a3f795e1fd9b6b972569530cc0a34cdc8ef571d"
+      }
+    ],
+    "observations": [
+      {
+        "date": "2024-10-15",
+        "raw": {
+          "pixel_reliability": 0,
+          "NDVI": 4045,
+          "EVI": 2708
+        },
+        "ndvi": 0.4045,
+        "evi": 0.2708
+      },
+      {
+        "date": "2024-10-31",
+        "raw": {
+          "pixel_reliability": 0,
+          "NDVI": 3627,
+          "EVI": 2622
+        },
+        "ndvi": 0.3627,
+        "evi": 0.2622
+      },
+      {
+        "date": "2024-11-16",
+        "raw": {
+          "pixel_reliability": 0,
+          "NDVI": 3075,
+          "EVI": 2162
+        },
+        "ndvi": 0.3075,
+        "evi": 0.2162
+      },
+      {
+        "date": "2024-12-02",
+        "raw": {
+          "pixel_reliability": 0,
+          "NDVI": 2714,
+          "EVI": 1711
+        },
+        "ndvi": 0.2714,
+        "evi": 0.1711
+      },
+      {
+        "date": "2024-12-18",
+        "raw": {
+          "pixel_reliability": 0,
+          "NDVI": 2319,
+          "EVI": 1395
+        },
+        "ndvi": 0.2319,
+        "evi": 0.1395
+      },
+      {
+        "date": "2025-01-01",
+        "raw": {
+          "pixel_reliability": 0,
+          "NDVI": 2085,
+          "EVI": 1245
+        },
+        "ndvi": 0.2085,
+        "evi": 0.1245
+      },
+      {
+        "date": "2025-01-17",
+        "raw": {
+          "pixel_reliability": 0,
+          "NDVI": 2104,
+          "EVI": 1365
+        },
+        "ndvi": 0.2104,
+        "evi": 0.1365
+      },
+      {
+        "date": "2025-02-02",
+        "raw": {
+          "pixel_reliability": 0,
+          "NDVI": 1791,
+          "EVI": 1054
+        },
+        "ndvi": 0.1791,
+        "evi": 0.1054
+      },
+      {
+        "date": "2025-02-18",
+        "raw": {
+          "pixel_reliability": 0,
+          "NDVI": 1824,
+          "EVI": 1034
+        },
+        "ndvi": 0.1824,
+        "evi": 0.1034
+      },
+      {
+        "date": "2025-03-06",
+        "raw": {
+          "pixel_reliability": 0,
+          "NDVI": 1805,
+          "EVI": 1149
+        },
+        "ndvi": 0.1805,
+        "evi": 0.1149
+      },
+      {
+        "date": "2025-03-22",
+        "raw": {
+          "pixel_reliability": 0,
+          "NDVI": 1824,
+          "EVI": 1047
+        },
+        "ndvi": 0.1824,
+        "evi": 0.1047
+      },
+      {
+        "date": "2025-04-07",
+        "raw": {
+          "pixel_reliability": 0,
+          "NDVI": 3189,
+          "EVI": 2382
+        },
+        "ndvi": 0.3189,
+        "evi": 0.2382
+      },
+      {
+        "date": "2025-04-23",
+        "raw": {
+          "pixel_reliability": 0,
+          "NDVI": 3222,
+          "EVI": 2250
+        },
+        "ndvi": 0.3222,
+        "evi": 0.225
+      },
+      {
+        "date": "2025-05-09",
+        "raw": {
+          "pixel_reliability": 0,
+          "NDVI": 3194,
+          "EVI": 2272
+        },
+        "ndvi": 0.3194,
+        "evi": 0.2272
+      },
+      {
+        "date": "2025-05-25",
+        "raw": {
+          "pixel_reliability": 0,
+          "NDVI": 4049,
+          "EVI": 2466
+        },
+        "ndvi": 0.4049,
+        "evi": 0.2466
+      },
+      {
+        "date": "2025-06-10",
+        "raw": {
+          "pixel_reliability": 0,
+          "NDVI": 5218,
+          "EVI": 3389
+        },
+        "ndvi": 0.5218,
+        "evi": 0.3389
+      },
+      {
+        "date": "2025-06-26",
+        "raw": {
+          "pixel_reliability": 0,
+          "NDVI": 6575,
+          "EVI": 4757
+        },
+        "ndvi": 0.6575,
+        "evi": 0.4757
+      }
+    ]
+  },
+  "sentinel2": {
+    "product": "Sentinel-2 L2A",
+    "provider": "Copernicus / Element 84 Earth Search",
+    "search_url": "https://earth-search.aws.element84.com/v1/search",
+    "query": {
+      "collections": [
+        "sentinel-2-c1-l2a"
+      ],
+      "bbox": [
+        60.498,
+        41.558,
+        60.502,
+        41.562
+      ],
+      "datetime": "2024-10-01T00:00:00Z/2025-06-30T23:59:59Z",
+      "query": {
+        "eo:cloud_cover": {
+          "lt": 20
+        }
+      },
+      "limit": 100
+    },
+    "boundary": {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              60.502,
+              41.558
+            ],
+            [
+              60.502,
+              41.562
+            ],
+            [
+              60.498,
+              41.562
+            ],
+            [
+              60.498,
+              41.558
+            ],
+            [
+              60.502,
+              41.558
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Synthetic GIS window",
+        "verified_field": false
+      }
+    },
+    "grid_m": 20,
+    "selection": "Lowest tile cloud percentage per month, <20%; monthly samples only",
+    "quality": "SCL 4/5 only; polygon pixel centres; no-data and negative reflectance excluded",
+    "reflectance": "DN * STAC raster:bands scale + offset; retain item metadata for audit",
+    "formulas": {
+      "ndvi": "(B08-B04)/(B08+B04)",
+      "evi": "2.5*(B08-B04)/(B08+6*B04-7.5*B02+1)",
+      "ndmi": "(B08-B11)/(B08+B11)"
+    },
+    "limitations": "Monthly samples; no gap filling. Tile cloud cover does not describe window clouds. Indices outside [-1,1] excluded. No calibrated soil moisture or yield estimates.",
+    "observations": [
+      {
+        "date": "2024-10-14T06:57:50.846000Z",
+        "scene": "S2A_T41TKG_20241014T064833_L2A",
+        "tile_cloud_percent": 0.206433,
+        "window_pixels": 353,
+        "valid_pixels": 353,
+        "valid_fraction": 1.0,
+        "means": {
+          "ndvi": 0.4158329665660858,
+          "evi": 0.2713809907436371,
+          "ndmi": 0.016248606145381927
+        }
+      },
+      {
+        "date": "2024-11-13T06:57:50.747000Z",
+        "scene": "S2A_T40TGM_20241113T065129_L2A",
+        "tile_cloud_percent": 2.49112,
+        "window_pixels": 371,
+        "valid_pixels": 371,
+        "valid_fraction": 1.0,
+        "means": {
+          "ndvi": 0.3516172468662262,
+          "evi": 0.22665224969387054,
+          "ndmi": -0.022475427016615868
+        }
+      },
+      {
+        "date": "2024-12-23T06:57:52.284000Z",
+        "scene": "S2A_T40TGM_20241223T065308_L2A",
+        "tile_cloud_percent": 1.173762,
+        "window_pixels": 371,
+        "valid_pixels": 371,
+        "valid_fraction": 1.0,
+        "means": {
+          "ndvi": 0.20544590055942535,
+          "evi": 0.13245436549186707,
+          "ndmi": -0.08694649487733841
+        }
+      },
+      {
+        "date": "2025-01-27T06:57:54.295000Z",
+        "scene": "S2B_T40TGM_20250127T065723_L2A",
+        "tile_cloud_percent": 1.198649,
+        "window_pixels": 371,
+        "valid_pixels": 371,
+        "valid_fraction": 1.0,
+        "means": {
+          "ndvi": 0.16159400343894958,
+          "evi": 0.11023634672164917,
+          "ndmi": -0.13307055830955505
+        }
+      },
+      {
+        "date": "2025-02-06T06:57:53.212000Z",
+        "scene": "S2B_T41TKG_20250206T065022_L2A",
+        "tile_cloud_percent": 0.092939,
+        "window_pixels": 353,
+        "valid_pixels": 353,
+        "valid_fraction": 1.0,
+        "means": {
+          "ndvi": 0.17223714292049408,
+          "evi": 0.11187508702278137,
+          "ndmi": -0.13753008842468262
+        }
+      },
+      {
+        "date": "2025-03-08T06:57:54.720000Z",
+        "scene": "S2B_T40TGM_20250308T065425_L2A",
+        "tile_cloud_percent": 0.001997,
+        "window_pixels": 371,
+        "valid_pixels": 371,
+        "valid_fraction": 1.0,
+        "means": {
+          "ndvi": 0.14499248564243317,
+          "evi": 0.09396422654390335,
+          "ndmi": -0.16115806996822357
+        }
+      },
+      {
+        "date": "2025-04-07T06:57:52.882000Z",
+        "scene": "S2B_T40TGM_20250407T065102_L2A",
+        "tile_cloud_percent": 0.000713,
+        "window_pixels": 371,
+        "valid_pixels": 371,
+        "valid_fraction": 1.0,
+        "means": {
+          "ndvi": 0.18399372696876526,
+          "evi": 0.1339505910873413,
+          "ndmi": -0.10769198089838028
+        }
+      },
+      {
+        "date": "2025-05-22T06:58:10.451000Z",
+        "scene": "S2C_T41TKG_20250522T065637_L2A",
+        "tile_cloud_percent": 0.458768,
+        "window_pixels": 353,
+        "valid_pixels": 353,
+        "valid_fraction": 1.0,
+        "means": {
+          "ndvi": 0.1254754662513733,
+          "evi": 0.1018732339143753,
+          "ndmi": 0.08012229949235916
+        }
+      },
+      {
+        "date": "2025-06-16T06:57:51.167000Z",
+        "scene": "S2B_T41TKG_20250616T065212_L2A",
+        "tile_cloud_percent": 0.000206,
+        "window_pixels": 353,
+        "valid_pixels": 353,
+        "valid_fraction": 1.0,
+        "means": {
+          "ndvi": 0.27969861030578613,
+          "evi": 0.1943790167570114,
+          "ndmi": 0.24835573136806488
+        }
+      }
+    ]
+  }
 }
