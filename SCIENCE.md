@@ -51,3 +51,17 @@ square metres by 10,000 to obtain hectares. The synthetic pilot rectangle is
 approximately 14.8 ha. Its coordinates describe a test window. Seasonal
 irrigation supply is user-reported in cubic metres per hectare. A missing
 supply is unknown and an explicit zero means no supply.
+
+## M3 polygon soil estimates
+
+Intersect the field with each overlapping WCS export pixel in EPSG:6933
+(equal-area). Approximate polygon edges by straight segments between projected
+vertices. Divide each valid intersection area by the sum of valid areas for
+the mean and by the total field area for coverage. Mask each depth using the
+corresponding pH layer and omit unresolved zeros and raster nodata. Convert
+pH and organic carbon using the snapshot's scale factors before reporting.
+Keep depths separate. The 0–5 cm pilot pH index averages 7.529 across six
+export pixels (range 7.5–7.6). This arithmetic summary describes mapped pH
+predictions. The pixel range describes spatial variation and cannot quantify
+model error. The nominal 250 m source grid and resampling limit field-scale
+interpretation. Local measurements for validation are still unavailable.

@@ -7,8 +7,10 @@ from math import isfinite
 from pathlib import Path
 
 from pyproj import Geod
-from shapely.geometry import Polygon
+from shapely.geometry import Polygon, shape
 from shapely.geometry.polygon import orient
+
+from earthlab.soil import soil_summary
 
 GEOD = Geod(ellps="WGS84")
 
@@ -77,6 +79,9 @@ def main():
     parser.add_argument("start", type=date.fromisoformat)
     parser.add_argument("end", type=date.fromisoformat)
     parser.add_argument("--irrigation-m3-ha", type=float)
+    parser.add_argument(
+        "--soil", action="store_true", help="Include cached pilot SoilGrids summaries."
+    )
     args = parser.parse_args()
     try:
         record = field_record(
@@ -85,6 +90,14 @@ def main():
             args.end,
             args.irrigation_m3_ha,
         )
+        if args.soil:
+            boundary = record["boundary"]
+            geometry = (
+                boundary["geometry"] if boundary["type"] == "Feature" else boundary
+            )
+            snapshot = Path(__file__).resolve().parents[2] / "pilot/snapshot"
+            record["schema"] = "earthlab.field-report.v1"
+            record["soil"] = soil_summary(shape(geometry), snapshot)
     except (TypeError, ValueError, OSError) as error:
         parser.error(str(error))
     print(json.dumps(record, indent=2, allow_nan=False))
