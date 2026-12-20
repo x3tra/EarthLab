@@ -149,3 +149,18 @@ Urgench example packages the original nearby weather query and twenty soil
 layers for offline comparison. Its water, budget and salinity inputs are
 illustrative. The demo crop comparison has not been validated against
 independent harvests.
+
+## M3 seasonal weather verification · 2026-12-20
+
+The season includes both endpoints in Asia/Tashkent. Count non-null daily
+observations independently for ERA5-Land 2 m mean temperature (°C) and ERA5
+precipitation (mm). For N calendar days, report ΣT/N and ΣP when the
+respective count equals N. Missing days include dates beyond the archive
+cutoff. The collector uses a five-day delay as a retrieval policy. A missing
+observation leaves the corresponding seasonal statistic null. Reject duplicate
+dates, wrong units, nonfinite observations and negative rainfall.
+
+The October 2024–June 2025 Urgench example has 273 of 273 local days for both
+series, 11.734 °C mean temperature and 74.1 mm precipitation. These are
+regional reanalysis estimates. Coverage measures completeness. Field-scale
+accuracy remains unquantified until independent measurements are available.

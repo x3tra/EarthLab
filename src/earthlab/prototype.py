@@ -24,6 +24,7 @@ from shapely.geometry import Polygon
 
 from earthlab.collection import collect, field_key
 from earthlab.field_report import area_hectares, field_record
+from earthlab.weather import summarize_weather
 
 WEB = Path(__file__).with_name("web")
 PROJECT = Path(__file__).resolve().parents[2]
@@ -73,13 +74,13 @@ def demo():
         "ha": example["area_ha"],
         **example["sample_inputs"],
         "snapshot": {
-            **snapshot(example["soil"], example["weather"]["data"], True),
+            **snapshot(example["soil"], example["weather"], example),
             "land_cover": example["land_cover"],
         },
     }
 
 
-def snapshot(soil, weather, complete):
+def snapshot(soil, weather, record):
     top = next(
         (
             v["mean"]
@@ -88,15 +89,19 @@ def snapshot(soil, weather, complete):
         ),
         None,
     )
-    daily = (weather or {}).get("daily", {}) if complete else {}
-    temps = daily.get("temperature_2m_mean_era5_land", [])
-    rain = daily.get("precipitation_sum_era5", [])
+    seasonal = {}
+    if weather:
+        seasonal = summarize_weather(
+            weather["data"],
+            date.fromisoformat(record["season_start"]),
+            date.fromisoformat(record["season_end"]),
+        )["seasonal"]
+    temperature = seasonal.get("mean_temperature_c")
+    rain = seasonal.get("precipitation_mm")
     return {
         "ph": round(top, 2) if top is not None else None,
-        "temp": round(sum(temps) / len(temps), 1)
-        if temps and None not in temps
-        else None,
-        "rain": round(sum(rain)) if rain and None not in rain else None,
+        "temp": round(temperature, 1) if temperature is not None else None,
+        "rain": round(rain) if rain is not None else None,
     }
 
 
@@ -210,11 +215,10 @@ def stored_source(plan, source):
 
 @app.post("/field-data")
 def collect_field(plan: CollectionInput):
-    status = collect(record_for(plan), cache_root())
-    weather = stored_source(plan, "weather") or {}
+    record = record_for(plan)
+    status = collect(record, cache_root())
+    weather = stored_source(plan, "weather")
     return {
         **status,
-        "snapshot": snapshot(
-            stored_source(plan, "soil"), weather.get("data"), weather.get("complete")
-        ),
+        "snapshot": snapshot(stored_source(plan, "soil"), weather, record),
     }
