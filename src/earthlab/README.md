@@ -20,3 +20,9 @@ for a known seasonal supply. Omission records unknown supply. The command
 accepts a two-dimensional RFC 7946 Polygon or Polygon Feature within the
 planner envelope, including holes, and retains the original GeoJSON in the
 record. The record is the geometry and user-input portion of the M3 report.
+
+Append `--soil` to include the 20 cached SoilGrids layers for the field.
+Each depth and property reports the valid fraction of the entire field, the
+area-weighted mean, the range of valid pixel predictions and the source file,
+request URL and checksum. A field outside the snapshot gets zero coverage
+and null statistics. Supply and season do not change the static soil maps.
