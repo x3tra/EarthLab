@@ -11,6 +11,7 @@ examples and must not be used as agricultural recommendations.
 """
 
 import json
+from datetime import date
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -21,7 +22,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from shapely.geometry import Polygon
 
-from earthlab.field_report import area_hectares
+from earthlab.field_report import area_hectares, field_record
+from earthlab.soil import soil_summary
 
 WEB = Path(__file__).with_name("web")
 PILOT = Path(__file__).resolve().parents[2] / "pilot"
@@ -121,3 +123,43 @@ def compare(plan: Plan):
             }
         )
     return {"ha": ha, "crops": crops}
+
+
+class ExportPlan(Boundary):
+    season: Literal["2024", "2025", "2026"]
+    water: int | None = Field(default=None, ge=0, le=100000)
+    budget: int | None = Field(default=None, ge=0, le=10**15)
+    salinity: float | None = Field(default=None, ge=0, le=100)
+
+
+@app.post("/field-export")
+def export_field(plan: ExportPlan):
+    """Export the selected polygon and current inputs, including incomplete plans."""
+    area(plan)
+    ring = [list(point) for point in plan.points]
+    boundary = {"type": "Polygon", "coordinates": [[*ring, ring[0]]]}
+    year = int(plan.season)
+    report = field_record(
+        boundary, date(year, 10, 1), date(year + 1, 6, 30), plan.water
+    )
+    report.update(
+        schema="earthlab.planner-export.v1",
+        budget_uzs=plan.budget,
+        salinity_ece_ds_m=plan.salinity,
+        soil=soil_summary(Polygon(ring), PILOT / "snapshot"),
+        sample_comparison=None,
+    )
+    if plan.water is not None and plan.budget is not None:
+        report["sample_comparison"] = {
+            "description": "Fictional wheat and barley scenarios using the planner inputs. SoilGrids predictions do not determine eligibility.",
+            "units": {
+                "water": "m³/ha",
+                "limit": "ECe dS/m",
+                "tonnes": "t/ha",
+                "price": "UZS/t",
+                "cost": "UZS/ha",
+                "cash": "UZS per field",
+            },
+            **compare(Plan(**plan.model_dump())),
+        }
+    return report

@@ -64,3 +64,18 @@ def test_missing_evidence(demo):
 )
 def test_invalid_inputs(demo, bad):
     assert client.post("/compare", json=demo | bad).status_code == 422
+
+
+def test_export_uses_selected_field_and_current_plan(demo):
+    points = [[61, 41], [61.002, 41], [61.002, 41.002]]
+    plan = demo | {"points": points, "budget": 0, "season": "2026", "salinity": None}
+    response = client.post("/field-export", json=plan)
+    assert response.status_code == 200
+    report = response.json()
+    assert report["boundary"]["coordinates"] == [[*points, points[0]]]
+    assert report["season_end"] == "2027-06-30"
+    assert report["soil"]["snapshot_field_fraction"] == 0
+    assert all(layer["mean"] is None for layer in report["soil"]["layers"])
+    assert report["budget_uzs"] == 0 and report["salinity_ece_ds_m"] is None
+    expected = client.post("/compare", json=plan).json()
+    assert report["sample_comparison"]["crops"] == expected["crops"]

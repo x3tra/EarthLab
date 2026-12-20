@@ -26,3 +26,8 @@ Each depth and property reports the valid fraction of the entire field, the
 area-weighted mean, the range of valid pixel predictions and the source file,
 request URL and checksum. A field outside the snapshot gets zero coverage
 and null statistics. Supply and season do not change the static soil maps.
+
+POST /field-export takes the planner's points and season, with optional
+water, budget and salinity. It returns the selected field's M3 soil summary
+and current planning inputs as JSON. When water and budget are supplied, it
+also includes the same illustrative comparison returned by POST /compare.

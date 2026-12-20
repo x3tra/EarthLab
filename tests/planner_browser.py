@@ -6,6 +6,10 @@ repository root. Google Chrome is required. Street tiles are mocked and the
 local pilot image is used so the interaction checks do not require map access.
 """
 
+import json
+import os
+
+import pytest
 from playwright.sync_api import expect, sync_playwright
 
 
@@ -71,7 +75,7 @@ def exercise(page, width):
         ),
     )
     page.set_default_timeout(5000)
-    page.goto("http://127.0.0.1:8015")
+    page.goto(os.environ.get("PLANNER_URL", "http://127.0.0.1:8015"))
     loc = page.locator
     expect(loc("#layerName")).to_have_text("Pilot image")
     expect(loc("#size")).to_have_text("14.82 ha")
@@ -103,6 +107,14 @@ def exercise(page, width):
     expect(loc("#name")).to_have_text("Custom field")
     expect(loc("#stats")).not_to_contain_text("Cropland")
     expect(loc("#unknown")).to_be_checked()
+    with page.expect_download() as download:
+        page.click("#download")
+    report = json.loads(download.value.path().read_text())
+    assert report["budget_uzs"] is None and report["sample_comparison"] is None
+    assert report["area_ha"] == pytest.approx(
+        float(loc("#size").inner_text().split()[0]), abs=0.005
+    )
+    assert len(report["soil"]["layers"]) == 20
     page.fill("#budget", "35000000")
     page.fill("#water", "4200")
     page.click("#save")
