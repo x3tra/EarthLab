@@ -207,3 +207,60 @@ Sentinel-2 provides 10–20 m bands suitable for vegetation monitoring.
 These reflectance data require a validated model and local observations to
 infer agronomic properties.
 [Copernicus](https://documentation.dataspace.copernicus.eu/Data/SentinelMissions/Sentinel2.html).
+
+## M4 · Historical crop suitability screening
+
+**20 December 2026.** Which species had the closest match to modelled pH and historical temperature, and how much water might be missing? This is a retrospective comparison of alternative whole-field uses. It cannot confirm that a particular cultivar will survive or estimate profit. Adding early onion and potato scenarios alongside the two winter grains is exploratory and does not change the frozen M2 validation cohort.
+
+### Source audit and readiness
+
+All 17 species have [screening records](data/crop_catalog/screening.json). The links below identify the FAO EcoCrop data sheets. Read the Ecology rows for soil pH and temperature and the crop cycle row for days. Each four-number range is ordered from lower envelope through preferred minimum and maximum to upper envelope. EcoCrop uses global species-level references. The model does not transfer them to named cultivars. Original profile estimates remain visible for audit. For example, the barley profile estimates an optimum of 6.5–7.8, while EcoCrop gives 6.5–7.5. The screen uses the latter consistently. The wheat profile lacks pH. A [FAO production overview](https://www.fao.org/4/al376e/al376e.pdf#page=8) suggests 5.5–6.5 for wheat, while EcoCrop prefers 6–7. These differences are a source of model uncertainty. No hard exclusion follows.
+
+Ready requires a complete reference envelope for both factors, a cycle range, seasonal water reference and a reviewed planting scenario fitting the archived October–June dates. A missing calendar means no approved scenario in this release. It says nothing about whether the crop grows locally. Water figures come from [FAO irrigation training manual, Chapter 2, Table 5](https://www.fao.org/4/s2022e/s2022e02.htm). The same approximate range covers barley, wheat and oats. Paddy values do not include all field preparation and seepage needs.
+
+| Species reference | Preferred pH | Preferred °C | Cycle days | Water mm | Readiness or missing input |
+|---|---|---|---|---|---|
+| [Barley](https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1232) | 6.5–7.5 | 15–20 | 90–240 | 450–650 | Ready |
+| [Carrot](https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=871) | 5.8–6.8 | 15–24 | 40–150 | — | seasonal water need |
+| [Chickpea](https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=2479) | 6–8.5 | 15–29 | 90–180 | — | seasonal water need, reviewed planting window within October–June |
+| [Common bean](https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1668) | 5.5–7.5 | 16–25 | 50–270 | 300–500 | reviewed planting window within October–June |
+| [Cotton](https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1160) | 6–7.5 | 22–36 | 150–200 | 700–1300 | reviewed planting window within October–June |
+| [Cucumber](https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=817) | 6–7.5 | 18–32 | 40–180 | — | seasonal water need, reviewed planting window within October–June |
+| [Maize](https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=2175) | 5–7 | 18–33 | 65–365 | 500–800 | reviewed planting window within October–June |
+| [Onion](https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=551) | 6–7 | 12–25 | 85–175 | 350–550 | Ready |
+| [Peanut](https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=2199) | 5.5–6.5 | 22–32 | 90–150 | 500–700 | reviewed planting window within October–June |
+| [Potato](https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1971) | 5–6.2 | 15–25 | 90–160 | 500–700 | Ready |
+| [Rice](https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1574) | 5.5–7 | 20–30 | 80–180 | 450–700 | reviewed planting window within October–June |
+| [Sesame](https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1937) | 5.5–7.5 | 20–30 | 40–180 | — | seasonal water need, reviewed planting window within October–June |
+| [Soybean](https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1150) | 5.5–6.5 | 20–33 | 75–180 | 450–700 | reviewed planting window within October–June |
+| [Sugar beet](https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=48742) | 6–6.8 | 15–25 | 60–140 | 550–750 | reviewed planting window within October–June |
+| [Sunflower](https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1191) | 6–7.5 | 17–34 | 70–200 | 600–1000 | reviewed planting window within October–June |
+| [Tomato](https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1379) | 5.5–6.8 | 20–27 | 70–150 | 400–800 | reviewed planting window within October–June |
+| [Wheat](https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=2114) | 6–7 | 15–23 | 90–250 | 450–650 | Ready |
+
+The [Khorezm winter wheat study, English summary p. 41](https://api.ziyonet.uz/uploads/books/607016/5c052d2e4a839.pdf#page=41) describes October 1–10 for the studied varieties. Use October 5 as a scenario. The [Uzbekistan cereal breeding text, p. 143](https://api.ziyonet.uz/uploads/books/10000014/ikPKG4x6cWAnhru.pdf#page=143) describes mid-October for winter barley, subject to regional variation. Use October 15. Use March 1 for [early potato](https://gov.uz/oz/uchkurgan/news/view/74161) and [spring onion and carrot sowing](https://gov.uz/oz/agro/news/view/89614). These sources support a planting season. The assumed durations of 245, 235, 110, 120 and 100 days respectively are illustrative points inside the species ranges, not observed maturity dates. They keep the cycles inside the available weather window. No regional optimization is implied.
+
+Carrot remains disabled. [Oregon State](https://horticulture.oregonstate.edu/oregon-vegetables/article/carrots-western-oregon) and [Arizona Extension](https://efotg.sc.egov.usda.gov/references/Public/AZ/Water_Use_in_Carrots.pdf) describe water use in specific environments. Neither supplies a transferable local seasonal range. [FAO-56 Table 12](https://www.fao.org/4/x0490e/x0490e0b.htm) provides crop coefficients. Applying them requires reference evapotranspiration, stage lengths and appropriate adjustment. Annual rainfall ranges cannot substitute for seasonal crop demand.
+
+### Index and assumptions
+
+1. For bounds a < b < c < d, define F(x) = max(0, min(1, (x−a)/(b−a), (d−x)/(d−c))). Both preferred endpoints score one. The outer endpoints score zero. Linear slopes and the limiting-factor approach are hypotheses, without local calibration.
+2. Soil score is the minimum F of the four M3 polygon-mean SoilGrids pH values in water (0–5, 5–15, 15–30 and 30–60 cm). Each layer needs complete valid area within a fraction tolerance of 0.000001. This assumes comparable pH methods and equal importance of all depths. The 250 m grid may hide within-field extremes. Texture, carbon, salinity and drainage are not inferred from pH.
+3. Temperature score is the arithmetic mean of F applied to each ERA5-Land daily mean air temperature during the assumed cycle, excluding December–February as a fixed winter dormancy proxy. This interprets broad reference temperatures as daily preferences. Neither frost damage nor local emergence, vernalization and heat injury are modelled. Regional point weather cannot establish plot conditions.
+4. Sum ERA5 precipitation P over the entire inclusive cycle, including winter. Given irrigation I in m³/ha, gross supply B = P + I/10 mm. For approximate demand [L,H], display [max(0,L−B), max(0,H−B)] mm. Multiply by ten for m³/ha. Water score is min(1,B/L). Full credit at L only means the gross amount reaches the low reference. Losses, timing, stored moisture and effective rainfall are unknown. This is a sensitivity calculation, unsuitable for scheduling irrigation.
+5. With unknown I, report a rain-only gap and rank by soil and temperature. Explicit zero irrigation includes water in the index. Index = 100 × minimum of included scores, rounded once to one decimal. Equal indices share the same standing. The website lists ties alphabetically. Missing required days, incompatible units or incomplete pH coverage prevent ranking that crop. A zero indicates departure from the screen, not demonstrated biological impossibility. A positive match remains conditional. A water shortfall is flagged even when another factor scores lower.
+
+GAEZ regional classes for 15 crops were recovered from the original SHA-256-pinned FAO files. The 1981–2010 gravity irrigation scenario, vegetation series and fictional financial inputs never enter the score. The generic values do not justify hard local exclusions. The site can show insufficient evidence without requiring manual measurements.
+
+### Reproduction and sensitivity
+
+Run the [offline comparison](src/earthlab/suitability/README.md). The synthetic polygon has mapped pH 7.5294, 7.50, 7.60 and 7.70. For barley the deepest layer gives (8−7.7)/(8−7.5) = 0.60. Daily temperature fit averages 0.635 across 145 active days. The lower score gives 60.0. From October 15 through June 6, rain totals 66.4 mm, leaving a rain-only gap of 383.6–583.6 mm. Entering zero irrigation lowers the index to 100 × 66.4/450 = 14.8. Entering 3,836 m³/ha returns the index to 60.0 under the gross supply assumption.
+
+| Pilot 2024–25 | Soil | Temperature | Cycle rain mm | Index with unknown irrigation |
+|---|---:|---:|---:|---:|
+| Barley | 60.0 | 63.5 | 66.4 | 60.0 |
+| Wheat | 53.3 | 50.1 | 67.2 | 50.1 |
+| Onion | 46.2 | 65.6 | 37.2 | 46.2 |
+| Potato | 34.8 | 62.7 | 37.2 | 34.8 |
+
+A separate 13.897 ha rectangle near Urgench gave a 50.0 tie for the two grains. MODIS timed out during that run. Both soil and weather were available. Neither run validates predictions. Before field recommendations, test calendar and threshold sensitivity, incorporate full-year multiseason weather and effective water supply, and evaluate errors on withheld observations as specified in M2.

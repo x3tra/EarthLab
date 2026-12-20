@@ -1,0 +1,223 @@
+"""Reproducible, species-level screening for the planner's October–June archive."""
+
+import hashlib
+import itertools
+import json
+from datetime import date, timedelta
+from math import isfinite
+from pathlib import Path
+from statistics import fmean
+
+from earthlab.soil import DEPTHS
+from earthlab.weather import RAIN, TEMPERATURE, summarize_weather
+
+RULES = json.loads(
+    (
+        Path(__file__).resolve().parents[3] / "data/crop_catalog/screening.json"
+    ).read_text()
+)
+ECO = "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id="
+WATER = "https://www.fao.org/4/s2022e/s2022e02.htm"
+
+
+def gaps(rule):
+    """Only reviewed scenarios supported by this season may be selected."""
+    missing = []
+    for key, name, size in [
+        ("ph", "soil pH", 4),
+        ("temp", "temperature", 4),
+        ("days", "crop duration", 2),
+        ("water", "seasonal water need", 2),
+    ]:
+        values = rule.get(key)
+        if (
+            not values
+            or len(values) != size
+            or not all(isinstance(x, (float, int)) and isfinite(x) for x in values)
+            or not all(a < b for a, b in itertools.pairwise(values))
+        ):
+            missing.append(name)
+    if not rule.get("id"):
+        missing.append("FAO reference")
+    cal = rule.get("calendar") or {}
+    if not cal.get("url") or not cal.get("start") or not cal.get("duration"):
+        missing.append("reviewed planting window within October–June")
+    elif "crop duration" not in missing:
+        try:
+            start, end = window(2023, cal)
+            if not (
+                rule["days"][0] <= cal["duration"] <= rule["days"][1]
+                and date(2023, 10, 1) <= start <= end <= date(2024, 6, 30)
+            ):
+                missing.append("compatible crop cycle")
+        except ValueError, TypeError:
+            missing.append("valid planting dates")
+    return missing
+
+
+def window(year, cal):
+    month, day = map(int, cal["start"].split("-"))
+    start = date(year + (month < 10), month, day)
+    return start, start + timedelta(days=cal["duration"] - 1)
+
+
+def fit(value, bounds):
+    """Linear interpolation between the EcoCrop envelope and preferred interval."""
+    a, b, c, d = bounds
+    return max(0.0, min(1.0, (value - a) / (b - a), (d - value) / (d - c)))
+
+
+def soil_profile(soil):
+    profile = {}
+    for layer in (soil or {}).get("layers", []):
+        value = layer.get("mean")
+        if (
+            layer.get("property") == "phh2o"
+            and layer.get("unit") == "pH in water"
+            and layer.get("depth_cm") in DEPTHS
+            and (layer.get("valid_field_fraction") or 0) >= 0.999999
+            and isinstance(value, (int, float))
+            and 0 <= value <= 14
+        ):
+            profile[layer["depth_cm"]] = value
+    return profile
+
+
+def weather_data(report, year):
+    weather = report.get("weather") or {}
+    try:
+        raw = weather["data"]
+        summary = summarize_weather(raw, date(year, 10, 1), date(year + 1, 6, 30))
+        if weather.get("data_sha256", summary["data_sha256"]) != summary["data_sha256"]:
+            return {}
+        daily = raw["daily"]
+        return {
+            date.fromisoformat(day): (temp, rain)
+            for day, temp, rain in zip(
+                daily["time"], daily[TEMPERATURE], daily[RAIN], strict=True
+            )
+        }
+    except KeyError, ValueError, TypeError:
+        return {}
+
+
+def evaluate(crop, year, ph, weather, water):
+    rule = RULES[crop]
+    cal = rule["calendar"]
+    start, end = window(year, cal)
+    days = [start + timedelta(days=i) for i in range(cal["duration"])]
+    active = [day for day in days if day.month not in (12, 1, 2)]
+    temps = [weather.get(day, (None, None))[0] for day in active]
+    rain = [weather.get(day, (None, None))[1] for day in days]
+    low, high = rule["water"]
+    missing = []
+    factors = {}
+    if len(ph) == len(DEPTHS):
+        factors["Soil pH"] = min(fit(p, rule["ph"]) for p in ph.values())
+    else:
+        missing.append("Full SoilGrids pH coverage at all four depths")
+    if None not in temps:
+        factors["Temperature"] = fmean(fit(t, rule["temp"]) for t in temps)
+    else:
+        missing.append("Complete daily temperatures during the active window")
+    precipitation = None if None in rain else round(sum(rain), 3)
+    deficit = None
+    if precipitation is None:
+        missing.append("Daily precipitation over the crop cycle")
+    else:
+        supply = precipitation + (water or 0) / 10
+        deficit = [round(max(0, need - supply), 1) for need in (low, high)]
+        if water is not None:
+            factors["Water"] = min(1, supply / low)
+    # Compare identical metrics across candidates. Unknown irrigation is a
+    # shared scenario, with an explicit rain-only balance alongside the index.
+    score = None if missing else round(100 * min(factors.values()), 1)
+    limiting = (
+        []
+        if missing
+        else [key for key, v in factors.items() if v == min(factors.values())]
+    )
+    if missing:
+        status = "Insufficient field data"
+    elif min(factors.values()) == 0:
+        status = "Outside screening range"
+    elif deficit[0] > 0 and water is not None:
+        status = "Water shortfall"
+    elif water is None:
+        status = "Conditional · irrigation unverified"
+    else:
+        status = "Conditional match"
+    return {
+        "crop": crop,
+        "status": status,
+        "score": score,
+        "limiting": limiting,
+        "missing": missing,
+        "factors": {k: round(v * 100, 1) for k, v in factors.items()},
+        "start": start,
+        "end": end,
+        "ph_range": rule["ph"],
+        "temperature_range_c": rule["temp"],
+        "active_days": len(active),
+        "mean_active_c": None if None in temps else round(fmean(temps), 2),
+        "rain_mm": precipitation,
+        "need_mm": rule["water"],
+        "gap_mm": deficit,
+        "sources": {
+            "FAO EcoCrop": ECO + str(rule["id"]),
+            "FAO Table 5": WATER,
+            "Planting reference": cal["url"],
+        },
+    }
+
+
+def analyze(report, crops, water=None):
+    """Return a field-specific comparison without reading any sample inputs."""
+    if water is not None and (
+        type(water) not in (float, int) or not isfinite(water) or water < 0
+    ):
+        raise ValueError("Expected non-negative seasonal irrigation in m³/ha.")
+    year = date.fromisoformat(report["season_start"]).year
+    if (
+        report["season_start"] != f"{year}-10-01"
+        or report["season_end"] != f"{year + 1}-06-30"
+    ):
+        raise ValueError("Expected October through June.")
+    if not crops or len(set(crops)) != len(crops):
+        raise ValueError("Select distinct crops.")
+    profile = soil_profile(report.get("soil"))
+    weather = weather_data(report, year)
+    if any(gaps(RULES.get(name, {})) for name in crops):
+        raise ValueError("Select only ready crops.")
+    rows = [evaluate(name, year, profile, weather, water) for name in crops]
+    rows.sort(key=lambda row: (row["score"] is None, -(row["score"] or 0), row["crop"]))
+    return {
+        "schema": "earthlab.suitability.v1",
+        "rules_sha256": hashlib.sha256(
+            json.dumps(RULES, sort_keys=True).encode()
+        ).hexdigest(),
+        "boundary": report["boundary"],
+        "weather_sha256": (report.get("weather") or {}).get("data_sha256")
+        if weather
+        else None,
+        "soil_layers": [
+            {
+                key: layer.get(key)
+                for key in ("depth_cm", "valid_field_fraction", "sha256", "url")
+            }
+            for layer in (report.get("soil") or {}).get("layers", [])
+            if layer.get("property") == "phh2o"
+        ],
+        "season": report["season_start"],
+        "area_ha": report["area_ha"],
+        "ph_by_depth_cm": profile,
+        "irrigation_m3_ha": water,
+        "crops": rows,
+        "basis": "Soil pH and temperature"
+        + (
+            " · irrigation unknown, rain-only gaps shown"
+            if water is None
+            else " and gross water supply"
+        ),
+        "limitations": "Historical species screen only. SoilGrids estimates and regional weather cannot establish field salinity, drainage, winter survival or usable water. Scores are neither yield forecasts nor probabilities.",
+    }

@@ -9,11 +9,14 @@
    collect data for that polygon and season. Drawing, naming and changing the
    season do not start collection. The snapshot shows topsoil pH and seasonal
    weather when sufficient data is available.
-2. Enter irrigation, budget and measured salinity (or choose **Unknown**).
-   **Compare crops** evaluates illustrative scenarios. Validated agronomic
-   recommendations are a later milestone.
-3. **Save** keeps a named plan in this browser. **Open pilot example** loads
-   the bundled Urgench case on demand. A new page starts with an empty map.
+2. Open **Available crops** to change the selection. Expand a disabled
+   **(Not ready)** row to see missing evidence. Enter a water supply in m³/ha
+   if known. Leave it blank to see rain-only gaps without scoring water.
+3. Select **Analyze field** for a historical comparison. Open **Conditions & sources**
+   to inspect reference values. **Download analysis** exports the scored JSON.
+   Budget and salinity are optional records. Sample economics are isolated.
+4. **Save** keeps a named plan in this browser. **Open pilot example** loads
+   the bundled Urgench case on demand. It can be analyzed immediately.
 
 ## Map zoom
 

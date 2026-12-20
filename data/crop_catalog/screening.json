@@ -1,0 +1,19 @@
+{
+  "Barley": {"id":1232,"ph":[6,6.5,7.5,8],"temp":[2,15,20,40],"days":[90,240],"water":[450,650],"calendar":{"start":"10-15","duration":235,"url":"https://api.ziyonet.uz/uploads/books/10000014/ikPKG4x6cWAnhru.pdf#page=143"}},
+  "Carrot": {"id":871,"ph":[4.2,5.8,6.8,8.7],"temp":[3,15,24,30],"days":[40,150],"water":null,"calendar":{"start":"03-01","duration":100,"url":"https://gov.uz/oz/agro/news/view/89614"}},
+  "Chickpea": {"id":2479,"ph":[4.7,6,8.5,9.5],"temp":[7,15,29,35],"days":[90,180],"water":null},
+  "Common bean": {"id":1668,"ph":[4,5.5,7.5,9],"temp":[7,16,25,32],"days":[50,270],"water":[300,500]},
+  "Cotton": {"id":1160,"ph":[5,6,7.5,9.5],"temp":[15,22,36,42],"days":[150,200],"water":[700,1300]},
+  "Cucumber": {"id":817,"ph":[4.5,6,7.5,8.7],"temp":[6,18,32,38],"days":[40,180],"water":null},
+  "Maize": {"id":2175,"ph":[4.5,5,7,8.5],"temp":[10,18,33,47],"days":[65,365],"water":[500,800]},
+  "Onion": {"id":551,"ph":[4.3,6,7,8.3],"temp":[4,12,25,30],"days":[85,175],"water":[350,550],"calendar":{"start":"03-01","duration":120,"url":"https://gov.uz/oz/agro/news/view/89614"}},
+  "Peanut": {"id":2199,"ph":[4.5,5.5,6.5,8.5],"temp":[10,22,32,45],"days":[90,150],"water":[500,700]},
+  "Potato": {"id":1971,"ph":[4.2,5,6.2,8.5],"temp":[7,15,25,30],"days":[90,160],"water":[500,700],"calendar":{"start":"03-01","duration":110,"url":"https://gov.uz/oz/uchkurgan/news/view/74161"}},
+  "Rice": {"id":1574,"ph":[4.5,5.5,7,9],"temp":[10,20,30,36],"days":[80,180],"water":[450,700]},
+  "Sesame": {"id":1937,"ph":[4.5,5.5,7.5,8],"temp":[10,20,30,40],"days":[40,180],"water":null},
+  "Soybean": {"id":1150,"ph":[4.5,5.5,6.5,8.4],"temp":[10,20,33,38],"days":[75,180],"water":[450,700]},
+  "Sugar beet": {"id":48742,"ph":[5.5,6,6.8,8.5],"temp":[7,15,25,30],"days":[60,140],"water":[550,750]},
+  "Sunflower": {"id":1191,"ph":[5.5,6,7.5,8],"temp":[5,17,34,45],"days":[70,200],"water":[600,1000]},
+  "Tomato": {"id":1379,"ph":[5,5.5,6.8,7.5],"temp":[7,20,27,35],"days":[70,150],"water":[400,800]},
+  "Wheat": {"id":2114,"ph":[5.5,6,7,8.5],"temp":[5,15,23,27],"days":[90,250],"water":[450,650],"calendar":{"start":"10-05","duration":245,"url":"https://api.ziyonet.uz/uploads/books/607016/5c052d2e4a839.pdf#page=41"}}
+}

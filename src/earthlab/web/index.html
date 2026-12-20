@@ -2,7 +2,7 @@
 <!--
   Planner interface served at / by earthlab.prototype:app.
   Load through the FastAPI server so the scripts can reach /demo, /area and
-  /compare. The initial field is synthetic and the crop scenarios are examples.
+  /suitability. Only the separate economics demo uses /compare.
 -->
 <html lang="en">
   <head>
@@ -10,9 +10,9 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>EarthLab · Field planner</title>
     <link rel="stylesheet" href="/static/leaflet.css" />
-    <link rel="stylesheet" href="/static/style.css" />
+    <link rel="stylesheet" href="/static/style.css?v=m4-1" />
     <script defer src="/static/leaflet.js"></script>
-    <script defer src="/static/app.js?v=named-downloads-1"></script>
+    <script defer src="/static/app.js?v=m4-1"></script>
   </head>
   <body>
     <header>
@@ -40,7 +40,7 @@
           ><button id="downloads" type="button">Downloads</button><button id="saved"><i data-i="bookmark"></i>Saved fields</button>
         </nav>
         <div class="end">
-          <span class="badge"><i data-i="flask-conical"></i>Demo mode</span
+          <span class="badge"><i data-i="flask-conical"></i>Research preview</span
           ><button id="help" aria-label="How it works" title="How it works">
             <i data-i="circle-question-mark"></i>
           </button>
@@ -52,7 +52,7 @@
         <div class="intro">
           <div>
             <h1>Field planner</h1>
-            <p>Choose a field and set your inputs to compare crops.</p>
+            <p>Draw a field and download its data, or open the pilot for an instant analysis.</p>
           </div>
           <button id="reset"><i data-i="rotate-ccw"></i>Open pilot example</button>
         </div>
@@ -110,11 +110,11 @@
             <h2>
               <i data-i="sliders-horizontal"></i>Planting inputs<span
                 id="sampleInputs" class="sample" hidden
-                >Sample data</span
+                >Pilot</span
               >
             </h2>
             <label
-              >Growing season<span class="control"
+              >Historical season<span class="control"
                 ><i data-i="calendar-days"></i
                 ><select id="season">
                   <option value="2024">Oct 2024 – Jun 2025</option>
@@ -123,17 +123,19 @@
                 ><i data-i="chevron-down"></i></span
             ></label>
             <label
-              >Available irrigation<span class="control"
+              >Irrigation for this crop cycle (optional)<span class="control"
                 ><i data-i="droplets"></i
-                ><input id="water" required inputmode="numeric" /><span
+                ><input id="water" placeholder="Unknown" inputmode="numeric" /><span
                   >m³/ha</span
                 ></span
               ></label
             >
+            <details class="extra"><summary>Optional records &amp; sample economics</summary>
+            <p>Budget and salinity are saved for reference. They do not affect screening.</p>
             <label
               >Cash budget<span class="control"
                 ><i data-i="wallet"></i
-                ><input id="budget" required inputmode="numeric" /><span
+                ><input id="budget" inputmode="numeric" /><span
                   >UZS</span
                 ></span
               ></label
@@ -159,7 +161,6 @@
                   step="any"
                   min="0"
                   max="100"
-                  required
                   inputmode="decimal"
                 /><span>dS/m</span></span
               >
@@ -170,13 +171,18 @@
                 <option value="saturated_paste_extract">Saturated paste extract (ECe)</option>
               </select></span>
             </label>
+            <button id="sampleDemo" class="outline" type="button">Fictional economics demo</button>
+            </details>
             <button id="downloadReport" class="outline" type="button" disabled>Download field report</button>
-            <details><summary>Available crops</summary><fieldset id="cropChoices"><legend>Select crops to compare</legend></fieldset></details>
-            <button id="submit" class="primary">
-              Compare crops<i data-i="arrow-right"></i>
-            </button>
+            <details id="selection"><summary>Available crops <span id="count"></span></summary>
+              <button type="button" id="selectReady">Select all ready</button>
+              <fieldset id="cropChoices"><legend>Species-level screening</legend></fieldset>
+            </details>
             <button id="collect" class="outline" type="button" disabled>Download field data</button>
             <small id="collectionStatus" role="status">Select Download field data to start collection.</small>
+            <button id="submit" class="primary">
+              Analyze field<i data-i="arrow-right"></i>
+            </button>
           </form>
         </div>
         <section class="snapshot card">
@@ -186,6 +192,14 @@
           </div>
           <div id="stats"></div>
         </section>
+      </section>
+      <section id="analysis" hidden>
+        <button class="outline" id="revise">← Edit field</button>
+        <div class="intro"><div><h1>Crop suitability</h1><p id="fieldSummary"></p></div>
+        <button id="exportAnalysis" class="outline">Download analysis</button></div>
+        <div class="card evidence"><h2 id="best"></h2><p id="basis"></p><p id="profile"></p></div>
+        <div id="ranking"></div>
+        <p id="limits"></p>
       </section>
       <section id="results" hidden>
         <button id="back"><i data-i="arrow-left"></i>Edit inputs</button>
@@ -207,8 +221,7 @@
         <div id="crops"></div>
       </section>
       <footer>
-        <i data-i="flask-conical"></i>Research demo · Sample inputs and crop
-        economics only. No farming advice.
+        <i data-i="flask-conical"></i>Research preview · Field conditions need local verification.
       </footer>
     </main>
     <dialog aria-labelledby="title">

@@ -2,7 +2,7 @@
  * Run through the prototype server started with
  * uv run --frozen uvicorn earthlab.prototype:app --port 8015.
  * Handles field drawing, map layers, browser-local saves and comparisons.
- * Crop conditions and financial scenarios are illustrative examples.
+ * Screening uses historical conditions. Only the economics demo uses fictional inputs.
  */
 const $ = (id) => document.getElementById(id)
 const icon = (name) =>
@@ -22,8 +22,8 @@ $('help').onclick = () =>
     'How it works',
     `
 <p>Start with the saved Urgench example or select Draw field, tap at least three corners, finish and name the field. Select Download field data to start collection. Drag or zoom to move around Uzbekistan.</p>
-<p>Set the season, seasonal irrigation per hectare, whole-field budget and root-zone salinity. Choose Unknown if you lack a soil test. Save keeps a copy in this browser.</p>
-<p>Compare two winter grains, then change the yield and price scenario. All crop rules and financial inputs are fictional examples. A different season changes the planning dates only.</p>
+<p>Choose a completed season and select Analyze field. Irrigation is optional. Save keeps a copy in this browser.</p>
+<p>Only crops with reviewed data and a planting scenario are selectable. Open unavailable crops to see missing evidence. The separate economics demo uses fictional values.</p>
 <p>Use the layer menu to switch between satellite imagery and OpenStreetMap streets. Live maps request the visible area from the selected provider.</p>`,
   )
 $('info').onclick = () =>
@@ -37,9 +37,9 @@ $('sources').onclick = () =>
     !field.snapshot?.land_cover ? '<p>SoilGrids supplies modelled soil properties. The server calculates area-weighted values within your boundary. Open-Meteo provides ERA5-Land temperature and ERA5 precipitation at a representative point. Seasonal weather totals require complete coverage. Unknown values remain blank until usable data is available.</p>' :
     `
 <p>The Urgench rectangle is synthetic. Its area uses the WGS84 ellipsoid. ESA WorldCover 2021 maps the rectangle as cropland. Current boundaries and land use are unverified.</p>
-<p>SoilGrids provides modelled pH in water at the centre, 0–5 cm depth, nominal 250 m grid. Temperature and precipitation are nearby Open-Meteo reanalysis values for October 2024 through June 2025, from ERA5-Land and ERA5 respectively.</p>
+<p>SoilGrids provides modelled pH in water averaged over the polygon, 0–5 cm depth, nominal 250 m grid. Temperature and precipitation are nearby Open-Meteo reanalysis values for October 2024 through June 2025, from ERA5-Land and ERA5 respectively.</p>
 <p>Maps use Esri World Imagery or OpenStreetMap contributors. Maps are for orientation only.</p>
-<p>Canal-fed surface irrigation is assumed. Salinity, water, prices, yields, costs and budget are examples. No GIS values determine crop eligibility in this demo.</p>`,
+<p>The screen uses mapped pH and weather. Irrigation is unknown unless entered. The economics demo is fictional.</p>`,
   )
 
 async function request(path, data) {
@@ -243,7 +243,7 @@ function draw(active) {
   $('drawing').hidden = !active
   $('map').style.cursor = active ? 'crosshair' : ''
   $('draw').disabled = active
-  for (const id of ['submit', 'save', 'collect', 'downloadReport']) $(id).disabled = active || !field.points.length
+  for (const id of ['submit', 'save', 'collect', 'downloadReport', 'sampleDemo']) $(id).disabled = active || !field.points.length
   paint()
 }
 $('draw').onclick = () => draw(true)
@@ -341,13 +341,18 @@ $('unknown').onchange = saltState
 function edit() {
   $('planner').hidden = false
   $('results').hidden = true
+  $('analysis').hidden = true
   map.invalidateSize()
   window.scrollTo(0, 0)
 }
 function load(saved) {
   collectionVersion++
-  $('collectionStatus').textContent = 'Select Download field data to start collection.'
-  field = saved
+  $('collectionStatus').textContent = saved.pilot_example && saved.season === '2024'
+    ? 'Pilot data is included. Select Analyze field.'
+    : 'Select Download field data to collect missing sources.'
+  // Legacy saved pilots may contain fictional inputs.
+  if (saved.pilot_example && !saved.screeningVersion) saved = {...saved, water:null, budget:null, salinity:null}
+  field = {...saved, screeningVersion:1}
   restoreCrops(field.selected_crops)
   edit()
   expand(false)
@@ -374,9 +379,9 @@ function load(saved) {
   center()
 }
 $('reset').onclick = async () => {
-  try { load(await request('/demo')); view(tiles) } catch (e) { error(e) }
+  try { load({...await request('/demo'), water:null, budget:null, salinity:null}); view(tiles) } catch (e) { error(e) }
 }
-$('back').onclick = $('plannerNav').onclick = edit
+$('revise').onclick = $('back').onclick = $('plannerNav').onclick = edit
 function number(id) {
   return Number($(id).value.replaceAll(',', ''))
 }
@@ -399,17 +404,38 @@ for (const [id, max] of [
     if (input.value && input.validity.valid) input.value = fmt(number(id))
   }
 }
-function restoreCrops(selected = ['Wheat', 'Barley']) {
-  for (const input of $('cropChoices').querySelectorAll('input')) input.checked = selected.includes(input.value)
+function countCrops() {
+  const all = $('cropChoices').querySelectorAll('input')
+  const ready = Array.from(all).filter(input => !input.disabled)
+  $('count').textContent = ready.length + ' of ' + all.length + ' ready · ' + ready.filter(input => input.checked).length + ' selected'
 }
+function restoreCrops(selected) {
+  for (const input of $('cropChoices').querySelectorAll('input')) {
+    input.checked = !input.disabled && (!selected || selected.includes(input.value))
+  }
+  countCrops()
+}
+$('selectReady').onclick = () => restoreCrops()
+$('cropChoices').onchange = countCrops
 const cropOptionsReady = request('/crop-options').then(options => {
-  for (const option of options) {
+  for (const option of options.sort((a,b) => Number(b.ready) - Number(a.ready))) {
     const label = document.createElement('label')
     const input = document.createElement('input')
     input.type = 'checkbox'
     input.value = option.crop
-    label.append(input, ' ' + option.crop + ' · ' + option.variety)
-    $('cropChoices').append(label)
+    input.disabled = !option.ready
+    label.append(input, ' ' + option.crop)
+    if (option.ready) {
+      $('cropChoices').append(label)
+    } else {
+      const details = document.createElement('details')
+      const summary = document.createElement('summary')
+      const reason = document.createElement('p')
+      summary.append(input, ' ' + option.crop + ' (Not ready)')
+      reason.textContent = 'Missing: ' + option.missing.join(', ') + '.'
+      details.append(summary, reason)
+      $('cropChoices').append(details)
+    }
   }
   restoreCrops(field.selected_crops)
 })
@@ -417,10 +443,10 @@ function read() {
   return {
     points: field.points,
     season: $('season').value,
-    water: number('water'),
-    budget: number('budget'),
+    water: $('water').value ? number('water') : null,
+    budget: $('budget').value ? number('budget') : null,
     selected_crops: [...$('cropChoices').querySelectorAll('input:checked')].map(input => input.value),
-    salinity: $('unknown').checked ? null : Number($('salt').value),
+    salinity: $('unknown').checked || !$('salt').value ? null : Number($('salt').value),
     salinity_method: $('unknown').checked ? null : $('saltMethod').value,
   }
 }
@@ -436,17 +462,21 @@ $('downloadReport').onclick = async () => {
       if (!$(id).value) data[key] = null
     }
     const report = await request('/field-export', data)
+    downloadJSON(report, 'earthlab-field-report.json')
+  } catch (e) {
+    error(e)
+  }
+}
+
+function downloadJSON(report, filename) {
     const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], {type: 'application/json'}))
     const link = document.createElement('a')
     link.href = url
-    link.download = 'earthlab-field-report.json'
+    link.download = filename
     document.body.append(link)
     link.click()
     link.remove()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
-  } catch (e) {
-    error(e)
-  }
 }
 
 let collectionVersion = 0
@@ -624,12 +654,71 @@ function scenario(index) {
 ;[...$('modes').children].forEach(
   (button, index) => (button.onclick = () => scenario(index)),
 )
+function renderAnalysis(report) {
+  $('planner').hidden = true
+  $('analysis').hidden = false
+  $('fieldSummary').textContent = [field.name, report.area_ha.toFixed(2) + ' ha', $('season').selectedOptions[0].textContent].join(' · ')
+  const top = report.crops[0].score
+  const leaders = report.crops.filter(c => c.score === top).map(c => c.crop)
+  $('best').textContent = top == null ? 'Insufficient field data' : top === 0 ? 'No match in the screening range' : 'Highest model fit · ' + leaders.join(' & ')
+  $('basis').textContent = top == null ? 'Download field data or choose a completed season. Missing observations are listed below.' :
+    report.basis + (report.irrigation_m3_ha == null ? '' : ' · ' + fmt(report.irrigation_m3_ha) + ' m³/ha') + '. The lowest factor sets the index. This is a historical comparison, not a forecast. Only scored crops are compared.'
+  $('profile').textContent = 'SoilGrids pH in water · ' + (Object.entries(report.ph_by_depth_cm).map(([depth, value]) => depth + ' cm: ' + value.toFixed(2)).join(' · ') || 'Unavailable')
+  $('limits').textContent = report.limitations + ' Water gaps assume all rain and irrigation are usable. Actual needs depend on losses and stored soil water.'
+  $('ranking').replaceChildren()
+  for (const row of report.crops) {
+    const card = document.createElement('article')
+    card.className = 'card match'
+    // Only server-defined crop names, numeric values and reviewed reference URLs.
+    const range = ([a, b, c, d]) => b + '–' + c + ' preferred, ' + a + '–' + d + ' reference range'
+    const gap = row.gap_mm
+    card.innerHTML = `
+      <div class="row"><h2>${row.crop}</h2><strong>${row.score == null ? '—' : row.score + ' / 100'}</strong></div>
+      <p>${row.status} · ${row.missing.length ? 'Missing: ' + row.missing.join(', ') : 'Limiting factor: ' + row.limiting.join(' & ')}</p>
+      <div class="factors">${['Soil pH', 'Temperature', 'Water'].map(key => {
+        const v = row.factors[key]
+        return `<div>${key} <b>${v ?? 'Unknown'}</b>${v == null ? '' : `<meter aria-label="${key}" max="100" value="${v}"></meter>`}</div>`
+      }).join('')}</div>
+      <p>${gap ? (report.irrigation_m3_ha == null ? 'Rain-only gap' : 'Gross water gap') + ' · ' + gap.join('–') + ' mm (' + gap.map(v => fmt(Math.round(v*10))).join('–') + ' m³/ha)' : 'Water gap unavailable'}</p>
+      <details><summary>Conditions &amp; sources</summary>
+      <p>Assumed cycle · ${row.start} to ${row.end}</p>
+      <p>pH · ${range(row.ph_range)}. Lowest fit across four depths.</p>
+      <p>ERA5-Land · ${row.mean_active_c ?? 'Unknown'} °C mean. Daily fit averaged over ${row.active_days} days excluding Dec–Feb. °C · ${range(row.temperature_range_c)}.</p>
+      <p>ERA5 rain · ${row.rain_mm ?? 'Unknown'} mm. Approximate seasonal need · ${row.need_mm.join('–')} mm. Water score uses the lower requirement.</p>
+      ${Object.entries(row.sources).map(([label,url]) => `<a href="${url}" target="_blank" rel="noopener">${label} ↗</a>`).join(' ')}
+      </details>`
+    $('ranking').append(card)
+  }
+  $('exportAnalysis').onclick = () => downloadJSON(report, 'earthlab-suitability.json')
+  window.scrollTo(0, 0)
+  $('revise').focus()
+}
 $('inputs').onsubmit = async (e) => {
+  e.preventDefault()
+  if (drawing) return
+  const version = collectionVersion
+  $('submit').disabled = true
+  try {
+    await cropOptionsReady
+    const {points, season, selected_crops, water} = read()
+    if (!selected_crops.length) throw new Error('Select at least one ready crop.')
+    const report = await request('/suitability', {points, season, selected_crops, irrigation_m3_ha: water, pilot_example: !!field.pilot_example})
+    if (version === collectionVersion && !drawing) renderAnalysis(report)
+  } catch (e) {
+    error(e)
+  } finally {
+    $('submit').disabled = drawing || !field.points.length
+  }
+}
+
+$('sampleDemo').onclick = async (e) => {
   e.preventDefault()
   if (drawing) return
   try {
     await cropOptionsReady
     plan = read()
+    if (!$('inputs').reportValidity()) return
+    if (plan.water == null || plan.budget == null) throw new Error('Enter irrigation and a budget to run the fictional demo.')
     comparison = await request('/compare', plan)
     $('planner').hidden = true
     $('results').hidden = false

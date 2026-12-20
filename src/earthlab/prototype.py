@@ -24,6 +24,7 @@ from shapely.geometry import Polygon
 
 from earthlab.collection import collect, field_key
 from earthlab.field_report import area_hectares, field_record
+from earthlab.suitability import RULES, analyze, gaps
 from earthlab.weather import summarize_weather
 
 WEB = Path(__file__).with_name("web")
@@ -45,7 +46,19 @@ CROP_NAMES = {entry["crop"] for entry in CATALOG}
 
 @app.get("/crop-options")
 def crop_options():
-    return [{"crop": e["crop"], "variety": e["variety"]} for e in CATALOG]
+    options = []
+    for entry in CATALOG:
+        crop = entry["crop"]
+        missing = gaps(RULES.get(crop, {}))
+        options.append(
+            {
+                "crop": crop,
+                "variety": entry["variety"],
+                "ready": not missing,
+                "missing": missing,
+            }
+        )
+    return options
 
 
 class CropSelection(Boundary):
@@ -268,6 +281,34 @@ def record_for(plan):
 def stored_source(plan, source):
     path = cache_root() / field_key(record_for(plan)) / f"{source}.json"
     return json.loads(path.read_text()) if path.is_file() else None
+
+
+class ScreeningPlan(CropSelection):
+    season: Literal["2024", "2025", "2026"]
+    pilot_example: bool = False
+    irrigation_m3_ha: int | None = Field(default=None, ge=0, le=100000)
+
+
+@app.post("/suitability")
+def suitability(plan: ScreeningPlan):
+    """Use the matching field and season only, never fictional demo inputs."""
+    if not plan.selected_crops or any(
+        gaps(RULES.get(crop, {})) for crop in plan.selected_crops
+    ):
+        raise HTTPException(
+            422, "Select at least one crop and include only ready crops."
+        )
+    record = record_for(plan)
+    if plan.pilot_example and EXAMPLE.is_file():
+        pilot = json.loads(EXAMPLE.read_text())
+        if (
+            pilot["boundary"]["geometry"] == record["boundary"]
+            and pilot["season_start"] == record["season_start"]
+        ):
+            return analyze(pilot, plan.selected_crops, plan.irrigation_m3_ha)
+    for source in ("soil", "weather"):
+        record[source] = stored_source(plan, source)
+    return analyze(record, plan.selected_crops, plan.irrigation_m3_ha)
 
 
 @app.post("/field-data")
