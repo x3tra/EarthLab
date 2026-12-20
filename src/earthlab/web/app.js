@@ -406,6 +406,7 @@ for (const [id, max] of [
 }
 function countCrops() {
   const all = $('cropChoices').querySelectorAll('input')
+  if (!all.length) return
   const ready = Array.from(all).filter(input => !input.disabled)
   $('count').textContent = ready.length + ' of ' + all.length + ' ready · ' + ready.filter(input => input.checked).length + ' selected'
 }
@@ -417,7 +418,12 @@ function restoreCrops(selected) {
 }
 $('selectReady').onclick = () => restoreCrops()
 $('cropChoices').onchange = countCrops
+let cropCatalogError = null
 const cropOptionsReady = request('/crop-options').then(options => {
+  if (!Array.isArray(options) || !options.length || options.some(option =>
+    typeof option.ready !== 'boolean' || !Array.isArray(option.missing))) {
+    throw new Error('The crop catalogue could not load. The server needs restarting after an update. Reload this page after the restart.')
+  }
   for (const option of options.sort((a,b) => Number(b.ready) - Number(a.ready))) {
     const label = document.createElement('label')
     const input = document.createElement('input')
@@ -438,6 +444,14 @@ const cropOptionsReady = request('/crop-options').then(options => {
     }
   }
   restoreCrops(field.selected_crops)
+}).catch(error => {
+  cropCatalogError = error
+  $('count').textContent = 'Crop catalogue unavailable'
+  const message = document.createElement('p')
+  message.setAttribute('role', 'alert')
+  message.textContent = error.message
+  $('cropChoices').replaceChildren(message)
+  $('selectReady').disabled = true
 })
 function read() {
   return {
@@ -700,6 +714,7 @@ $('inputs').onsubmit = async (e) => {
   $('submit').disabled = true
   try {
     await cropOptionsReady
+    if (cropCatalogError) throw cropCatalogError
     const {points, season, selected_crops, water} = read()
     if (!selected_crops.length) throw new Error('Select at least one ready crop.')
     const report = await request('/suitability', {points, season, selected_crops, irrigation_m3_ha: water, pilot_example: !!field.pilot_example})
@@ -716,6 +731,7 @@ $('sampleDemo').onclick = async (e) => {
   if (drawing) return
   try {
     await cropOptionsReady
+    if (cropCatalogError) throw cropCatalogError
     plan = read()
     if (!$('inputs').reportValidity()) return
     if (plan.water == null || plan.budget == null) throw new Error('Enter irrigation and a budget to run the fictional demo.')
