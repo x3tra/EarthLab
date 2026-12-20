@@ -23,9 +23,8 @@ pilot.jpg contains modified Copernicus Sentinel-2 data (2025), [Earth Search sce
 
 Vendored Leaflet 1.9.4, Lucide Static 1.94.0 SVG symbols and DM Sans variable Latin from Fontsource 5.3.1 include their respective licence files here.
 
-After **Finish field**, choose **Download field data (JSON)** under the planting
-inputs. The file includes the current polygon, hectares, season, irrigation,
-budget, salinity and soil estimates with depth, units, coverage and sources.
-Empty inputs stay null. Enter water and budget to include the planner’s
-fictional wheat and barley comparison. Soil estimates are available within
-the cached pilot extent. The file includes the selected field coordinates.
+**Finish field** starts soil and weather collection on the server. Changing
+season starts collection for that season. **Collect field data** repeats the
+request and reuses saved sources. The status tells you when sources are missing.
+Outside the local snapshot the server sends the bounding box to ISRIC and
+a representative coordinate and dates to Open-Meteo.

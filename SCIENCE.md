@@ -65,3 +65,14 @@ export pixels (range 7.5–7.6). This arithmetic summary describes mapped pH
 predictions. The pixel range describes spatial variation and cannot quantify
 model error. The nominal 250 m source grid and resampling limit field-scale
 interpretation. Local measurements for validation are still unavailable.
+
+## Field and season acquisition
+
+The server collects the four pilot soil depths and daily weather for each
+drawn boundary and October–June season. Weather outside the pilot cache uses
+a representative point in the polygon. Within 60.49–60.52° E and
+41.55–41.58° N the 2024 pilot season reuses the documented nearby query.
+The provider's returned grid location and source URL are retained.
+For ongoing seasons request archived dates through five days before today
+and flag incomplete coverage. Salinity, irrigation supply and local
+observations still require independent inputs.
