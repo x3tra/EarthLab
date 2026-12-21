@@ -860,8 +860,33 @@ dialog::backdrop {
 .evidence { background:var(--pale); border-color:#c9dfce }
 #analysis p { margin-top:8px; font-size:14px; color:#46594f }
 #ranking { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr)); gap:16px; margin:18px 0; align-items:start }
+.scenario-result { border-top:1px solid #dce4de; padding-top:8px }
 .match .row { justify-content:space-between; flex-wrap:wrap; gap:8px }
 .match strong { color:var(--green); font-size:21px }
+.crop-score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-variant-numeric: tabular-nums;
+}
+.crop-score-original {
+  color: var(--gray);
+  font-size: .86em;
+}
+.crop-score-delta {
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  padding: 2px 6px;
+  color: var(--gray);
+  font-size: 12px;
+  font-weight: 600;
+}
+.crop-score-delta[data-direction="1"] { color: var(--green) }
+.crop-score-delta[data-direction="-1"] { color: #a32942 }
+@media (prefers-color-scheme: dark) {
+  .crop-score-delta[data-direction="-1"] { color: #c5536d }
+}
 .match details { margin-top:14px; padding-top:8px; border-top:1px solid var(--line) }
 .match a { display:inline-block; color:var(--green); font-size:14px; margin:12px 12px 0 0 }
 .factors { display:grid; grid-template-columns:repeat(auto-fit,minmax(112px,1fr)); gap:14px; margin:20px 0; font-size:13px }
@@ -881,6 +906,31 @@ dialog::backdrop {
   display: grid;
   gap: 10px;
 }
+#fieldMap,
+.what-if {
+  --scenario-surface: #f3f8f4;
+  --scenario-control: #fff;
+  --scenario-border: #cbdcd0;
+  --scenario-text: #192c25;
+  --scenario-muted: #4c6458;
+  --scenario-accent: #146044;
+  --scenario-value: #e3f2e8;
+  --scenario-error: #9c2940;
+}
+@media (prefers-color-scheme: dark) {
+  #fieldMap,
+  .what-if {
+    color-scheme: dark;
+    --scenario-surface: #222f29;
+    --scenario-control: #18241e;
+    --scenario-border: #4a6557;
+    --scenario-text: #e9f2ed;
+    --scenario-muted: #bbcec2;
+    --scenario-accent: #a4e1c1;
+    --scenario-value: #314d3d;
+    --scenario-error: #ffacb6;
+  }
+}
 .field-map-options {
   display: flex;
   flex-wrap: wrap;
@@ -893,15 +943,164 @@ dialog::backdrop {
   font-size: 13px;
   max-width: 100%;
 }
-.field-map-options select {
-  color: var(--ink);
-  background: white;
-  border: 1px solid var(--line);
+.field-map-options select,
+.what-if-options select {
+  appearance: auto;
+  background: var(--scenario-control);
+  color: var(--scenario-text);
+  border: 1px solid var(--scenario-border);
   border-radius: 8px;
-  padding: 7px;
-  font: inherit;
+  height: 42px;
+  margin: 0;
+  padding: 0 10px;
+}
+.field-map-options select:focus-visible,
+.what-if-options select:focus-visible {
+  outline: 2px solid var(--scenario-accent);
+  outline-offset: 2px;
+}
+#fieldMapDownload {
+  margin-left: 0;
+  min-height: 42px;
+}
+#analysisWhatIf {
+  margin-top: 16px;
+}
+.what-if {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--scenario-border);
+  border-radius: 14px;
+  padding: 0 clamp(12px, 2vw, 20px);
+  background: var(--scenario-surface);
+  color: var(--scenario-text);
+}
+.what-if summary {
+  padding: 12px 0;
+  cursor: pointer;
+  font-weight: 700;
+}
+.what-if summary::marker {
+  color: var(--scenario-accent);
+}
+.what-if-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 12px 18px;
+  margin: 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--scenario-border);
+}
+.what-if-factor {
+  display: grid;
+  gap: 5px;
+}
+.what-if-slider-label,
+.what-if-range,
+.what-if-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.what-if-slider input[type="range"] {
+  display: block;
+  width: 100%;
   min-width: 0;
-  max-width: 100%;
+  height: 32px;
+  margin: 1px 0 0;
+  accent-color: var(--scenario-accent);
+  cursor: pointer;
+}
+.what-if-entry {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.what-if-entry input {
+  width: 8ch;
+  min-height: 36px;
+  padding: 4px 7px;
+  border: 1px solid var(--scenario-border);
+  border-radius: 8px;
+  background: var(--scenario-value);
+  color: var(--scenario-accent);
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.what-if-entry span {
+  color: var(--scenario-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.what-if-entry input[aria-invalid="true"] {
+  border-color: var(--scenario-error);
+}
+.what-if-range {
+  color: var(--scenario-muted);
+  font-size: 12px;
+}
+.what-if-actions {
+  gap: 8px;
+  justify-content: flex-start;
+}
+.what-if > .what-if-actions {
+  margin-top: 12px;
+}
+.what-if > .what-if-actions:not(:has(> button:not([hidden]))),
+.what-if-options > .what-if-actions:has(> button[hidden]) {
+  display: none;
+}
+.what-if-actions button {
+  min-height: 42px;
+  height: auto;
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 14px;
+  white-space: normal;
+}
+.what-if-actions .outline {
+  border-color: var(--scenario-border);
+  color: var(--scenario-accent);
+}
+.what-if-actions .outline:hover {
+  background: var(--scenario-value);
+}
+.what-if-help,
+.what-if-status,
+#analysisWhatIf p {
+  margin: 8px 0 0;
+  color: var(--scenario-muted);
+  font-size: 13px;
+}
+.what-if[open] {
+  padding-bottom: 12px;
+}
+.what-if-status:empty {
+  display: none;
+}
+.what-if-error,
+#analysisWhatIf .what-if-error {
+  margin: 4px 0 0;
+  color: var(--scenario-error);
+  font-size: 13px;
+}
+.what-if-error:empty {
+  display: none;
+}
+@container (min-width: 34rem) {
+  .what-if-options {
+    grid-template-columns: 9rem minmax(0, 1fr) auto;
+  }
+  .what-if-options:has(.what-if-remove[hidden]) {
+    grid-template-columns: 9rem minmax(0, 1fr);
+  }
+  .what-if-options:has(.what-if-factor[hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 #fieldMapLegend {
   width: min(320px, 100%);

@@ -9,6 +9,7 @@ from pathlib import Path
 from statistics import fmean
 
 from earthlab.soil import DEPTHS
+from earthlab.suitability.scenario import scenario_adjustments
 from earthlab.weather import RAIN, TEMPERATURE, summarize_weather
 
 RULES = json.loads(
@@ -97,11 +98,11 @@ def weather_data(report, year):
                 daily["time"], daily[TEMPERATURE], daily[RAIN], strict=True
             )
         }
-    except KeyError, ValueError, TypeError:
+    except (KeyError, ValueError, TypeError):
         return {}
 
 
-def climate_factors(crop, year, weather, water):
+def climate_factors(crop, year, weather, water, temperature_delta=0):
     """Compute shared historical temperature and water factors for a crop cycle."""
     rule = RULES[crop]
     cal = rule["calendar"]
@@ -114,6 +115,7 @@ def climate_factors(crop, year, weather, water):
     missing = []
     factors = {}
     if None not in temps:
+        temps = [t + temperature_delta for t in temps]
         factors["Temperature"] = fmean(fit(t, rule["temp"]) for t in temps)
     else:
         missing.append("Complete daily temperatures during the active window")
@@ -141,10 +143,12 @@ def climate_factors(crop, year, weather, water):
     )
 
 
-def evaluate(crop, year, ph, weather, water):
+def evaluate(crop, year, ph, weather, water, temperature_delta=0):
     rule = RULES[crop]
     cal = rule["calendar"]
-    climate, missing, details = climate_factors(crop, year, weather, water)
+    climate, missing, details = climate_factors(
+        crop, year, weather, water, temperature_delta
+    )
     factors = {}
     if len(ph) == len(DEPTHS):
         factors["Soil pH"] = min(fit(p, rule["ph"]) for p in ph.values())
@@ -251,7 +255,7 @@ def observation_advice(series):
     ]
 
 
-def analyze(report, crops, water=None):
+def analyze(report, crops, water=None, scenario=None):
     """Return a field-specific comparison without reading any sample inputs."""
     if water is not None and (
         type(water) not in (float, int) or not isfinite(water) or water < 0
@@ -274,6 +278,58 @@ def analyze(report, crops, water=None):
         row["satellite"] = satellite_guidance(report, row["start"], row["end"])
         row["observation_advice"] = observation_advice(row["satellite"])
     rows.sort(key=lambda row: (row["score"] is None, -(row["score"] or 0), row["crop"]))
+    comparison = {}
+    if scenario is not None:
+        adjustments = scenario_adjustments(scenario)
+        recalculate_score = bool(adjustments.keys() & {"ph", "temperature", "irrigation"})
+        adjusted_ph = profile
+        adjusted_water = adjustments.get("irrigation", water)
+        if "ph" in adjustments:
+            adjusted_ph = {
+                depth: max(0, min(14, ph + adjustments["ph"]))
+                for depth, ph in profile.items()
+            }
+        changes = []
+        for row in rows:
+            simulated = {**row}
+            if recalculate_score:
+                simulated = evaluate(
+                    row["crop"],
+                    year,
+                    adjusted_ph,
+                    weather,
+                    adjusted_water,
+                    adjustments.get("temperature", 0),
+                )
+            simulated["satellite"] = [
+                {
+                    **reading,
+                    "scenario_value": round(
+                        max(
+                            -1,
+                            min(1, reading["value"] + adjustments[reading["index"]]),
+                        ),
+                        3,
+                    ),
+                }
+                for reading in row["satellite"]
+                if reading["index"] in adjustments
+            ]
+            before, after = row["score"], simulated["score"]
+            changes.append(
+                {
+                    **simulated,
+                    "score_delta": None
+                    if before is None or after is None
+                    else round(after - before, 1),
+                }
+            )
+        comparison["scenario"] = {
+            "input": scenario.model_dump(),
+            "ph_by_depth_cm": adjusted_ph,
+            "irrigation_m3_ha": adjusted_water,
+            "crops": changes,
+        }
     return {
         "schema": "earthlab.suitability.v1",
         "rules_sha256": hashlib.sha256(
@@ -303,4 +359,5 @@ def analyze(report, crops, water=None):
             else " and gross water supply"
         ),
         "limitations": "Historical species screen only. SoilGrids estimates and regional weather cannot establish field salinity, drainage, winter survival or usable water. Scores are neither yield forecasts nor probabilities.",
+        **comparison,
     }

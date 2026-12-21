@@ -10,9 +10,9 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>EarthLab · Field planner</title>
     <link rel="stylesheet" href="/static/leaflet.css" />
-    <link rel="stylesheet" href="/static/style.css?v=field-map-4" />
+    <link rel="stylesheet" href="/static/style.css?v=what-if-6" />
     <script defer src="/static/leaflet.js"></script>
-    <script defer src="/static/app.js?v=field-map-3"></script>
+    <script defer src="/static/app.js?v=what-if-8"></script>
   </head>
   <body>
     <header>
@@ -78,9 +78,16 @@
                   <label id="fieldMapMonthWrap">Image month<select id="fieldMapMonth"></select></label>
                   <button id="fieldMapDownload" type="button" class="outline" hidden>Download Sentinel-2</button>
                 </div>
+                <div id="mapWhatIf"></div>
+                <div class="field-map-options" id="fieldMapViewWrap" hidden>
+                  <label>Scenario map<select id="fieldMapView">
+                    <option value="change">Change from baseline</option>
+                    <option value="values">Scenario values</option>
+                  </select></label>
+                </div>
                 <div id="fieldMapLegend" hidden>
                   <div id="fieldMapRamp" aria-hidden="true"></div>
-                  <div class="field-map-labels"><span id="fieldMapLow"></span><span id="fieldMapHigh"></span></div>
+                  <div class="field-map-labels"><span id="fieldMapLow"></span><span id="fieldMapNeutral" hidden>Unchanged</span><span id="fieldMapHigh"></span></div>
                 </div>
                 <p id="fieldMapStatus" role="status"></p>
               </section>
@@ -215,6 +222,7 @@
         <div class="intro"><div><h1>Crop suitability</h1><p id="fieldSummary"></p></div>
         <button id="exportAnalysis" class="outline">Download analysis</button></div>
         <div class="card evidence"><h2 id="best"></h2><p id="basis"></p><p id="profile"></p></div>
+        <div id="analysisWhatIf"></div>
         <div id="ranking"></div>
         <p id="limits"></p>
       </section>
@@ -241,6 +249,38 @@
         <i data-i="flask-conical"></i>Research preview · Field conditions need local verification.
       </footer>
     </main>
+    <template id="whatIfTemplate">
+      <details class="what-if">
+        <summary>What if?</summary>
+        <div class="what-if-rows"></div>
+        <div class="what-if-actions">
+          <button type="button" class="outline what-if-add" hidden>Add factor</button>
+          <button type="button" class="outline what-if-reset" hidden>Reset scenario</button>
+        </div>
+        <p class="what-if-status" role="status"></p>
+      </details>
+    </template>
+    <template id="whatIfRow">
+        <div class="what-if-options">
+          <label class="what-if-factor">Factor<select name="factor"></select></label>
+          <div class="what-if-slider">
+            <div class="what-if-slider-label">
+              <label></label>
+              <div class="what-if-entry">
+                <input name="exactAmount" type="text" autocomplete="off" spellcheck="false" />
+                <span hidden>m³/ha</span>
+              </div>
+            </div>
+            <input name="amount" type="range" />
+            <div class="what-if-range" aria-hidden="true"><span></span><span></span></div>
+            <p class="what-if-error" role="status"></p>
+            <p class="what-if-help"></p>
+          </div>
+          <div class="what-if-actions">
+            <button type="button" class="outline what-if-remove" hidden>Remove factor</button>
+          </div>
+        </div>
+    </template>
     <dialog aria-labelledby="title">
       <div class="row">
         <h2 id="title"></h2>

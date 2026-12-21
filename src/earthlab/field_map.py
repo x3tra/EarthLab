@@ -19,13 +19,22 @@ from earthlab.soil import DEPTHS, LAYERS
 from earthlab.suitability import RULES
 
 PALETTE = ("#b62f3c", "#e7704c", "#f5cc68", "#9dce73", "#268552")
+CHANGE_PALETTE = (
+    "#a32942",
+    "#cc7682",
+    "#edc5ca",
+    "#e0e5e2",
+    "#b9dfca",
+    "#6ab38a",
+    "#1e734d",
+)
 
 
 def soil_paths(folder):
     return [folder / f"phh2o_{depth}cm_mean.tif" for depth in DEPTHS]
 
 
-def soil_fit(folder, crop, ceiling=100):
+def soil_fit(folder, crop, ceiling=100, ph_delta=0):
     """Use the weakest pH fit among the four mapped soil depths per cell."""
     manifest = json.loads((folder / "manifest.json").read_text())
     profile = []
@@ -46,7 +55,7 @@ def soil_fit(folder, crop, ceiling=100):
             raw[(raw <= 0) | (raw > 14)] = np.nan
             profile.append(raw)
     a, b, c, d = RULES[crop]["ph"]
-    ph = np.stack(profile)
+    ph = np.clip(np.stack(profile) + ph_delta, 0, 14)
     scores = np.clip(np.minimum((ph - a) / (b - a), (d - ph) / (d - c)), 0, 1)
     return np.minimum(100 * scores.min(axis=0), ceiling), grid[1], grid[2]
 
@@ -58,7 +67,7 @@ def index_source(path, name):
         return (values, raster.transform, raster.crs), raster.tags()
 
 
-def overlay(boundary, source, low, high):
+def overlay(boundary, source, low, high, *, change_digits=None):
     """Render in Leaflet's Web Mercator CRS, using nearest-neighbor display pixels."""
     values, affine, crs = source
     west, south, east, north = shape(boundary).bounds
@@ -86,18 +95,32 @@ def overlay(boundary, source, low, high):
     result = {
         "bounds": [[south, west], [north, east]],
         "coverage": coverage,
-        "palette": PALETTE,
+        "palette": PALETTE if change_digits is None else CHANGE_PALETTE,
         "range": [low, high],
         "image": None,
     }
     if not valid.any():
         return result
-    rgb = np.array([list(bytes.fromhex(color[1:])) for color in PALETTE], dtype="uint8")
-    classes = np.clip(
-        ((pixels[valid] - low) / (high - low) * len(rgb)).astype(int), 0, len(rgb) - 1
+    rgb = np.array(
+        [list(bytes.fromhex(color[1:])) for color in result["palette"]], dtype="uint8"
     )
+    if change_digits is None:
+        classes = np.clip(
+            ((pixels[valid] - low) / (high - low) * len(rgb)).astype(int), 0, len(rgb) - 1
+        )
+        colors = rgb[classes]
+    else:
+        change = np.round(pixels[valid], change_digits)
+        # Keep the color scale fixed while the slider moves. A small visible
+        # change starts at the first tinted band and grows toward saturation.
+        magnitude = np.sqrt(np.clip(np.abs(change) / high, 0, 1))
+        position = np.sign(change) * (1 / 3 + 2 / 3 * magnitude)
+        stops = np.linspace(-1, 1, len(rgb))
+        colors = np.column_stack(
+            [np.interp(position, stops, channel) for channel in rgb.T]
+        )
     rgba = np.zeros((*pixels.shape, 4), dtype="uint8")
-    rgba[valid, :3] = rgb[classes]
+    rgba[valid, :3] = colors
     # Keep valid colors independent of the basemap and its zoom-dependent tiles.
     rgba[valid, 3] = 255
     with MemoryFile() as mem:
@@ -114,16 +137,39 @@ def overlay(boundary, source, low, high):
         result["image"] = (
             "data:image/png;base64," + base64.b64encode(mem.read()).decode()
         )
-    pixels[~valid] = np.nan
-    result["samples"] = {
-        "width": width,
-        "height": height,
-        "float32_deflate": base64.b64encode(
-            zlib.compress(pixels.astype("<f4", copy=False).tobytes())
-        ).decode(),
+    if change_digits is None:
+        pixels[~valid] = np.nan
+        result["samples"] = {
+            "width": width,
+            "height": height,
+            "float32_deflate": base64.b64encode(
+                zlib.compress(pixels.astype("<f4", copy=False).tobytes())
+            ).decode(),
+        }
+    digits = 3 if change_digits is None else change_digits
+    result["min"] = round(float(pixels[valid].min()), digits) or 0
+    result["max"] = round(float(pixels[valid].max()), digits) or 0
+    return result
+
+
+def scenario_overlay(boundary, baseline, adjusted, low, high, scenario, digits):
+    """Render original and scenario values with a separate direction-of-change map."""
+    original = overlay(boundary, baseline, low, high)
+    result = overlay(boundary, adjusted, low, high)
+    values, affine, crs = adjusted
+    result["scenario"] = {
+        "input": scenario.model_dump(),
+        "baseline": {
+            key: original[key] for key in ("min", "max", "samples") if key in original
+        },
+        "change": overlay(
+            boundary,
+            (values - baseline[0], affine, crs),
+            low - high,
+            high - low,
+            change_digits=digits,
+        ),
     }
-    result["min"] = round(float(pixels[valid].min()), 3)
-    result["max"] = round(float(pixels[valid].max()), 3)
     return result
 
 

@@ -116,6 +116,20 @@ def test_task_layers_and_scene_cache_for_legacy_download(tmp_path, monkeypatch):
         assert result["date"] == item["properties"]["datetime"]
         assert result["coverage"] == 1
         assert result["min"] == result["max"] == index / 5
+    shifted = CLIENT.get(
+        f"/field-map/{key}/layer",
+        params={
+            "layer": "NDVI",
+            "month": "2025-05",
+            "scenario_factor": "NDVI",
+            "scenario_value": 0.9,
+        },
+    ).json()
+    assert shifted["min"] == shifted["max"] == 1
+    assert shifted["scenario"]["baseline"]["min"] == 0.2
+    assert shifted["coverage"] == 1
+    change = shifted["scenario"]["change"]
+    assert change["min"] == change["max"] == 0.8
 
 
 def test_combined_map_matches_climate_screen_and_distinguishes_unknown_water():
@@ -133,5 +147,49 @@ def test_combined_map_matches_climate_screen_and_distinguishes_unknown_water():
     assert rain_only["max"] == pytest.approx(14.756, abs=0.01)
     assert irrigated["factors"]["Water"] == 100
     assert irrigated["max"] == unknown["max"] == ph["max"]
-    assert all(row["coverage"] == ph["coverage"] for row in (unknown, rain_only, irrigated))
+    assert all(
+        row["coverage"] == ph["coverage"] for row in (unknown, rain_only, irrigated)
+    )
     assert CLIENT.get(url, params={**params, "irrigation_m3_ha": -1}).status_code == 422
+
+
+def test_map_what_if_uses_the_same_scale_and_baseline():
+    url = "/field-map/pilot/layer"
+    params = {"layer": "Barley", "mode": "combined", "irrigation_m3_ha": 0}
+    baseline = CLIENT.get(url, params=params).json()
+    scenario = {"scenario_factor": "irrigation", "scenario_value": 4000}
+    result = CLIENT.get(url, params=params | scenario).json()
+    expected = CLIENT.get(url, params=params | {"irrigation_m3_ha": 4000}).json()
+    assert result["samples"] == expected["samples"]
+    assert result["scenario"]["baseline"]["samples"] == baseline["samples"]
+    assert result["range"] == baseline["range"]
+    assert result["scenario"]["change"]["min"] > 0
+    assert CLIENT.get(url, params={"layer": "Barley"} | scenario).status_code == 422
+    # A pH change can improve the soil fit without removing the water limit.
+    ph_shift = {"scenario_factor": "ph", "scenario_value": -1}
+    assert (
+        CLIENT.get(url, params=params | ph_shift).json()["samples"]
+        == baseline["samples"]
+    )
+    assert CLIENT.get(url, params={"layer": "Barley"} | ph_shift).json()["min"] > 60
+    unchanged = CLIENT.get(url, params=params | ph_shift).json()["scenario"]["change"]
+    assert unchanged["min"] == unchanged["max"] == 0
+    cold = CLIENT.get(
+        url, params=params | {"scenario_factor": "temperature", "scenario_value": -10}
+    ).json()
+    assert cold["factors"]["Temperature"] < baseline["factors"]["Temperature"]
+    assert cold["factors"]["Water"] == baseline["factors"]["Water"]
+
+
+def test_combined_map_scenario_accepts_multiple_compatible_factors():
+    url = "/field-map/pilot/layer"
+    group = {"adjustments": [
+        {"factor": "ph", "value": -0.3},
+        {"factor": "temperature", "value": 2},
+    ]}
+    params = {"layer": "Barley", "scenario_group": json.dumps(group)}
+    result = CLIENT.get(url, params=params | {"mode": "combined"}).json()
+    assert result["scenario"]["input"] == group
+    assert result["factors"]["Temperature"] == 66
+    assert result["scenario"]["change"]["min"] == 6
+    assert CLIENT.get(url, params=params).status_code == 422

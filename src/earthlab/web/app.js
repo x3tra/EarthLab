@@ -250,6 +250,7 @@ function removeMapLayer() {
 }
 function clearMapLayer() {
   removeMapLayer()
+  $('fieldMapViewWrap').hidden = true
   $('fieldMapLegend').hidden = true
   paint()
 }
@@ -261,18 +262,22 @@ function closeFieldMap() {
   removeMapLayer()
 }
 async function loadMapSamples(data, layer, vegetation, version) {
-  const {width, height, float32_deflate: encoded} = data.samples
-  const bytes = Uint8Array.from(atob(encoded), char => char.charCodeAt(0))
-  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'))
-  const values = new DataView(await new Response(stream).arrayBuffer())
+  const {width, height} = data.samples
+  async function decode(samples) {
+    if (!samples) return null
+    const bytes = Uint8Array.from(atob(samples.float32_deflate), char => char.charCodeAt(0))
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'))
+    return new DataView(await new Response(stream).arrayBuffer())
+  }
+  const [values, baseline] = await Promise.all([decode(data.samples), decode(data.scenario?.baseline.samples)])
   if (version !== mapVersion) return
   const project = point => map.options.crs.project(L.latLng(point))
   const [southwest, northeast] = data.bounds.map(project)
-  qualitySamples = {width, height, values, southwest, northeast, layer, vegetation}
+  qualitySamples = {width, height, values, baseline, southwest, northeast, layer, vegetation}
 }
 function showMapValue(event) {
   if (!qualitySamples || drawing) return
-  const {width, height, values, southwest, northeast, layer, vegetation} = qualitySamples
+  const {width, height, values, baseline, southwest, northeast, layer, vegetation} = qualitySamples
   const {x, y} = map.options.crs.project(event.latlng)
   const col = Math.floor(width * (x - southwest.x) / (northeast.x - southwest.x))
   const row = Math.floor(height * (northeast.y - y) / (northeast.y - southwest.y))
@@ -284,14 +289,244 @@ function showMapValue(event) {
     return
   }
   const label = document.createElement('span')
-  label.textContent = vegetation
-    ? `${layer} · ${value.toFixed(3)}`
-    : `${layer} · ${value.toFixed(1)}/100`
+  const digits = vegetation ? 3 : 1
+  const original = baseline?.getFloat32(4 * (row * width + col), true)
+  const comparison = Number.isFinite(original)
+    ? `${original.toFixed(digits)} → ${value.toFixed(digits)} (Δ ${signed(value - original, digits)})`
+    : value.toFixed(digits)
+  label.textContent = `${layer} · ${comparison}${vegetation ? '' : '/100'}`
   qualityTooltip.setLatLng(event.latlng).setContent(label).addTo(map)
 }
 map.on('mousemove click', showMapValue)
 map.on('zoomstart dragstart', () => qualityTooltip.remove())
 $('map').addEventListener('mouseleave', () => qualityTooltip.remove())
+
+const scenarioFactors = {
+  ph: ['Soil pH', 'pH change', -14, 14, 0.01, 'The shift applies to every available depth. Type a larger shift to extend the slider range.'],
+  temperature: ['Temperature', 'Temperature change (°C)', -30, 30, 0.1, 'The same change applies to each day in the active crop window.'],
+  irrigation: ['Irrigation', 'Seasonal irrigation', 0, 100000, 1, 'Use 0 for rain only. With unknown baseline irrigation, the original score uses soil and temperature.'],
+}
+const indicesForReport = ['NDVI', 'EVI', 'NDMI', 'SAVI']
+for (const index of indicesForReport) {
+  scenarioFactors[index] = [index, `${index} change`, -2, 2, 0.001, 'This changes the satellite reading only. Crop suitability uses soil and climate inputs.']
+}
+function scenarioRow(id, key, onChange, onRemove) {
+  const element = $('whatIfRow').content.firstElementChild.cloneNode(true)
+  const factor = element.querySelector('select')
+  const factorLabel = element.querySelector('.what-if-factor')
+  const amount = element.querySelector('[name="amount"]')
+  const sliderLabel = element.querySelector('.what-if-slider label')
+  const entry = element.querySelector('[name="exactAmount"]')
+  const unit = element.querySelector('.what-if-entry span')
+  const entryError = element.querySelector('.what-if-error')
+  const [low, high] = element.querySelectorAll('.what-if-range span')
+  const remove = element.querySelector('.what-if-remove')
+  const help = element.querySelector('.what-if-help')
+  let active = null
+  amount.id = id + 'Amount'
+  sliderLabel.htmlFor = amount.id
+  entryError.id = id + 'EntryError'
+  entry.setAttribute('aria-describedby', entryError.id)
+  function showEntryError(message) {
+    entryError.textContent = message
+    entry.setAttribute('aria-invalid', String(Boolean(message)))
+  }
+  function updateReadout(updateEntry = true) {
+    const value = amount.valueAsNumber
+    amount.setAttribute('aria-valuetext', scenarioValue(factor.value, value))
+    if (updateEntry) {
+      entry.value = factor.value === 'irrigation' ? String(value) : scenarioNumber(factor.value, value)
+      showEntryError('')
+    }
+  }
+  function syncSliderBounds(value = 0) {
+    let [, , min, max] = scenarioFactors[factor.value]
+    if (factor.value === 'ph') {
+      max = Math.max(1, Math.ceil(Math.abs(value)))
+      min = -max
+    }
+    Object.assign(amount, {min, max})
+    low.textContent = scenarioValue(factor.value, min)
+    high.textContent = scenarioValue(factor.value, max)
+  }
+  function configureSlider() {
+    const [, label, , , step, description] = scenarioFactors[factor.value]
+    sliderLabel.textContent = label
+    entry.setAttribute('aria-label', `${label} value${factor.value === 'irrigation' ? ' (m³/ha)' : ''}`)
+    entry.inputMode = factor.value === 'irrigation' ? 'numeric' : 'text'
+    unit.hidden = factor.value !== 'irrigation'
+    syncSliderBounds()
+    Object.assign(amount, {step, value: '0'})
+    updateReadout()
+    help.textContent = description
+  }
+  factor.onchange = () => {
+    const hadScenario = active !== null
+    active = null
+    configureSlider()
+    onChange(hadScenario)
+  }
+  function scheduleScenario(value) {
+    if (active?.factor === factor.value && active.value === value) return
+    active = {factor: factor.value, value}
+    onChange(true)
+  }
+  amount.oninput = () => {
+    updateReadout()
+    scheduleScenario(amount.valueAsNumber)
+  }
+  function readEntry(commit = false) {
+    const raw = entry.value.trim().replace(/^−/, '-').replace(',', '.')
+    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)) {
+      const incomplete = /^[+-]?\.?$/.test(raw)
+      showEntryError(commit || !incomplete ? 'Enter a number.' : '')
+      return
+    }
+    const value = Number(raw)
+    const [, , min, max, step] = scenarioFactors[factor.value]
+    if (value < min || value > max) {
+      showEntryError(`Use a value from ${scenarioValue(factor.value, min)} to ${scenarioValue(factor.value, max)}.`)
+      return
+    }
+    if (Math.abs(Math.round(value / step) * step - value) > 1e-9) {
+      showEntryError(`Use increments of ${step}.`)
+      return
+    }
+    showEntryError('')
+    syncSliderBounds(value)
+    amount.value = String(value)
+    updateReadout(commit)
+    if (!commit) scheduleScenario(amount.valueAsNumber)
+  }
+  entry.oninput = () => readEntry()
+  entry.onblur = () => {
+    if (!entryError.textContent) readEntry(true)
+  }
+  entry.onkeydown = event => {
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      readEntry(true)
+    }
+  }
+  remove.onclick = onRemove
+  return {
+    element,
+    factor,
+    amount,
+    remove,
+    get active() { return active },
+    configure(options) {
+      const current = factor.value || key
+      if (options.join() !== [...factor.options].map(option => option.value).join()) {
+        factor.replaceChildren(...options.map(name => new Option(scenarioFactors[name][0], name)))
+        factor.value = current
+      }
+      factorLabel.hidden = options.length === 1 && remove.hidden
+      if (!amount.hasAttribute('min')) configureSlider()
+    },
+  }
+}
+
+function scenarioControls(id, apply) {
+  const host = $(id)
+  host.append($('whatIfTemplate').content.cloneNode(true))
+  host.hidden = true
+  const list = host.querySelector('.what-if-rows')
+  const add = host.querySelector('.what-if-add')
+  const reset = host.querySelector('.what-if-reset')
+  const status = host.querySelector('.what-if-status')
+  const rows = []
+  let factors = []
+  let rowId = 0
+  let timer
+  function selection() {
+    const adjustments = rows.flatMap(row => row.active ? [row.active] : [])
+    if (adjustments.length < 2) return adjustments[0] ?? null
+    return {adjustments}
+  }
+  function reconcile() {
+    const used = new Set(rows.map(row => row.factor.value))
+    for (const row of rows) {
+      row.remove.hidden = rows.length === 1
+      row.configure(factors.filter(key => key === row.factor.value || !used.has(key)))
+    }
+    add.hidden = rows.length >= factors.length
+    reset.hidden = rows.length < 2 && !selection()
+  }
+  function update(changed) {
+    reconcile()
+    if (changed && timer == null) {
+      timer = setTimeout(() => {
+        timer = null
+        apply(selection())
+      }, 150)
+    }
+  }
+  function append(key) {
+    const row = scenarioRow(id + (++rowId), key, update, () => {
+      rows.splice(rows.indexOf(row), 1)
+      row.element.remove()
+      update(Boolean(row.active))
+      if (!add.hidden) add.focus()
+    })
+    row.configure(factors)
+    rows.push(row)
+    list.append(row.element)
+    reconcile()
+    return row
+  }
+  function clear() {
+    clearTimeout(timer)
+    timer = null
+    rows.length = 0
+    list.replaceChildren()
+    status.textContent = ''
+    if (factors.length) append(factors[0])
+  }
+  add.onclick = () => {
+    const available = factors.find(key => !rows.some(row => row.factor.value === key))
+    if (available) append(available).amount.focus()
+  }
+  reset.onclick = () => {
+    clear()
+    rows[0]?.amount.focus()
+    apply(null)
+  }
+  return {
+    status,
+    clear,
+    configure(available) {
+      if (factors.join() === available.join()) return
+      factors = available
+      host.hidden = !factors.length
+      for (let i = rows.length - 1; i >= 0; i--) {
+        if (!factors.includes(rows[i].factor.value)) {
+          rows[i].element.remove()
+          rows.splice(i, 1)
+        }
+      }
+      if (!rows.length && factors.length) append(factors[0])
+      else reconcile()
+    },
+    get active() { return selection() },
+  }
+}
+const mapScenario = scenarioControls('mapWhatIf', () => refreshFieldMap({keepLayer: true}))
+const signed = (value, digits = 1) => (value > 0 ? '+' : '') + value.toFixed(digits)
+function scenarioValue(factor, value) {
+  if (factor === 'irrigation') return `${fmt(value)} m³/ha`
+  return scenarioNumber(factor, value) + (factor === 'temperature' ? ' °C' : '')
+}
+function scenarioNumber(factor, value) {
+  if (factor === 'temperature') return signed(value, 1)
+  return signed(value, factor === 'ph' ? 2 : 3)
+}
+function scenarioLabel({factor, value}) {
+  return `${scenarioFactors[factor][0]} ${scenarioValue(factor, value)}`
+}
+function scenarioItems(scenario) {
+  return scenario?.adjustments ?? (scenario ? [scenario] : [])
+}
 
 function updateMapMonths(preferred) {
   const select = $('fieldMapMonth')
@@ -305,6 +540,8 @@ function updateMapMonths(preferred) {
 }
 function showFieldMap(task) {
   mapTask = task
+  mapScenario.clear()
+  $('fieldMapView').value = 'change'
   const select = $('fieldMapLayer')
   select.replaceChildren()
   for (const [label, choices, suffix] of [
@@ -325,7 +562,7 @@ function showFieldMap(task) {
   $('fieldMapLayer').disabled = false
   refreshFieldMap()
 }
-async function refreshFieldMap() {
+async function refreshFieldMap({keepLayer = false} = {}) {
   if (!mapTask) return
   const version = ++mapVersion
   const selection = $('fieldMapLayer').value
@@ -335,7 +572,10 @@ async function refreshFieldMap() {
   const vegetation = mapTask.indices.includes(layer)
   const needsScene = vegetation && !mapTask.cached_months.includes(month)
   const status = $('fieldMapStatus')
-  clearMapLayer()
+  mapScenario.configure(vegetation ? (needsScene ? [] : [layer]) :
+    combined ? ['ph', 'temperature', 'irrigation'] : layer ? ['ph'] : [])
+  const scenario = mapScenario.active
+  if (!keepLayer) clearMapLayer()
   $('fieldMapMonthWrap').hidden = !vegetation
   $('fieldMapMonth').disabled = false
   $('fieldMapDownload').hidden = !needsScene || !month
@@ -345,7 +585,7 @@ async function refreshFieldMap() {
     status.textContent = (month ? 'Download imagery for the selected month.' : 'Imagery is unavailable for this season yet.') + soilMessage
     return
   }
-  status.textContent = 'Loading map layer…'
+  status.textContent = keepLayer ? 'Updating map…' : 'Loading map layer…'
   try {
     const params = new URLSearchParams({layer, ...(vegetation ? {month} : {})})
     if (combined) {
@@ -356,24 +596,18 @@ async function refreshFieldMap() {
       params.set('mode', 'combined')
       if ($('water').value) params.set('irrigation_m3_ha', number('water'))
     }
+    if (scenario?.adjustments) {
+      params.set('scenario_group', JSON.stringify(scenario))
+    } else if (scenario) {
+      params.set('scenario_factor', scenario.factor)
+      params.set('scenario_value', scenario.value)
+    }
     const data = await request(`/field-map/${mapTask.key}/layer?${params}`)
     if (version !== mapVersion) return
-    if (data.image) {
-      L.imageOverlay(data.image, data.bounds, {alt: `${layer} field zones`}).addTo(qualityOverlay)
-      paint()
-      $('fieldMapRamp').replaceChildren(...data.palette.map(color => {
-        const swatch = document.createElement('span')
-        swatch.style.backgroundColor = color
-        return swatch
-      }))
-      $('fieldMapLow').textContent = vegetation ? '−1 · Lower index' : '0 · Lower suitability'
-      $('fieldMapHigh').textContent = vegetation ? '+1 · Higher index' : '100 · Higher suitability'
-      $('fieldMapLegend').hidden = false
-      if (data.samples && typeof DecompressionStream !== 'undefined') {
-        await loadMapSamples(data, layer, vegetation, version)
-        if (version !== mapVersion) return
-      }
+    if (scenario && !data.scenario?.change) {
+      throw new Error('This EarthLab server needs an update to display What if scenarios.')
     }
+    qualitySamples = null
     let basis = vegetation
       ? `Sentinel-2 · ${data.date?.slice(0, 10) || month} · 20 m. Higher values indicate a higher index.`
       : 'SoilGrids · 250 m · pH at 0–60 cm. This layer rates pH fit only. Yield, salinity and water are outside this score.'
@@ -385,7 +619,49 @@ async function refreshFieldMap() {
       basis = `Combined historical score. Temperature fit ${data.factors.Temperature}/100. ${water} Temperature and water apply across the field. Soil pH varies by mapped cell.`
     }
     const range = data.image ? ` Field values ${data.min} to ${data.max}. ${fmt(Math.round(data.coverage * 100))}% coverage.` : ' No usable pixels inside the field.'
-    status.textContent = basis + range + (qualitySamples ? ' Hover or tap a zone to see its value.' : '')
+    const baseline = data.scenario?.baseline
+    const comparison = data.scenario ? `What if · ${scenarioItems(data.scenario.input).map(scenarioLabel).join(' · ')}. ` +
+      (baseline.min == null ? '' : `Baseline range ${baseline.min} to ${baseline.max}. `) : ''
+    const change = data.scenario?.change
+    const digits = vegetation ? 3 : 1
+    const unit = vegetation ? '' : ' points'
+    const impact = change?.min == null ? '' : change.min === 0 && change.max === 0
+      ? ' Change at the displayed precision: 0.'
+      : ` Change across the field: ${signed(change.min, digits)} to ${signed(change.max, digits)}${unit}.`
+    function drawView() {
+      if (version !== mapVersion) return
+      const difference = change && $('fieldMapView').value === 'change'
+      const display = difference ? change : data
+      qualityOverlay.clearLayers()
+      qualityTooltip.remove()
+      if (display.image) {
+        L.imageOverlay(display.image, data.bounds, {alt: `${layer} field zones`}).addTo(qualityOverlay)
+      }
+      paint()
+      $('fieldMapRamp').replaceChildren(...display.palette.map(color => {
+        const swatch = document.createElement('span')
+        swatch.style.backgroundColor = color
+        return swatch
+      }))
+      $('fieldMapLow').textContent = difference ? 'Decreased' : vegetation ? '−1 · Lower index' : '0 · Lower suitability'
+      $('fieldMapNeutral').hidden = !difference
+      $('fieldMapHigh').textContent = difference ? 'Increased' : vegetation ? '+1 · Higher index' : '100 · Higher suitability'
+      $('fieldMapLegend').hidden = !display.image
+    }
+    $('fieldMapViewWrap').hidden = !change?.image
+    $('fieldMapView').onchange = drawView
+    drawView()
+    status.textContent = comparison + basis + range + impact
+    if (data.samples && typeof DecompressionStream !== 'undefined') {
+      try {
+        await loadMapSamples(data, layer, vegetation, version)
+        if (version === mapVersion && qualitySamples) {
+          status.textContent += ' Hover or tap a zone to see its value.'
+        }
+      } catch {
+        if (version === mapVersion) status.textContent += ' Point values are unavailable in this browser.'
+      }
+    }
   } catch (e) {
     if (version === mapVersion) status.textContent = e.message
   }
@@ -849,13 +1125,109 @@ function scenario(index) {
 ;[...$('modes').children].forEach(
   (button, index) => (button.onclick = () => scenario(index)),
 )
-function renderAnalysis(report) {
+const analysisScenario = scenarioControls('analysisWhatIf', updateAnalysisScenario)
+let analysisInput
+let analysisReport
+let analysisVersion = 0
+const suitabilityFactors = ['Soil pH', 'Temperature', 'Water']
+
+function updateCropCard(card, base, row, compare, water) {
+  const original = card.querySelector('.crop-score-original')
+  original.hidden = !compare || base.score == null && row.score == null
+  original.textContent = `${base.score ?? '—'} → `
+  card.querySelector('.crop-score-current').textContent = row.score == null ? '—' : `${row.score} / 100`
+  const delta = card.querySelector('.crop-score-delta')
+  delta.hidden = !compare || row.score_delta == null
+  delta.textContent = row.score_delta == null ? '' : `${signed(row.score_delta)} points`
+  delta.dataset.direction = Math.sign(row.score_delta ?? 0)
+
+  const condition = row.missing.length ? `Missing: ${row.missing.join(', ')}` :
+    `Limiting factor: ${row.limiting.join(' & ')}`
+  card.querySelector('.crop-condition').textContent = `${row.status} · ${condition}`
+  const factors = card.querySelectorAll('.factors > div')
+  suitabilityFactors.forEach((key, index) => {
+    const current = row.factors[key]
+    const baseline = base.factors[key]
+    const value = factors[index].querySelector('b')
+    value.textContent = compare && baseline !== current ?
+      `${baseline ?? 'Unknown'} → ${current ?? 'Unknown'}` : current ?? 'Unknown'
+    const meter = factors[index].querySelector('meter')
+    meter.hidden = current == null
+    meter.value = current ?? 0
+  })
+  const gap = row.gap_mm
+  card.querySelector('.crop-water-gap').textContent = gap ?
+    `${water == null ? 'Rain-only gap' : 'Gross water gap'} · ${gap.join('–')} mm (${gap.map(v => fmt(Math.round(v * 10))).join('–')} m³/ha)` :
+    'Water gap unavailable'
+  card.querySelector('.crop-temperature').textContent = row.mean_active_c ?? 'Unknown'
+}
+
+function showAnalysisScenario(report) {
+  const comparison = report.scenario
+  const factors = scenarioItems(comparison?.input).map(item => item.factor)
+  const indices = factors.filter(key => indicesForReport.includes(key))
+  const compareScores = factors.length > indices.length
+  const compared = new Map(comparison?.crops.map(row => [row.crop, row]))
+  const rows = []
+  const water = compareScores ? comparison.irrigation_m3_ha : report.irrigation_m3_ha
+  $('ranking').querySelectorAll('.match').forEach((card, i) => {
+    const base = report.crops[i]
+    const simulated = compared.get(base.crop)
+    const row = compareScores && simulated ? simulated : base
+    rows.push(row)
+    updateCropCard(card, base, row, compareScores, water)
+    const panel = card.querySelector('.scenario-result')
+    panel.hidden = !indices.length
+    panel.replaceChildren()
+    if (!indices.length) return
+    const notes = (simulated?.satellite ?? []).map(reading =>
+      `${reading.index} · ${reading.source} · ${reading.date}: ${reading.value.toFixed(3)} → ${reading.scenario_value.toFixed(3)}`
+    )
+    if (!notes.length) notes.push(`No ${indices.join(' or ')} observations for this crop window.`)
+    for (const note of notes) {
+      const text = document.createElement('p')
+      text.textContent = note
+      panel.append(text)
+    }
+  })
+  const best = Math.max(...rows.map(row => row.score ?? -1))
+  const leaders = rows.filter(row => row.score === best).map(row => row.crop)
+  $('best').textContent = best < 0 ? 'Insufficient field data' :
+    best === 0 ? 'No match in the screening range' :
+    (compareScores ? 'Highest scenario fit · ' : 'Highest model fit · ') + leaders.join(' & ')
+  $('exportAnalysis').onclick = () => downloadJSON(report, 'earthlab-suitability.json')
+}
+
+async function updateAnalysisScenario(scenario) {
+  const version = ++analysisVersion
+  if (!scenario) {
+    showAnalysisScenario(analysisReport)
+    return
+  }
+  analysisScenario.status.textContent = 'Calculating scenario…'
+  try {
+    const report = await request('/suitability', {...analysisInput, scenario})
+    if (version !== analysisVersion) return
+    if (!report.scenario) throw new Error('This EarthLab server needs an update to calculate What if scenarios.')
+    showAnalysisScenario(report)
+    const items = scenarioItems(scenario)
+    analysisScenario.status.textContent = `Scenario · ${items.map(scenarioLabel).join(' · ')}.` +
+      (items.every(item => indicesForReport.includes(item.factor)) ? ' Suitability scores use soil and climate inputs.' : '')
+  } catch (e) {
+    if (version === analysisVersion) analysisScenario.status.textContent = e.message
+  }
+}
+
+function renderAnalysis(report, input) {
+  analysisVersion++
+  analysisInput = input
+  analysisReport = report
+  analysisScenario.clear()
+  analysisScenario.configure(['ph', 'temperature', 'irrigation', ...indicesForReport])
   $('planner').hidden = true
   $('analysis').hidden = false
   $('fieldSummary').textContent = [field.name, report.area_ha.toFixed(2) + ' ha', $('season').selectedOptions[0].textContent].join(' · ')
   const top = report.crops[0].score
-  const leaders = report.crops.filter(c => c.score === top).map(c => c.crop)
-  $('best').textContent = top == null ? 'Insufficient field data' : top === 0 ? 'No match in the screening range' : 'Highest model fit · ' + leaders.join(' & ')
   $('basis').textContent = top == null ? 'Download field data or choose a completed season. Missing observations are listed below.' :
     report.basis + (report.irrigation_m3_ha == null ? '' : ' · ' + fmt(report.irrigation_m3_ha) + ' m³/ha') + '. The lowest factor sets the index. This is a historical comparison, not a forecast. Only scored crops are compared.'
   $('profile').textContent = 'SoilGrids pH in water · ' + (Object.entries(report.ph_by_depth_cm).map(([depth, value]) => depth + ' cm: ' + value.toFixed(2)).join(' · ') || 'Unavailable')
@@ -866,19 +1238,20 @@ function renderAnalysis(report) {
     card.className = 'card match'
     // Only server-defined crop names, numeric values and reviewed reference URLs.
     const range = ([a, b, c, d]) => b + '–' + c + ' preferred, ' + a + '–' + d + ' reference range'
-    const gap = row.gap_mm
     card.innerHTML = `
-      <div class="row"><h2>${row.crop}</h2><strong>${row.score == null ? '—' : row.score + ' / 100'}</strong></div>
-      <p>${row.status} · ${row.missing.length ? 'Missing: ' + row.missing.join(', ') : 'Limiting factor: ' + row.limiting.join(' & ')}</p>
-      <div class="factors">${['Soil pH', 'Temperature', 'Water'].map(key => {
-        const v = row.factors[key]
-        return `<div>${key} <b>${v ?? 'Unknown'}</b>${v == null ? '' : `<meter aria-label="${key}" max="100" value="${v}"></meter>`}</div>`
-      }).join('')}</div>
-      <p>${gap ? (report.irrigation_m3_ha == null ? 'Rain-only gap' : 'Gross water gap') + ' · ' + gap.join('–') + ' mm (' + gap.map(v => fmt(Math.round(v*10))).join('–') + ' m³/ha)' : 'Water gap unavailable'}</p>
+      <div class="row"><h2>${row.crop}</h2><div class="crop-score">
+        <strong><span class="crop-score-original" hidden></span><span class="crop-score-current"></span></strong>
+        <span class="crop-score-delta" hidden></span>
+      </div></div>
+      <p class="crop-condition"></p>
+      <div class="factors">${suitabilityFactors.map(key =>
+        `<div>${key} <b></b><meter aria-label="${key}" max="100"></meter></div>`
+      ).join('')}</div>
+      <p class="crop-water-gap"></p>
       <details><summary>Conditions &amp; sources</summary>
       <p>Assumed cycle · ${row.start} to ${row.end}</p>
       <p>pH · ${range(row.ph_range)}. Lowest fit across four depths.</p>
-      <p>ERA5-Land · ${row.mean_active_c ?? 'Unknown'} °C mean. Daily fit averaged over ${row.active_days} days excluding Dec–Feb. °C · ${range(row.temperature_range_c)}.</p>
+      <p>ERA5-Land · <span class="crop-temperature"></span> °C mean. Daily fit averaged over ${row.active_days} days excluding Dec–Feb. °C · ${range(row.temperature_range_c)}.</p>
       <p>ERA5 rain · ${row.rain_mm ?? 'Unknown'} mm. Approximate seasonal need · ${row.need_mm.join('–')} mm. Water score uses the lower requirement.</p>
       ${Object.entries(row.sources).map(([label,url]) => `<a href="${url}" target="_blank" rel="noopener">${label} ↗</a>`).join(' ')}
       </details>`
@@ -900,9 +1273,13 @@ function renderAnalysis(report) {
       card.append(advice)
     }
     if (readings.length) card.append(evidence)
+    const scenario = document.createElement('section')
+    scenario.className = 'scenario-result'
+    scenario.hidden = true
+    card.append(scenario)
     $('ranking').append(card)
   }
-  $('exportAnalysis').onclick = () => downloadJSON(report, 'earthlab-suitability.json')
+  showAnalysisScenario(report)
   window.scrollTo(0, 0)
   $('revise').focus()
 }
@@ -915,8 +1292,9 @@ $('inputs').onsubmit = async (e) => {
     await cropOptionsReady
     const {points, season, selected_crops, water} = read()
     if (!selected_crops.length) throw new Error('Select at least one ready crop.')
-    const report = await request('/suitability', {points, season, selected_crops, irrigation_m3_ha: water, pilot_example: !!field.pilot_example})
-    if (version === collectionVersion && !drawing) renderAnalysis(report)
+    const input = {points, season, selected_crops, irrigation_m3_ha: water, pilot_example: !!field.pilot_example}
+    const report = await request('/suitability', input)
+    if (version === collectionVersion && !drawing) renderAnalysis(report, input)
   } catch (e) {
     error(e)
   } finally {

@@ -19,12 +19,18 @@ from typing import Annotated, Literal
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, TypeAdapter, ValidationError, field_validator
 from shapely.geometry import Polygon
 
 from earthlab.collection import collect, field_key
 from earthlab.field_report import area_hectares, field_record
 from earthlab.suitability import RULES, analyze, climate_factors, gaps, weather_data
+from earthlab.suitability.scenario import (
+    Scenario,
+    ScenarioGroup,
+    ScenarioInput,
+    scenario_adjustments,
+)
 from earthlab.weather import summarize_weather
 
 WEB = Path(__file__).with_name("web")
@@ -287,6 +293,7 @@ class ScreeningPlan(CropSelection):
     season: Literal["2024", "2025", "2026"]
     pilot_example: bool = False
     irrigation_m3_ha: int | None = Field(default=None, ge=0, le=100000)
+    scenario: ScenarioInput | None = None
 
 
 @app.post("/suitability")
@@ -305,14 +312,16 @@ def suitability(plan: ScreeningPlan):
             pilot["boundary"]["geometry"] == record["boundary"]
             and pilot["season_start"] == record["season_start"]
         ):
-            return analyze(pilot, plan.selected_crops, plan.irrigation_m3_ha)
+            return analyze(
+                pilot, plan.selected_crops, plan.irrigation_m3_ha, plan.scenario
+            )
     folder = cache_root() / field_key(record)
     for source in ("soil", "weather", "vegetation"):
         record[source] = stored_source(plan, source)
     from earthlab.sentinel import cached_observations
 
     record["sentinel2"] = {"observations": cached_observations(folder)}
-    return analyze(record, plan.selected_crops, plan.irrigation_m3_ha)
+    return analyze(record, plan.selected_crops, plan.irrigation_m3_ha, plan.scenario)
 
 
 @app.post("/field-data")
@@ -480,9 +489,36 @@ def map_layer(
     month: str | None = None,
     mode: Literal["ph", "combined"] = "ph",
     irrigation_m3_ha: Annotated[int | None, Field(ge=0, le=100000)] = None,
+    scenario_factor: str | None = None,
+    scenario_value: float | None = None,
+    scenario_group: Annotated[str | None, Field(max_length=1024)] = None,
 ):
-    from earthlab.field_map import index_source, overlay, soil_fit
+    import numpy as np
+
+    from earthlab.field_map import index_source, overlay, scenario_overlay, soil_fit
     from earthlab.indicators import INDEX_NAMES
+
+    scenario = None
+    has_single = scenario_factor is not None or scenario_value is not None
+    if scenario_group is not None and has_single:
+        raise HTTPException(422, "Send a single scenario format.")
+    try:
+        if scenario_group is not None:
+            scenario = ScenarioGroup.model_validate_json(scenario_group)
+        elif has_single:
+            scenario = TypeAdapter(Scenario).validate_python(
+                {"factor": scenario_factor, "value": scenario_value}
+            )
+    except ValidationError:
+        raise HTTPException(422, "Check the What if factors and values.") from None
+    adjustments = scenario_adjustments(scenario)
+    supported = {layer} if layer in INDEX_NAMES else {"ph"}
+    if layer not in INDEX_NAMES and mode == "combined":
+        supported.update(("irrigation", "temperature"))
+    if adjustments.keys() - supported:
+        raise HTTPException(
+            422, "A What if factor is unavailable for the selected layer."
+        )
 
     record, folder = map_record(key)
     _, soil, scenes = map_sources(key, record, folder)
@@ -492,13 +528,22 @@ def map_layer(
                 raise HTTPException(404, "Download a Sentinel-2 scene for this month.")
             path, archived_date = scenes[month]
             source, tags = index_source(path, layer)
+            if scenario is None:
+                result = overlay(record["boundary"], source, -1, 1)
+            else:
+                values, affine, crs = source
+                adjusted = (np.clip(values + adjustments[layer], -1, 1), affine, crs)
+                result = scenario_overlay(
+                    record["boundary"], source, adjusted, -1, 1, scenario, 3
+                )
             return {
-                **overlay(record["boundary"], source, -1, 1),
+                **result,
                 "date": tags.get("date", archived_date),
                 "resolution_m": 20,
             }
         if soil and layer in MAP_CROPS:
             ceiling = 100
+            baseline_ceiling = 100
             metadata = {}
             if mode == "combined":
                 weather_path = folder / "weather.json"
@@ -508,8 +553,9 @@ def map_layer(
                     except FileNotFoundError:
                         pass
                 year = int(record["season_start"][:4])
+                weather = weather_data(record, year)
                 factors, missing, details = climate_factors(
-                    layer, year, weather_data(record, year), irrigation_m3_ha
+                    layer, year, weather, irrigation_m3_ha
                 )
                 if missing:
                     raise HTTPException(
@@ -517,20 +563,36 @@ def map_layer(
                         "The combined map needs complete weather for this crop cycle. "
                         "Select its pH layer or collect weather for this season.",
                     )
+                baseline_ceiling = 100 * min(factors.values())
+                adjusted_water = adjustments.get("irrigation", irrigation_m3_ha)
+                if adjustments.keys() & {"irrigation", "temperature"}:
+                    factors, _, details = climate_factors(
+                        layer, year, weather, adjusted_water,
+                        adjustments.get("temperature", 0),
+                    )
                 ceiling = 100 * min(factors.values())
                 metadata = {
                     "factors": {
                         name: round(value * 100, 1) for name, value in factors.items()
                     },
-                    "irrigation_m3_ha": irrigation_m3_ha,
+                    "irrigation_m3_ha": adjusted_water,
                     "rain_mm": details["rain_mm"],
                     "water_gap_mm": details["gap_mm"],
                 }
-            return {
-                **overlay(record["boundary"], soil_fit(soil, layer, ceiling), 0, 100),
-                "resolution_m": 250,
-                **metadata,
-            }
+            source = soil_fit(soil, layer)
+            values, affine, crs = source
+            baseline = (np.minimum(values, baseline_ceiling), affine, crs)
+            if scenario is None:
+                result = overlay(record["boundary"], baseline, 0, 100)
+            else:
+                if "ph" in adjustments:
+                    adjusted = soil_fit(soil, layer, ceiling, adjustments["ph"])
+                else:
+                    adjusted = (np.minimum(values, ceiling), affine, crs)
+                result = scenario_overlay(
+                    record["boundary"], baseline, adjusted, 0, 100, scenario, 1
+                )
+            return {**result, "resolution_m": 250, **metadata}
     except OSError, KeyError, ValueError:
         raise HTTPException(
             422, "The saved raster could not be read or verified."
