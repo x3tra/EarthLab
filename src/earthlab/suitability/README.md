@@ -11,7 +11,13 @@ The CLI defaults to every ready species. It reads irrigation_m3_ha when provided
 The shared Python entry point is analyze(report, crops, water=None). It consumes
 M3 soil layers and daily weather without network requests. The v1 JSON includes
 the boundary, input hashes, dates, factors, missing inputs and limiting factors.
-Unknown irrigation and zero irrigation have different meanings.
+Each requested catalogue species receives a `classification` of `suitable`,
+`unsuitable` or `insufficient_evidence` for its historical scenario. Compare
+`failed_checks` and `classification_gaps` with the crop's measured or
+modelled inputs and reference ranges. For example, request `Barley Carrot`
+to see an evaluated crop alongside one missing a seasonal water reference.
+The score orders the available factors. A crop can have a score with unknown
+irrigation and still lack enough evidence for a classification of suitable.
 
 [Scientific assumptions and source links](../../../SCIENCE.md#m4--historical-crop-suitability-screening)
 and [screening rules](../../../data/crop_catalog/screening.json) define the scope.

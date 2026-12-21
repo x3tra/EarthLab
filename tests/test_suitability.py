@@ -79,8 +79,10 @@ def test_pilot_no_sample_leakage():
     ]
     barley = result["crops"][0]
     assert barley["rain_mm"] == 66.4 and barley["gap_mm"] == [383.6, 583.6]
+    assert barley["classification"] == "insufficient_evidence"
+    assert barley["classification_gaps"] and barley["gross_supply_mm"] is None
     assert barley["limiting"] == ["Soil pH"]
-    for selected in [[], ["Cotton"], ["Wheat", "Wheat"], ["Unknown"]]:
+    for selected in [[], ["Wheat", "Wheat"], ["Unknown"]]:
         assert (
             client.post(
                 "/suitability", json=plan | {"selected_crops": selected}
@@ -91,8 +93,15 @@ def test_pilot_no_sample_leakage():
 
 def test_zero_and_exact_irrigation(pilot):
     dry = analyze(pilot, ["Barley"], 0)["crops"][0]
+    assert dry["classification"] == "unsuitable"
+    assert dry["failed_checks"] == ["Water"]
+    assert dry["gross_supply_mm"] == 66.4
     assert dry["score"] == 14.8 and dry["limiting"] == ["Water"]
     wet = analyze(pilot, ["Barley"], 3836)["crops"][0]
+    assert wet["classification"] == "suitable"
+    assert wet["gross_supply_mm"] == 450
+    almost = analyze(pilot, ["Barley"], 3835.99)["crops"][0]
+    assert almost["classification"] == "unsuitable" and almost["gap_mm"][0] == 0
     assert wet["factors"]["Water"] == 100 and wet["gap_mm"] == [0, 200]
 
 
@@ -158,9 +167,12 @@ def test_what_if_compares_against_unchanged_baseline():
 def test_no_matches_and_incomplete_soil(pilot):
     layer = pilot["soil"]["layers"][0]
     layer["mean"] = 9
-    assert all(r["score"] == 0 for r in analyze(pilot, ["Wheat", "Barley"])["crops"])
+    for row in analyze(pilot, ["Wheat", "Barley"])["crops"]:
+        assert row["classification"] == "unsuitable" and row["failed_checks"] == ["Soil pH"]
+        assert row["score"] == 0
     layer["valid_field_fraction"] = 0.9
-    assert analyze(pilot, ["Wheat"])["crops"][0]["score"] is None
+    row = analyze(pilot, ["Wheat"])["crops"][0]
+    assert row["classification"] == "insufficient_evidence" and row["score"] is None
 
 
 def test_weather_coverage_and_hash(pilot):
@@ -225,3 +237,36 @@ def test_satellite_advice_respects_sensor_cycle_and_missing_values(pilot):
     assert readings["NDMI"]["value"] == 0 and readings["NDMI"]["change"] is None
     assert any("SAVI decreased" in text for text in row["observation_advice"])
     assert row["score"] == 34.8
+
+
+def test_catalogue_decisions_with_mixed_readiness_and_scenario():
+    plan = client.get("/demo").json() | {
+        "selected_crops": list(RULES),
+        "scenario": {"factor": "irrigation", "value": 5000},
+    }
+    response = client.post("/suitability", json=plan)
+    assert response.status_code == 200
+    report = response.json()
+    for result in (report, report["scenario"]):
+        assert {row["crop"] for row in result["crops"]} == set(RULES)
+        for row in result["crops"]:
+            missing = gaps(RULES[row["crop"]])
+            if missing:
+                assert row["classification"] == "insufficient_evidence"
+                assert row["classification_gaps"] == missing
+                assert row["score"] is None
+            else:
+                assert row["classification"] == (
+                    "suitable" if result is report["scenario"] else "insufficient_evidence"
+                )
+
+
+def test_temperature_at_outer_limit_fails_screen(pilot):
+    weather = pilot["weather"]
+    del weather["data_sha256"]
+    daily = weather["data"]["daily"]
+    daily["temperature_2m_mean_era5_land"] = [2.0] * len(daily["time"])
+    row = analyze(pilot, ["Barley"], 5000)["crops"][0]
+    assert row["temperature_fit_days"] == 0
+    assert row["failed_checks"] == ["Temperature"]
+    assert row["classification"] == "unsuitable"

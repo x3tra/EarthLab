@@ -13,7 +13,7 @@
    **(Not ready)** row to see missing evidence. Enter a water supply in m³/ha
    if known. Leave it blank to see rain-only gaps without scoring water.
 3. Select **Analyze field** for a historical comparison. Open **Conditions & sources**
-   to inspect reference values. **Download analysis** exports the scored JSON.
+   to inspect reference values. Each crop card reports a historical classification. Expand **Conditions & sources** to check the assumed cycle, pH at each depth, days inside the temperature envelope, and gross water supply against the seasonal reference. Changing a What if factor updates the classification and its inputs. **Download analysis** exports the comparison as JSON.
    Budget and salinity are optional records. Sample economics are isolated.
 4. **Save** keeps a named plan in this browser. **Open pilot example** loads
    the bundled Urgench case on demand. It can be analyzed immediately.

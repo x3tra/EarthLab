@@ -299,12 +299,8 @@ class ScreeningPlan(CropSelection):
 @app.post("/suitability")
 def suitability(plan: ScreeningPlan):
     """Use the matching field and season only, never fictional demo inputs."""
-    if not plan.selected_crops or any(
-        gaps(RULES.get(crop, {})) for crop in plan.selected_crops
-    ):
-        raise HTTPException(
-            422, "Select at least one crop and include only ready crops."
-        )
+    if not plan.selected_crops:
+        raise HTTPException(422, "Select at least one crop.")
     record = record_for(plan)
     if plan.pilot_example and EXAMPLE.is_file():
         pilot = json.loads(EXAMPLE.read_text())
