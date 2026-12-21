@@ -1,4 +1,4 @@
-"""Read GAEZ regional reference classes and quality-screen MOD13Q1 point series."""
+"""Read regional classes and compute quality-screened vegetation indices."""
 
 import hashlib
 import json
@@ -6,10 +6,33 @@ from datetime import date, timedelta
 from pathlib import Path
 from urllib.parse import urlencode
 
+import numpy as np
 import rasterio
 
 GAEZ = Path(__file__).resolve().parents[2] / "data/gaez"
 MODIS = "https://modis.ornl.gov/rst/api/v1/MOD13Q1/subset"
+
+INDEX_NAMES = ("NDVI", "EVI", "NDMI")
+
+
+def indices(bands, valid):
+    n, r, b, s = (bands[key] for key in ("nir", "red", "blue", "swir16"))
+    result = {}
+    for name, numerator, denominator in (
+        ("ndvi", n - r, n + r),
+        ("evi", 2.5 * (n - r), n + 6 * r - 7.5 * b + 1),
+        ("ndmi", n - s, n + s),
+    ):
+        pixels = np.full(n.shape, np.nan, dtype="float32")
+        np.divide(
+            numerator,
+            denominator,
+            out=pixels,
+            where=valid & (np.abs(denominator) > 1e-6),
+        )
+        pixels[(pixels < -1) | (pixels > 1)] = np.nan
+        result[name] = pixels
+    return result
 
 
 def regional_classes(point):

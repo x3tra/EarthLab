@@ -3,23 +3,25 @@
 Run: uv run --frozen python research/urgench/download_indices.py
 Existing downloads are reused; delete the indices_c1 directory to refresh sources.
 """
-from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
-from datetime import date, datetime, timezone
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, date, datetime
+from functools import partial
 from pathlib import Path
 
 import numpy as np
 import rasterio
+import requests
 from rasterio.enums import Resampling
 from rasterio.features import geometry_mask
 from rasterio.vrt import WarpedVRT
 from rasterio.warp import transform_geom
-from rasterio.windows import from_bounds, transform as window_transform
-import requests
+from rasterio.windows import from_bounds
+from rasterio.windows import transform as window_transform
 from shapely.geometry import shape
 
-from earthlab.indicators import vegetation
+from earthlab.indicators import indices, vegetation
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / 'indices_c1'
@@ -36,19 +38,20 @@ def fetch(url):
     return response.content
 
 
-def indices(bands, valid):
-    n, r, b, s = (bands[k] for k in ('nir', 'red', 'blue', 'swir16'))
-    result = {}
-    for name, numerator, denominator in (
-        ('ndvi', n-r, n+r), ('evi', 2.5*(n-r), n+6*r-7.5*b+1),
-        ('ndmi', n-s, n+s),
-    ):
-        mask = valid & (np.abs(denominator) > 1e-6)
-        value = np.full(n.shape, np.nan, dtype='float32')
-        np.divide(numerator, denominator, out=value, where=mask)
-        value[(value < -1) | (value > 1)] = np.nan
-        result[name] = value
-    return result
+def read_band(folder, item, grid, band):
+    asset = item['assets'][band]
+    path = folder / f'{band}.tif'
+    if not path.exists():
+        resampling = Resampling.nearest if band == 'scl' else Resampling.average
+        with (rasterio.open(asset['href']) as src,
+              WarpedVRT(src, **grid, resampling=resampling) as vrt):
+            pixels = vrt.read(1)
+        with rasterio.open(path, 'w', driver='GTiff', **grid, count=1,
+                           dtype=pixels.dtype, nodata=0, compress='deflate') as dst:
+            dst.write(pixels, 1)
+    with rasterio.open(path) as src:
+        raw = src.read(1)
+    return band, raw, asset
 
 
 def main():
@@ -96,24 +99,10 @@ def main():
         inside = geometry_mask([geom], (height, width), affine, invert=True)
         bands = {}
         valid = inside.copy()
-        def read_band(band):
-            asset = item['assets'][band]
-            path = folder / f'{band}.tif'
-            if not path.exists():
-                with rasterio.open(asset['href']) as src:
-                    with WarpedVRT(src, crs=crs, transform=affine, width=width,
-                                   height=height, resampling=Resampling.nearest if band == 'scl'
-                                   else Resampling.average) as vrt:
-                        pixels = vrt.read(1)
-                with rasterio.open(path, 'w', driver='GTiff', width=width, height=height,
-                                   count=1, dtype=pixels.dtype, crs=crs, transform=affine,
-                                   nodata=0, compress='deflate') as dst:
-                    dst.write(pixels, 1)
-            with rasterio.open(path) as src:
-                raw = src.read(1)
-            return band, raw, asset
+        grid = {'crs': crs, 'transform': affine, 'width': width, 'height': height}
         with ThreadPoolExecutor(max_workers=3) as pool:
-            downloaded = list(pool.map(read_band, ('red', 'blue', 'nir', 'swir16', 'scl')))
+            reader = partial(read_band, folder, item, grid)
+            downloaded = list(pool.map(reader, ('red', 'blue', 'nir', 'swir16', 'scl')))
         for band, raw, asset in downloaded:
             if band == 'scl':
                 valid &= np.isin(raw, [4, 5])
@@ -170,7 +159,7 @@ def main():
     write_json(OUT / 'sentinel2.json', summary)
     files = {str(p.relative_to(OUT)): hashlib.sha256(p.read_bytes()).hexdigest()
              for p in OUT.rglob('*') if p.is_file() and p.name != 'manifest.json'}
-    write_json(OUT / 'manifest.json', {'retrieved_utc': datetime.now(timezone.utc).isoformat(),
+    write_json(OUT / 'manifest.json', {'retrieved_utc': datetime.now(UTC).isoformat(),
                                      'sha256': files})
 
 

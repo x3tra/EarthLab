@@ -383,3 +383,145 @@ def download_snapshot(key: str):
         return snapshot(source("soil"), source("weather"), record)
     except (ValueError, FileNotFoundError):
         raise HTTPException(404, "Download not found.") from None
+
+
+RESEARCH = PROJECT / "research/urgench"
+MAP_CROPS = [crop for crop, rule in RULES.items() if not gaps(rule)]
+
+
+class MapField(CollectionInput):
+    pilot_example: bool = False
+
+
+def map_record(key):
+    from earthlab.downloads import folder_for
+
+    if key == "pilot" and EXAMPLE.is_file():
+        example = json.loads(EXAMPLE.read_text())
+        folder = cache_root() / "pilot-map"
+        if folder.is_symlink():
+            raise HTTPException(404, "Map data unavailable.")
+        return {**example, "boundary": example["boundary"]["geometry"]}, folder
+    try:
+        folder = folder_for(cache_root(), key)
+        return json.loads((folder / "field.json").read_text()), folder
+    except ValueError, FileNotFoundError:
+        raise HTTPException(
+            404, "Download field data for this field and season first."
+        ) from None
+
+
+def map_sources(key, record, folder):
+    from earthlab.field_map import pilot_scenes, soil_paths
+
+    months = [
+        f"{year}-{month:02d}"
+        for year, numbers in (
+            (int(record["season_start"][:4]), range(10, 13)),
+            (int(record["season_end"][:4]), range(1, 7)),
+        )
+        for month in numbers
+    ]
+    soil = RESEARCH / "snapshot" if key == "pilot" else folder / "soil-inputs"
+    scenes = pilot_scenes(RESEARCH) if key == "pilot" else {}
+    for month in months:
+        path = folder / f"sentinel-{month}.tif"
+        if path.is_file():
+            scenes[month] = (path, None)
+    return (
+        months,
+        soil if all(path.is_file() for path in soil_paths(soil)) else None,
+        scenes,
+    )
+
+
+@app.post("/field-map/task")
+def map_task_for_field(plan: MapField):
+    record = record_for(plan)
+    if plan.pilot_example and EXAMPLE.is_file():
+        pilot, _ = map_record("pilot")
+        if (pilot["boundary"], pilot["season_start"]) == (
+            record["boundary"],
+            record["season_start"],
+        ):
+            return map_task("pilot")
+    return map_task(field_key(record))
+
+
+@app.get("/field-map/{key}")
+def map_task(key: str):
+    from earthlab.indicators import INDEX_NAMES
+
+    record, folder = map_record(key)
+    months, soil, scenes = map_sources(key, record, folder)
+    return {
+        "key": key,
+        "points": record["boundary"]["coordinates"][0][:-1],
+        "area_ha": record["area_ha"],
+        "season": record["season_start"][:4],
+        "months": months,
+        "cached_months": [month for month in months if month in scenes],
+        "downloadable_months": [
+            month for month in months if month <= date.today().isoformat()[:7]
+        ],
+        "crops": MAP_CROPS if soil else [],
+        "indices": INDEX_NAMES,
+    }
+
+
+@app.get("/field-map/{key}/layer")
+def map_layer(key: str, layer: str, month: str | None = None):
+    from earthlab.field_map import index_source, overlay, soil_fit
+    from earthlab.indicators import INDEX_NAMES
+
+    record, folder = map_record(key)
+    _, soil, scenes = map_sources(key, record, folder)
+    try:
+        if layer in INDEX_NAMES:
+            if month not in scenes:
+                raise HTTPException(404, "Download a Sentinel-2 scene for this month.")
+            path, archived_date = scenes[month]
+            source, tags = index_source(path, layer)
+            return {
+                **overlay(record["boundary"], source, -1, 1),
+                "date": tags.get("date", archived_date),
+                "resolution_m": 20,
+            }
+        if soil and layer in MAP_CROPS:
+            return {
+                **overlay(record["boundary"], soil_fit(soil, layer), 0, 100),
+                "resolution_m": 250,
+            }
+    except OSError, KeyError, ValueError:
+        raise HTTPException(
+            422, "The saved raster could not be read or verified."
+        ) from None
+    raise HTTPException(404, "This field has no soil raster for that crop layer.")
+
+
+@app.post("/field-map/{key}/sentinel/{month}")
+def map_download_scene(key: str, month: str):
+    import requests
+
+    from earthlab.sentinel import acquire
+
+    record, folder = map_record(key)
+    months, _, scenes = map_sources(key, record, folder)
+    if month not in months or month > date.today().isoformat()[:7]:
+        raise HTTPException(
+            422, "Choose an elapsed or current month in the field season."
+        )
+    if month not in scenes:
+        try:
+            if key == "pilot":
+                folder.mkdir(parents=True, exist_ok=True)
+            if not acquire(folder, record["boundary"], month):
+                raise HTTPException(
+                    404, "No usable Sentinel-2 pixels were found. Try another month."
+                )
+        except OSError, requests.RequestException, KeyError, ValueError:
+            raise HTTPException(
+                502,
+                "Could not load Sentinel-2 imagery. Try again or choose another month.",
+            ) from None
+    return map_task(key)

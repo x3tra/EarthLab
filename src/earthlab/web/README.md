@@ -51,3 +51,19 @@ Run a single server process. Active workers and pause state live in memory.
 After a restart, unfinished collections appear as interrupted and can be
 continued; completed sources are reused. An unfinished source may restart
 from the beginning. No data collection resumes automatically on restart.
+
+## Field quality map
+
+Open **Downloads → View field map** for a saved task, or select
+**Field quality map** above the active field. The map uses that field's boundary
+and season. Pick a crop to see where the modelled pH fits its reference range
+on a red-to-green scale from 0 to 100. The currently supported crops are
+barley, onion, potato and wheat. Small fields can have a single value on the
+nominal 250 m SoilGrids grid. The score covers pH only.
+
+Select **NDVI**, **EVI** or **NDMI** and choose an image month. Select
+**Download Sentinel-2** to cache a usable scene for that month and switch
+among all three indices. Saved months are marked in the picker. The map
+shows the acquisition date, valid coverage and value range. Cloud-masked
+and missing areas are transparent. Green represents higher index values
+for these layers. The Urgench pilot can reuse any locally archived scenes.

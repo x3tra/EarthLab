@@ -264,3 +264,27 @@ Run the [offline comparison](src/earthlab/suitability/README.md). The synthetic 
 | Potato | 34.8 | 62.7 | 37.2 | 34.8 |
 
 A separate 13.897 ha rectangle near Urgench gave a 50.0 tie for the two grains. MODIS timed out during that run. Both soil and weather were available. Neither run validates predictions. Before field recommendations, test calendar and threshold sensitivity, incorporate full-year multiseason weather and effective water supply, and evaluate errors on withheld observations as specified in M2.
+
+### Within-field map
+
+Crop layers apply the existing M4 pH fit to each cell at 0–5, 5–15, 15–30 and
+30–60 cm. The cell score is 100 times the weakest fit among those depths. All
+four pH values must be valid. The source is a modelled mean on the nominal
+250 m SoilGrids grid. The display preserves cell values with nearest-neighbor
+rendering and clips them to the polygon. Local variation below the source
+resolution remains unresolved. See the [ISRIC pH dataset](https://data.isric.org/srv/api/records/713396fd-1687-11ea-a7c0-a0481ca9e724?language=all)
+and [layer conversion factors](https://docs.isric.org/globaldata/soilgrids/SoilGrids_faqs_01.html).
+
+Vegetation maps use a single Sentinel-2 Collection 1 L2A scene per selected
+month. Scene search ranks footprint coverage and reported tile cloud cover.
+Up to four candidates are inspected for valid pixels inside the field, stopping
+at 98% joint index coverage. Reflectance uses the STAC scale and offset.
+The indices use the 20 m SWIR grid, averaged reflectance bands and
+nearest-neighbor scene classes. Only SCL vegetation and bare-soil pixels
+are retained. NDVI uses red and near infrared, EVI adds blue, and NDMI uses
+near infrared and short-wave infrared. Missing cells remain transparent.
+The fixed −1 to +1 color scale supports visual comparisons across dates.
+These historical reflectance measurements describe surface and canopy
+conditions. The crop pH fit and yield require separate evidence. See the
+[Copernicus processing guide](https://sentiwiki.copernicus.eu/web/s2-processing)
+and [Urgench index reference](research/urgench/indices_c1/README.md).

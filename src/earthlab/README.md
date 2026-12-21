@@ -31,3 +31,17 @@ pilot_example and optional irrigation_m3_ha. It uses the exact cached field and
 season or the matching pilot. Unready selections return 422. Missing field
 evidence yields unranked rows in a successful response. See the
 [offline API and reproduction guide](suitability/README.md).
+
+## Field quality map API
+
+- `POST /field-map/task` resolves the active polygon and season to a saved task
+  or the matching pilot. `GET /field-map/{key}` returns the boundary, season,
+  selectable crops, months and cached scenes.
+- `GET /field-map/{key}/layer?layer=Wheat` uses cached SoilGrids pH GeoTIFFs.
+  For vegetation, pass an index name and a `month=YYYY-MM` query parameter.
+  Responses include a clipped, transparent PNG in Web Mercator, geographic
+  bounds, palette and coverage. A layer with no visible values has a null image.
+- `POST /field-map/{key}/sentinel/{month}` searches Earth Search and saves a
+  three-band `sentinel-YYYY-MM.tif` with scene date, ID and asset URLs next to
+  the task data. The pilot caches newly downloaded rasters in `pilot-map/`.
+  PNG rendering and switching cached indices require no provider requests.

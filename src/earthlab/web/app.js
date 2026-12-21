@@ -96,6 +96,9 @@ const streets = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   updateWhenZooming: false,
 })
 const overlay = L.layerGroup().addTo(map)
+const qualityOverlay = L.layerGroup().addTo(map)
+let mapTask = null
+let mapVersion = 0
 let field = {points: []},
   drawing = false,
   corners = [],
@@ -205,7 +208,7 @@ function paint() {
     color: '#d6fc76',
     weight: 3,
     fillColor: '#9be24f',
-    fillOpacity: 0.32,
+    fillOpacity: qualityOverlay.getLayers().length ? 0 : 0.32,
     interactive: false,
   }
   if (points.length >= 3) L.polygon(points, style).addTo(overlay)
@@ -220,7 +223,7 @@ function paint() {
       interactive: false,
     }).addTo(overlay),
   )
-  if (!drawing && points.length) {
+  if (!drawing && points.length && !qualityOverlay.getLayers().length) {
     L.marker(L.latLngBounds(points).getCenter(), {
       interactive: false,
       keyboard: false,
@@ -237,13 +240,137 @@ function paint() {
     ? corners.length + ' corners · Tap to add more'
     : 'Tap at least 3 field corners'
 }
+
+function clearMapLayer() {
+  qualityOverlay.clearLayers()
+  $('fieldMapLegend').hidden = true
+  paint()
+}
+function closeFieldMap() {
+  mapVersion++
+  mapTask = null
+  $('fieldMap').hidden = true
+  $('openFieldMap').setAttribute('aria-expanded', 'false')
+  qualityOverlay.clearLayers()
+}
+function updateMapMonths(preferred) {
+  const select = $('fieldMapMonth')
+  select.replaceChildren(...mapTask.months.map(month => {
+    const cached = mapTask.cached_months.includes(month)
+    const option = new Option(month + (cached ? ' · saved' : ''), month)
+    option.disabled = !cached && !mapTask.downloadable_months.includes(month)
+    return option
+  }))
+  select.value = preferred || mapTask.cached_months.at(-1) || mapTask.downloadable_months.at(-1) || ''
+}
+function showFieldMap(task) {
+  mapTask = task
+  const select = $('fieldMapLayer')
+  select.replaceChildren()
+  for (const [label, choices] of [
+    ['Crop suitability · soil pH', task.crops],
+    ['Sentinel-2 vegetation indices', task.indices],
+  ]) {
+    if (!choices.length) continue
+    const group = document.createElement('optgroup')
+    group.label = label
+    group.append(...choices.map(choice => new Option(choice)))
+    select.append(group)
+  }
+  if (task.cached_months.length) select.value = 'NDVI'
+  updateMapMonths()
+  $('fieldMap').hidden = false
+  $('openFieldMap').setAttribute('aria-expanded', 'true')
+  $('fieldMapLayer').disabled = false
+  refreshFieldMap()
+}
+async function refreshFieldMap() {
+  if (!mapTask) return
+  const version = ++mapVersion
+  const layer = $('fieldMapLayer').value
+  const month = $('fieldMapMonth').value
+  const vegetation = mapTask.indices.includes(layer)
+  const needsScene = vegetation && !mapTask.cached_months.includes(month)
+  const status = $('fieldMapStatus')
+  clearMapLayer()
+  $('fieldMapMonthWrap').hidden = !vegetation
+  $('fieldMapMonth').disabled = false
+  $('fieldMapDownload').hidden = !needsScene || !month
+  $('fieldMapDownload').disabled = false
+  if (needsScene) {
+    const soilMessage = mapTask.crops.length ? '' : ' Soil pH maps become available after soil data is collected.'
+    status.textContent = (month ? 'Download imagery for the selected month.' : 'Imagery is unavailable for this season yet.') + soilMessage
+    return
+  }
+  status.textContent = 'Loading map layer…'
+  try {
+    const params = new URLSearchParams({layer, ...(vegetation ? {month} : {})})
+    const data = await request(`/field-map/${mapTask.key}/layer?${params}`)
+    if (version !== mapVersion) return
+    if (data.image) {
+      L.imageOverlay(data.image, data.bounds, {alt: `${layer} field zones`}).addTo(qualityOverlay)
+      paint()
+      $('fieldMapRamp').replaceChildren(...data.palette.map(color => {
+        const swatch = document.createElement('span')
+        swatch.style.backgroundColor = color
+        return swatch
+      }))
+      $('fieldMapLow').textContent = vegetation ? '−1 · Lower index' : '0 · Low pH fit'
+      $('fieldMapHigh').textContent = vegetation ? '+1 · Higher index' : '100 · High pH fit'
+      $('fieldMapLegend').hidden = false
+    }
+    const basis = vegetation
+      ? `Sentinel-2 · ${data.date?.slice(0, 10) || month} · 20 m. Higher values indicate a higher index.`
+      : 'SoilGrids · 250 m · pH at 0–60 cm. This layer rates pH fit only. Yield, salinity and water are outside this score.'
+    const range = data.image ? ` Field values ${data.min} to ${data.max}. ${fmt(Math.round(data.coverage * 100))}% coverage.` : ' No usable pixels inside the field.'
+    status.textContent = basis + range
+  } catch (e) {
+    if (version === mapVersion) status.textContent = e.message
+  }
+}
+$('openFieldMap').onclick = async () => {
+  if (!$('fieldMap').hidden) {
+    closeFieldMap()
+    paint()
+    return
+  }
+  const version = ++mapVersion
+  try {
+    const task = await request('/field-map/task', {
+      points: field.points, season: $('season').value, pilot_example: !!field.pilot_example,
+    })
+    if (version === mapVersion) showFieldMap(task)
+  } catch (e) {
+    if (version === mapVersion) error(e)
+  }
+}
+$('fieldMapLayer').onchange = $('fieldMapMonth').onchange = refreshFieldMap
+$('fieldMapDownload').onclick = async () => {
+  const version = ++mapVersion
+  const month = $('fieldMapMonth').value
+  $('fieldMapDownload').disabled = true
+  $('fieldMapStatus').textContent = 'Finding and preparing a usable Sentinel-2 scene…'
+  try {
+    const task = await request(`/field-map/${mapTask.key}/sentinel/${month}`, {})
+    if (version !== mapVersion) return
+    mapTask = task
+    updateMapMonths(month)
+    refreshFieldMap()
+  } catch (e) {
+    if (version !== mapVersion) return
+    $('fieldMapStatus').textContent = e.message
+    $('fieldMapDownload').disabled = false
+  }
+}
+
 function draw(active) {
   drawing = active
+  if (active) closeFieldMap()
   corners = []
   $('drawing').hidden = !active
   $('map').style.cursor = active ? 'crosshair' : ''
   $('draw').disabled = active
-  for (const id of ['submit', 'save', 'collect', 'downloadReport', 'sampleDemo']) $(id).disabled = active || !field.points.length
+  for (const id of ['submit', 'save', 'collect', 'downloadReport', 'sampleDemo', 'openFieldMap']) $(id).disabled = active || !field.points.length
   paint()
 }
 $('draw').onclick = () => draw(true)
@@ -326,6 +453,8 @@ function snapshot() {
     .join('')
 }
 $('season').onchange = () => {
+  closeFieldMap()
+  paint()
   collectionVersion++
   snapshot()
   $('collect').disabled = drawing || !field.points.length
@@ -346,6 +475,7 @@ function edit() {
   window.scrollTo(0, 0)
 }
 function load(saved) {
+  closeFieldMap()
   collectionVersion++
   $('collectionStatus').textContent = saved.pilot_example && saved.season === '2024'
     ? 'Pilot data is included. Select Analyze field.'
@@ -802,6 +932,10 @@ async function refreshDownloads() {
           button.disabled = true
           try {
             await request(`/downloads/${job.field_id}/${action}`, {})
+            if (action === 'delete' && mapTask?.key === job.field_id) {
+              closeFieldMap()
+              paint()
+            }
             if (action === 'delete' && field.field_id === job.field_id) {
               collectionVersion++
               delete field.snapshot
@@ -815,6 +949,28 @@ async function refreshDownloads() {
           } catch (e) { error(e) }
         }
         actions.append(button)
+      }
+      if (job.state !== 'deleting') {
+        const openMap = document.createElement('button')
+        openMap.type = 'button'
+        openMap.textContent = 'View field map'
+        openMap.onclick = async () => {
+          openMap.disabled = true
+          try {
+            const task = await request(`/field-map/${job.field_id}`)
+            if (!downloadsOpen || !dialog.open) return
+            dialog.close()
+            load({name: job.name, points: task.points, ha: task.area_ha,
+                  season: task.season, field_id: job.field_id})
+            $('collectionStatus').textContent = 'Field opened from Downloads.'
+            showFieldMap(task)
+          } catch (e) {
+            if (downloadsOpen && dialog.open) $('content').textContent = e.message
+          } finally {
+            openMap.disabled = false
+          }
+        }
+        actions.prepend(openMap)
       }
       section.append(actions)
       const files = document.createElement('details')

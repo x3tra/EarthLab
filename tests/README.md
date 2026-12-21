@@ -10,3 +10,8 @@ The M4 suite covers all 17 readiness records, conflicting bounds, exact limits,
 water scenarios, incomplete inputs, crop ordering and cache isolation. The browser
 check exercises the real pilot analysis and JSON download, disabled crops,
 the separate fictional comparison and a saved polygon with mocked downloads.
+
+The map checks cover per-cell crop pH fit, transparent clipping, legacy
+point-only vegetation records, cache reuse, month validation and all three
+Sentinel-2 bands. The browser check opens a download task, switches crop and
+vegetation layers and verifies that a season change clears the previous map.
