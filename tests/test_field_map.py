@@ -2,6 +2,7 @@
 
 import base64
 import json
+import zlib
 
 import numpy as np
 import pytest
@@ -43,6 +44,12 @@ def test_overlay_clips_polygon_and_makes_missing_cells_transparent():
     )
     assert result["bounds"] == [[41, 60], [41.01, 60.01]]
     assert 0 < result["coverage"] < 1
+    samples = result["samples"]
+    raw = zlib.decompress(base64.b64decode(samples["float32_deflate"]))
+    grid = np.frombuffer(raw, dtype="<f4").reshape(samples["height"], samples["width"])
+    assert grid[-2, 2] == 0
+    assert np.isnan(grid[2, -2])
+    assert np.isnan(grid[-2, -2])
     image = base64.b64decode(result["image"].split(",")[1])
     with MemoryFile(image) as mem, mem.open() as png:
         alpha = png.read(4)

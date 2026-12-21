@@ -3,6 +3,7 @@
 import base64
 import hashlib
 import json
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -112,6 +113,14 @@ def overlay(boundary, source, low, high):
         result["image"] = (
             "data:image/png;base64," + base64.b64encode(mem.read()).decode()
         )
+    pixels[~valid] = np.nan
+    result["samples"] = {
+        "width": width,
+        "height": height,
+        "float32_deflate": base64.b64encode(
+            zlib.compress(pixels.astype("<f4", copy=False).tobytes())
+        ).decode(),
+    }
     result["min"] = round(float(pixels[valid].min()), 3)
     result["max"] = round(float(pixels[valid].max()), 3)
     return result
