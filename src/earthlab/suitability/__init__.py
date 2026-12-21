@@ -101,7 +101,8 @@ def weather_data(report, year):
         return {}
 
 
-def evaluate(crop, year, ph, weather, water):
+def climate_factors(crop, year, weather, water):
+    """Compute shared historical temperature and water factors for a crop cycle."""
     rule = RULES[crop]
     cal = rule["calendar"]
     start, end = window(year, cal)
@@ -112,10 +113,6 @@ def evaluate(crop, year, ph, weather, water):
     low, high = rule["water"]
     missing = []
     factors = {}
-    if len(ph) == len(DEPTHS):
-        factors["Soil pH"] = min(fit(p, rule["ph"]) for p in ph.values())
-    else:
-        missing.append("Full SoilGrids pH coverage at all four depths")
     if None not in temps:
         factors["Temperature"] = fmean(fit(t, rule["temp"]) for t in temps)
     else:
@@ -129,6 +126,31 @@ def evaluate(crop, year, ph, weather, water):
         deficit = [round(max(0, need - supply), 1) for need in (low, high)]
         if water is not None:
             factors["Water"] = min(1, supply / low)
+    return (
+        factors,
+        missing,
+        {
+            "start": start,
+            "end": end,
+            "active_days": len(active),
+            "mean_active_c": None if None in temps else round(fmean(temps), 2),
+            "rain_mm": precipitation,
+            "need_mm": rule["water"],
+            "gap_mm": deficit,
+        },
+    )
+
+
+def evaluate(crop, year, ph, weather, water):
+    rule = RULES[crop]
+    cal = rule["calendar"]
+    climate, missing, details = climate_factors(crop, year, weather, water)
+    factors = {}
+    if len(ph) == len(DEPTHS):
+        factors["Soil pH"] = min(fit(p, rule["ph"]) for p in ph.values())
+    else:
+        missing.insert(0, "Full SoilGrids pH coverage at all four depths")
+    factors.update(climate)
     # Compare identical metrics across candidates. Unknown irrigation is a
     # shared scenario, with an explicit rain-only balance alongside the index.
     score = None if missing else round(100 * min(factors.values()), 1)
@@ -141,7 +163,7 @@ def evaluate(crop, year, ph, weather, water):
         status = "Insufficient field data"
     elif min(factors.values()) == 0:
         status = "Outside screening range"
-    elif deficit[0] > 0 and water is not None:
+    elif water is not None and details["gap_mm"][0] > 0:
         status = "Water shortfall"
     elif water is None:
         status = "Conditional · irrigation unverified"
@@ -154,15 +176,9 @@ def evaluate(crop, year, ph, weather, water):
         "limiting": limiting,
         "missing": missing,
         "factors": {k: round(v * 100, 1) for k, v in factors.items()},
-        "start": start,
-        "end": end,
+        **details,
         "ph_range": rule["ph"],
         "temperature_range_c": rule["temp"],
-        "active_days": len(active),
-        "mean_active_c": None if None in temps else round(fmean(temps), 2),
-        "rain_mm": precipitation,
-        "need_mm": rule["water"],
-        "gap_mm": deficit,
         "sources": {
             "FAO EcoCrop": ECO + str(rule["id"]),
             "FAO Table 5": WATER,

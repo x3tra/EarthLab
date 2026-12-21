@@ -109,3 +109,22 @@ def test_task_layers_and_scene_cache_for_legacy_download(tmp_path, monkeypatch):
         assert result["date"] == item["properties"]["datetime"]
         assert result["coverage"] == 1
         assert result["min"] == result["max"] == index / 5
+
+
+def test_combined_map_matches_climate_screen_and_distinguishes_unknown_water():
+    url = "/field-map/pilot/layer"
+    ph = CLIENT.get(url, params={"layer": "Barley"}).json()
+    params = {"layer": "Barley", "mode": "combined"}
+    unknown = CLIENT.get(url, params=params).json()
+    rain_only = CLIENT.get(url, params={**params, "irrigation_m3_ha": 0}).json()
+    irrigated = CLIENT.get(url, params={**params, "irrigation_m3_ha": 4000}).json()
+
+    assert unknown["irrigation_m3_ha"] is None
+    assert unknown["factors"] == {"Temperature": 63.5}
+    assert unknown["water_gap_mm"] == [383.6, 583.6]
+    assert rain_only["factors"]["Water"] == 14.8
+    assert rain_only["max"] == pytest.approx(14.756, abs=0.01)
+    assert irrigated["factors"]["Water"] == 100
+    assert irrigated["max"] == unknown["max"] == ph["max"]
+    assert all(row["coverage"] == ph["coverage"] for row in (unknown, rain_only, irrigated))
+    assert CLIENT.get(url, params={**params, "irrigation_m3_ha": -1}).status_code == 422

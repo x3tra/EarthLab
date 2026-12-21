@@ -45,3 +45,9 @@ evidence yields unranked rows in a successful response. See the
   three-band `sentinel-YYYY-MM.tif` with scene date, ID and asset URLs next to
   the task data. The pilot caches newly downloaded rasters in `pilot-map/`.
   PNG rendering and switching cached indices require no provider requests.
+
+For a crop overlay, pass `mode=combined` to apply the historical temperature
+factor and optional water factor as an upper bound on the per-cell pH fit.
+`irrigation_m3_ha` accepts 0–100000 and may be omitted. The response includes
+the factors, crop-cycle rainfall and the gross water gap. Incomplete crop-cycle
+weather returns 422. The default `mode=ph` uses cached soil data alone.
