@@ -10,9 +10,9 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>EarthLab · Field planner</title>
     <link rel="stylesheet" href="/static/leaflet.css" />
-    <link rel="stylesheet" href="/static/style.css?v=what-if-6" />
+    <link rel="stylesheet" href="/static/style.css?v=m5-economics-3" />
     <script defer src="/static/leaflet.js"></script>
-    <script defer src="/static/app.js?v=what-if-8"></script>
+    <script defer src="/static/app.js?v=m5-economics-3"></script>
   </head>
   <body>
     <header>
@@ -40,7 +40,7 @@
           ><button id="downloads" type="button">Downloads</button><button id="saved"><i data-i="bookmark"></i>Saved fields</button>
         </nav>
         <div class="end">
-          <span class="badge"><i data-i="flask-conical"></i>Research preview</span
+          <span class="badge" id="appVersion"><i data-i="flask-conical"></i>Research preview</span
           ><button id="help" aria-label="How it works" title="How it works">
             <i data-i="circle-question-mark"></i>
           </button>
@@ -154,6 +154,7 @@
                 ></span
               ></label
             >
+            <label><input type="checkbox" id="rainOnlyRank" checked /> Rank a rain-only scenario when irrigation is unknown</label>
             <details class="extra"><summary>Optional records &amp; sample economics</summary>
             <p>Budget and salinity are saved for reference. They do not affect screening.</p>
             <label
@@ -221,7 +222,10 @@
         <button class="outline" id="revise">← Edit field</button>
         <div class="intro"><div><h1>Crop suitability</h1><p id="fieldSummary"></p></div>
         <button id="exportAnalysis" class="outline">Download analysis</button></div>
-        <div class="card evidence"><h2 id="best"></h2><p id="basis"></p><p id="profile"></p></div>
+        <div class="card evidence">
+          <h2 id="best"></h2><p id="basis"></p><p id="profile"></p>
+          <details id="factorContext"><summary>All suitability factors</summary><div id="factorTable"></div></details>
+        </div>
         <div id="analysisWhatIf"></div>
         <div id="ranking"></div>
         <p id="limits"></p>

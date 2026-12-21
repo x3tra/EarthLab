@@ -12,6 +12,7 @@ examples and must not be used as agricultural recommendations.
 
 import json
 import os
+import subprocess
 from datetime import date
 from pathlib import Path
 from typing import Annotated, Literal
@@ -25,6 +26,7 @@ from shapely.geometry import Polygon
 from earthlab.collection import collect, field_key
 from earthlab.field_report import area_hectares, field_record
 from earthlab.suitability import RULES, analyze, climate_factors, gaps, weather_data
+from earthlab.suitability.demand import radiation_days
 from earthlab.suitability.scenario import (
     Scenario,
     ScenarioGroup,
@@ -40,6 +42,26 @@ app = FastAPI(title="EarthLab prototype")
 app.mount("/static", StaticFiles(directory=WEB), name="static")
 Longitude = Annotated[float, Field(ge=55, le=74)]
 Latitude = Annotated[float, Field(ge=37, le=46)]
+
+
+def site_version():
+    """Return the local Git revision currently served by this process."""
+    try:
+        revision = subprocess.run(
+            ["git", "-C", str(PROJECT), "rev-parse", "--short", "HEAD"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        revision = "unknown"
+    dirty = subprocess.run(
+        ["git", "-C", str(PROJECT), "status", "--porcelain"],
+        check=False,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+    return revision + ("-dirty" if dirty else "")
 
 
 class Boundary(BaseModel):
@@ -67,6 +89,11 @@ def crop_options():
     return options
 
 
+@app.get("/api/version")
+def api_version():
+    return {"revision": site_version()}
+
+
 class CropSelection(Boundary):
     selected_crops: list[str] = Field(
         default_factory=lambda: ["Wheat", "Barley"], max_length=len(CATALOG)
@@ -90,6 +117,13 @@ class Plan(CropSelection):
 @app.get("/")
 def index():
     return FileResponse(WEB / "index.html")
+
+
+@app.get("/regional-market-prices.csv", response_class=FileResponse)
+def regional_market_prices():
+    """Download SIAT regional market prices with December CPI adjustments."""
+    path = PROJECT / "data/economics/regional-market-prices.csv"
+    return FileResponse(path, media_type="text/csv", filename=path.name)
 
 
 @app.post("/area")
@@ -148,10 +182,48 @@ def snapshot(soil, weather, record):
 
 
 # Name, water m³/ha, ECe ceiling dS/m, t/ha, UZS/t, variable UZS/ha.
+# These are fictional economics demo values, not field evidence or recommendations.
 EXAMPLES = [
     ("Winter wheat", 4200, 5, 5, 3200000, 11000000),
     ("Winter barley", 3400, 7, 4, 2900000, 8000000),
+    ("Onion", 450, 1.2, 25, 2500000, 22000000),
+    ("Potato", 4200, 1.7, 20, 1500000, 18000000),
 ]
+ECONOMICS = {
+    name.removeprefix("Winter ").capitalize(): (tonnes, price, cost)
+    for name, _water, _limit, tonnes, price, cost in EXAMPLES
+}
+
+
+def with_demo_economics(report, plan):
+    """Attach explicitly fictional M5 figures to ready crop cards."""
+    ha = area(plan)["ha"]
+    for row in report.get("crops", []):
+        economics = ECONOMICS.get(row["crop"])
+        if economics is None:
+            continue
+        tonnes, price, cost = economics
+        cash = round(ha * cost)
+        revenue = round(ha * tonnes * price)
+        downside_tonnes = round(tonnes * 0.75, 2)
+        downside_price = round(price * 0.8)
+        downside_revenue = round(ha * downside_tonnes * downside_price)
+        row["economics"] = {
+            "fictional": True,
+            "tonnes_ha": tonnes,
+            "price_uzs_t": price,
+            "cost_uzs_ha": cost,
+            "cash_cost_uzs": cash,
+            "base_revenue_uzs": revenue,
+            "base_gross_margin_uzs": revenue - cash,
+            "downside_tonnes_ha": downside_tonnes,
+            "yield_loss_ha": round(tonnes - downside_tonnes, 2),
+            "yield_loss_field": round(ha * (tonnes - downside_tonnes), 2),
+            "downside_revenue_uzs": downside_revenue,
+            "revenue_loss_uzs": revenue - downside_revenue,
+            "downside_gross_margin_uzs": downside_revenue - cash,
+        }
+    return report
 
 
 @app.post("/compare")
@@ -162,6 +234,10 @@ def compare(plan: Plan):
         if name.removeprefix("Winter ").capitalize() not in plan.selected_crops:
             continue
         cash = round(ha * cost)
+        base_revenue = round(ha * tonnes * price)
+        downside_tonnes = round(tonnes * 0.75, 2)
+        downside_price = round(price * 0.8)
+        downside_revenue = round(ha * downside_tonnes * downside_price)
         reasons = []
         if plan.water < water:
             reasons.append("Insufficient irrigation")
@@ -178,6 +254,16 @@ def compare(plan: Plan):
                 "price": price,
                 "cash": cash,
                 "cost": cost,
+                "base_revenue": base_revenue,
+                "base_gross_margin": base_revenue - cash,
+                "downside_yield_t_ha": downside_tonnes,
+                "downside_yield_loss_t_ha": round(tonnes - downside_tonnes, 2),
+                "downside_yield_loss_t_field": round(
+                    ha * (tonnes - downside_tonnes), 2
+                ),
+                "downside_revenue": downside_revenue,
+                "downside_revenue_loss": base_revenue - downside_revenue,
+                "downside_gross_margin": downside_revenue - cash,
                 "affordable": cash <= plan.budget,
                 "reasons": reasons,
                 "suitable": not reasons,
@@ -290,6 +376,7 @@ def stored_source(plan, source):
 
 
 class ScreeningPlan(CropSelection):
+    rain_only: bool = False
     season: Literal["2024", "2025", "2026"]
     pilot_example: bool = False
     irrigation_m3_ha: int | None = Field(default=None, ge=0, le=100000)
@@ -312,16 +399,22 @@ def suitability(plan: ScreeningPlan):
             pilot["boundary"]["geometry"] == record["boundary"]
             and pilot["season_start"] == record["season_start"]
         ):
-            return analyze(
-                pilot, plan.selected_crops, plan.irrigation_m3_ha, plan.scenario
+            report = analyze(
+                pilot, plan.selected_crops, plan.irrigation_m3_ha,
+                plan.scenario, rain_only=plan.rain_only
             )
+            return with_demo_economics(report, plan)
     folder = cache_root() / field_key(record)
-    for source in ("soil", "weather", "vegetation"):
+    for source in ("soil", "weather", "vegetation", "surface"):
         record[source] = stored_source(plan, source)
     from earthlab.sentinel import cached_observations
 
     record["sentinel2"] = {"observations": cached_observations(folder)}
-    return analyze(record, plan.selected_crops, plan.irrigation_m3_ha, plan.scenario)
+    report = analyze(
+        record, plan.selected_crops, plan.irrigation_m3_ha,
+        plan.scenario, rain_only=plan.rain_only
+    )
+    return with_demo_economics(report, plan)
 
 
 @app.post("/field-data")
@@ -552,10 +645,13 @@ def map_layer(
                         record["weather"] = json.loads(weather_path.read_text())
                     except FileNotFoundError:
                         pass
+                surface_path = folder / "surface.json"
+                surface = json.loads(surface_path.read_text()) if surface_path.is_file() else record.get("surface")
+                radiation = radiation_days(surface)
                 year = int(record["season_start"][:4])
                 weather = weather_data(record, year)
                 factors, missing, details = climate_factors(
-                    layer, year, weather, irrigation_m3_ha
+                    layer, year, weather, irrigation_m3_ha, radiation=radiation
                 )
                 if missing:
                     raise HTTPException(
@@ -568,7 +664,7 @@ def map_layer(
                 if adjustments.keys() & {"irrigation", "temperature"}:
                     factors, _, details = climate_factors(
                         layer, year, weather, adjusted_water,
-                        adjustments.get("temperature", 0),
+                        adjustments.get("temperature", 0), radiation,
                     )
                 ceiling = 100 * min(factors.values())
                 metadata = {

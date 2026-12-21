@@ -64,6 +64,28 @@ def test_missing_evidence(demo):
         )
 
 
+def test_ready_crop_economics_include_revenue_cost_and_downside_losses(demo):
+    demo["selected_crops"] = ["Wheat", "Barley", "Onion", "Potato"]
+    crops = client.post("/compare", json=demo).json()["crops"]
+    assert [crop["name"] for crop in crops] == [
+        "Winter wheat",
+        "Winter barley",
+        "Onion",
+        "Potato",
+    ]
+    for crop in crops:
+        assert crop["cost"] > 0
+        assert crop["price"] > 0
+        assert crop["tonnes"] > 0
+        assert crop["base_revenue"] > 0
+        assert crop["base_gross_margin"] == crop["base_revenue"] - crop["cash"]
+        assert crop["downside_yield_loss_t_field"] >= 0
+        assert crop["downside_revenue_loss"] >= 0
+        assert crop["downside_gross_margin"] == (
+            crop["downside_revenue"] - crop["cash"]
+        )
+
+
 @pytest.mark.parametrize(
     "bad", [{"budget": -1}, {"water": -1}, {"salinity": -1}, {"season": ""}]
 )

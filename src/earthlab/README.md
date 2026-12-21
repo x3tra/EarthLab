@@ -6,7 +6,7 @@ From the checkout root, run `uv run --frozen uvicorn earthlab.prototype:app --ho
 
 - GET /demo reads the optional [Urgench example](../../pilot/urgench-example.json) on request. The page starts without calling this endpoint.
 - POST /area takes points as an open list of 3–200 WGS84 [longitude, latitude] corners, checks polygon validity and returns ha calculated on the WGS84 ellipsoid. The 55–74° E, 37–46° N envelope and 0.01–10,000 ha bounds are interface limits. No cadastral or national boundary check is performed.
-- POST /compare takes points, season (October start year as a string), water (seasonal m³/ha), budget (whole-field UZS) and salinity (root-zone ECe in dS/m or null). Returns ha and two sample crops with water minimum, salinity limit, reasons, missing evidence flag, suitability, affordability, yield (tonnes per ha), price (UZS/t), cost (UZS/ha) and cash (whole-field UZS).
+- POST /compare takes points, season (October start year as a string), water (seasonal m³/ha), budget (whole-field UZS) and salinity (root-zone ECe in dS/m or null). Returns ha and each selected ready crop with water minimum, salinity limit, reasons, missing evidence flag, suitability, affordability, yield (tonnes per ha), price (UZS/t), cost (UZS/ha), cash (whole-field UZS), expected revenue, gross margin and downside yield/revenue loss. The browser demo currently covers wheat, barley, onion and potato with explicitly fictional values.
 - [Browser](web/README.md) computes scenario revenue, gross margin and differences from budget in whole-field UZS for immediate comparison. Demo assumptions are isolated in prototype.py and web/app.js. Replace with validated shared model functions in M4–M7.
 
 POST /field-data collects or reuses soil and weather for the submitted polygon and season. It saves a portable field-report.json under environmental_data/fields/<field_id>/ and returns coverage status and display values. POST /field-export combines the cached data with the submitted planning inputs. Use only non-sensitive example data. Run [tests](../../tests/README.md) before changes.
@@ -56,3 +56,18 @@ The `samples` member of a painted overlay contains its width, height and
 `float32_deflate`, the base64-encoded zlib stream of the row-major little-endian
 float32 display grid. Missing and clipped pixels are NaN. The map reads this
 grid for tooltips, including values within the same color range.
+
+### Seasonal environmental downloads
+
+**Download field data** also saves surface.json with daily ERA5-Land soil
+moisture at 0–7 and 7–28 cm (m³/m³), ERA5 shortwave radiation (MJ/m² per
+day), the archive query, coordinates, point elevation (m) and valid-day
+counts. These are regional model estimates. See the
+[Open-Meteo archive documentation](https://open-meteo.com/en/docs/historical-weather-api).
+The collector searches each elapsed month of the selected October–June season
+for one usable Sentinel-2 scene. Downloaded field rasters supply NDVI, EVI,
+SAVI and NDMI. Older three-band rasters retain their original bands.
+sentinel2.json identifies missing months and records dated field means.
+Retrying reuses saved rasters. Both JSON sources appear in the portable report.
+Soil salinity, available NPK and irrigation deliveries require independent
+field or farm records. The new series are contextual inputs.
