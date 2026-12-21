@@ -927,5 +927,6 @@ dialog::backdrop {
   margin: 0;
 }
 #map img.leaflet-image-layer {
+  color-scheme: only light;
   image-rendering: pixelated;
 }
