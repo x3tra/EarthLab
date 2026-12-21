@@ -25,6 +25,23 @@ downloads include SAVI with L = 0.5. Older three-band downloads supply their
 available indices. Drops prompt checks of crop stage, harvest or irrigation
 records. These observations have no locally validated crop suitability weights.
 
+## Environmental factor inventory
+
+The JSON `factor_context` array reports the full analysis surface:
+soil pH, texture, salinity, NPK, air temperature, precipitation, soil moisture,
+irrigation availability, solar radiation, elevation, slope, NDVI, EVI, SAVI,
+NDMI, LST, actual evapotranspiration and land cover. Every entry names direct,
+indirect or availability influence and whether the observation is available.
+
+This inventory is contextual. Only soil pH, active-season temperature and
+seasonal water supply are currently included in the crop index. Texture is
+reported from SoilGrids particle fractions. A reviewed crop texture list adds
+a soft 100/50 fit, but it is not a hard biological exclusion. A measured
+saturated-paste ECe adds a crop-specific threshold fit. A known non-cropland
+class scores zero. Missing field ECe, NPK, slope, LST and MOD16 actual
+evapotranspiration remain explicitly missing instead of being inferred from
+pH or other proxies.
+
 ## What-if sensitivity
 
 `POST /suitability` accepts an optional `scenario` object with `factor` and
@@ -54,3 +71,9 @@ gross supply to estimated crop evapotranspiration. Each crop card shows the
 demand in millimetres or identifies the reference-range fallback. The JSON
 field estimated_demand_mm is null for that fallback. Temperature scenarios
 also change the radiation-based demand. See the [worked pilot calculation](../../../SCIENCE.md#radiation-based-crop-water-score).
+
+The planner defaults to ranking a rain-only scenario when irrigation is
+unknown. The checkbox beside irrigation disables this assumption. A supplied
+irrigation value always takes precedence. API clients opt in with rain_only.
+The JSON records assumed_rain_only for this case. Scenario cards reorder by
+the recalculated score with alphabetical ties.

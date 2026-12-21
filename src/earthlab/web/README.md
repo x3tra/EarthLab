@@ -15,6 +15,9 @@
 3. Select **Analyze field** for a historical comparison. Open **Conditions & sources**
    to inspect reference values. **Download analysis** exports the scored JSON.
    Budget and salinity are optional records. Sample economics are isolated.
+   The fictional economics view shows ready wheat, barley, onion and potato rows
+   with variable cost, sale price, expected revenue, gross margin or loss, and
+   downside yield/revenue losses. These values do not replace local evidence.
 4. **Save** keeps a named plan in this browser. **Open pilot example** loads
    the bundled Urgench case on demand. It can be analyzed immediately.
 

@@ -18,6 +18,12 @@ def pilot():
     return json.loads(prototype.EXAMPLE.read_text())
 
 
+def test_api_reports_served_revision():
+    response = client.get("/api/version")
+    assert response.status_code == 200
+    assert response.json()["revision"]
+
+
 def test_catalog_completeness():
     options = client.get("/crop-options").json()
     assert {item["crop"] for item in options} == set(RULES) == prototype.CROP_NAMES
@@ -72,14 +78,20 @@ def test_pilot_no_sample_leakage():
     result = client.post("/suitability", json=plan).json()
     assert result["irrigation_m3_ha"] is None
     assert [(r["crop"], r["score"]) for r in result["crops"]] == [
-        ("Barley", 60),
         ("Wheat", 50.1),
+        ("Barley", 50),
         ("Onion", 46.2),
         ("Potato", 34.8),
     ]
-    barley = result["crops"][0]
+    barley = next(row for row in result["crops"] if row["crop"] == "Barley")
     assert barley["rain_mm"] == 66.4 and barley["gap_mm"] == [391.0, 391.0]
-    assert barley["limiting"] == ["Soil pH"]
+    assert barley["limiting"] == ["Soil texture"]
+    assert barley["economics"]["fictional"]
+    assert barley["economics"]["tonnes_ha"] == 4
+    assert barley["economics"]["price_uzs_t"] == 2900000
+    assert barley["economics"]["cost_uzs_ha"] == 8000000
+    assert barley["economics"]["yield_loss_field"] > 0
+    assert barley["economics"]["revenue_loss_uzs"] > 0
     for selected in [[], ["Cotton"], ["Wheat", "Wheat"], ["Unknown"]]:
         assert (
             client.post(
@@ -105,9 +117,14 @@ def test_what_if_combines_factors_and_rejects_duplicates():
     result = client.post("/suitability", json=plan | {"scenario": scenario})
     assert result.status_code == 200
     row = result.json()["scenario"]["crops"][0]
-    assert row["score"] == 66
-    assert row["score_delta"] == 6
-    assert row["factors"] == {"Soil pH": 100, "Temperature": 66}
+    assert row["score"] == 50
+    assert row["score_delta"] == 0
+    assert row["factors"] == {
+        "Soil pH": 100,
+        "Temperature": 66,
+        "Soil texture": 50,
+        "Land cover": 100,
+    }
     assert row["satellite"] and all("scenario_value" in item for item in row["satellite"])
     duplicate = {"adjustments": [ph, ph]}
     assert client.post("/suitability", json=plan | {"scenario": duplicate}).status_code == 422
@@ -140,8 +157,8 @@ def test_what_if_compares_against_unchanged_baseline():
                 baseline["crops"][0]["mean_active_c"] - 5
             )
         elif factor == "irrigation":
-            assert row["limiting"] == ["Soil pH"]
-            assert row["score_delta"] == 45.5
+            assert row["limiting"] == ["Soil texture"]
+            assert row["score_delta"] == 35.5
         else:
             assert row["score_delta"] == 0
             assert row["satellite"]
@@ -225,6 +242,83 @@ def test_satellite_advice_respects_sensor_cycle_and_missing_values(pilot):
     assert readings["NDMI"]["value"] == 0 and readings["NDMI"]["change"] is None
     assert any("SAVI decreased" in text for text in row["observation_advice"])
     assert row["score"] == 34.8
+
+
+def test_environmental_factor_context_lists_all_available_and_missing_inputs(pilot):
+    row = analyze(pilot, ["Barley"], 0)["crops"][0]
+    report = analyze(pilot, ["Barley"], 0)
+    factors = {item["key"]: item for item in report["factor_context"]}
+    assert set(factors) >= {
+        "Soil pH",
+        "Soil texture",
+        "Soil salinity",
+        "NPK",
+        "Air temperature",
+        "Precipitation",
+        "Soil moisture",
+        "Water availability",
+        "Solar radiation",
+        "Elevation",
+        "Slope",
+        "NDVI",
+        "EVI",
+        "SAVI",
+        "NDMI",
+        "LST",
+        "Actual evapotranspiration",
+        "Land cover",
+    }
+    assert factors["Soil pH"]["status"] == "Available"
+    assert factors["Soil texture"]["status"] == "Available"
+    assert factors["Soil texture"]["value"] in {"clay", "clay loam", "loam", "loamy sand",
+                                               "sandy clay", "sandy clay loam", "sandy loam",
+                                               "silt", "silt loam"}
+    assert factors["Soil salinity"]["status"] == "Missing"
+    assert factors["NPK"]["status"] == "Missing"
+    assert factors["Water availability"]["status"] == "Available"
+    assert factors["Slope"]["status"] == "Missing"
+    assert factors["LST"]["status"] == "Missing"
+
+
+def test_texture_salinity_and_land_cover_affect_the_index(pilot):
+    pilot["land_cover"] = "Cropland"
+    row = analyze(pilot, ["Barley"], 0)["crops"][0]
+    assert row["direct_factor_evidence"]["Soil texture"]["field"]
+    assert row["factors"]["Soil texture"] in {50, 100}
+    assert row["factors"]["Land cover"] == 100
+
+    pilot["salinity_ece_ds_m"] = 8
+    row = analyze(pilot, ["Barley"], 0)["crops"][0]
+    assert row["factors"]["Soil salinity"] == 100
+
+    pilot["salinity_ece_ds_m"] = 16
+    row = analyze(pilot, ["Barley"], 0)["crops"][0]
+    assert row["factors"]["Soil salinity"] == 0
+    assert "Soil salinity" in row["limiting"]
+
+    pilot["land_cover"] = "Snow and ice"
+    row = analyze(pilot, ["Barley"], 0)["crops"][0]
+    assert row["factors"]["Land cover"] == 0
+
+
+def test_all_new_what_if_factors_validate_and_recalculate():
+    plan = client.get("/demo").json() | {"selected_crops": ["Barley"]}
+    scenario = {
+        "adjustments": [
+            {"factor": "texture", "value": 75},
+            {"factor": "salinity", "value": 8},
+            {"factor": "land_cover", "value": 1},
+            {"factor": "soil_moisture", "value": 0.25},
+            {"factor": "precipitation", "value": 200},
+            {"factor": "radiation", "value": -5},
+            {"factor": "elevation", "value": 100},
+        ]
+    }
+    response = client.post("/suitability", json=plan | {"scenario": scenario})
+    assert response.status_code == 200
+    row = response.json()["scenario"]["crops"][0]
+    assert row["factors"]["Soil texture"] == 75
+    assert row["factors"]["Land cover"] == 100
 
 
 def test_radiation_changes_water_score_and_partial_series_falls_back(pilot):
