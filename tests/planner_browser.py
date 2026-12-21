@@ -168,6 +168,18 @@ def exercise(page, width):
     expect(loc("#fieldMapStatus")).to_contain_text("pH fit only")
     expect(loc("#fieldMapLegend")).to_be_visible()
     expect(loc("#map img.leaflet-image-layer")).to_have_count(1)
+    expect(loc("#fieldMapStatus")).to_contain_text("Hover or tap")
+    map_element = loc("#map")
+    center = page.evaluate("map.latLngToContainerPoint([41.560, 60.500])")
+    map_element.hover(position=center)
+    expect(loc(".leaflet-tooltip")).to_have_text("Wheat · 53.3/100")
+    loc("#fieldMapLayer").hover()
+    expect(loc(".leaflet-tooltip")).to_have_count(0)
+    if width < 900:
+        map_element.tap(position=center)
+    else:
+        map_element.click(position=center)
+    expect(loc(".leaflet-tooltip")).to_have_text("Wheat · 53.3/100")
     page.select_option("#fieldMapLayer", "Barley")
     expect(loc("#map img.leaflet-image-layer")).to_have_attribute(
         "alt", "Barley field zones"
@@ -180,7 +192,9 @@ def exercise(page, width):
     page.select_option("#fieldMapLayer", "EVI")
     expect(loc("#fieldMapMonth")).to_be_visible()
     if loc("#fieldMapMonth option").filter(has_text="saved").count():
-        expect(loc("#fieldMapStatus")).to_contain_text("Sentinel-2 ·")
+        expect(loc("#fieldMapStatus")).to_contain_text("Hover or tap")
+        map_element.hover(position=center)
+        expect(loc(".leaflet-tooltip")).to_contain_text("EVI ·")
     else:
         expect(loc("#fieldMapDownload")).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth") <= width

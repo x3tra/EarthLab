@@ -74,3 +74,6 @@ crop cycle** to include water supply. Enter 0 for a rain-only score, or leave
 the input blank for a pH-and-temperature score with a separate rain-only gap.
 The map displays the temperature and water factors used for the whole field.
 Where the crop cycle lacks weather coverage, select its pH layer.
+
+Hover over a colored zone, or tap it on a touchscreen, to read the crop
+score or vegetation index at that location. Transparent cells have no value.

@@ -97,6 +97,8 @@ const streets = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 })
 const overlay = L.layerGroup().addTo(map)
 const qualityOverlay = L.layerGroup().addTo(map)
+const qualityTooltip = L.tooltip({direction: 'top', offset: [0, -12]})
+let qualitySamples = null
 let mapTask = null
 let mapVersion = 0
 let field = {points: []},
@@ -241,8 +243,13 @@ function paint() {
     : 'Tap at least 3 field corners'
 }
 
-function clearMapLayer() {
+function removeMapLayer() {
+  qualitySamples = null
+  qualityTooltip.remove()
   qualityOverlay.clearLayers()
+}
+function clearMapLayer() {
+  removeMapLayer()
   $('fieldMapLegend').hidden = true
   paint()
 }
@@ -251,8 +258,41 @@ function closeFieldMap() {
   mapTask = null
   $('fieldMap').hidden = true
   $('openFieldMap').setAttribute('aria-expanded', 'false')
-  qualityOverlay.clearLayers()
+  removeMapLayer()
 }
+async function loadMapSamples(data, layer, vegetation, version) {
+  const {width, height, float32_deflate: encoded} = data.samples
+  const bytes = Uint8Array.from(atob(encoded), char => char.charCodeAt(0))
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'))
+  const values = new DataView(await new Response(stream).arrayBuffer())
+  if (version !== mapVersion) return
+  const project = point => map.options.crs.project(L.latLng(point))
+  const [southwest, northeast] = data.bounds.map(project)
+  qualitySamples = {width, height, values, southwest, northeast, layer, vegetation}
+}
+function showMapValue(event) {
+  if (!qualitySamples || drawing) return
+  const {width, height, values, southwest, northeast, layer, vegetation} = qualitySamples
+  const {x, y} = map.options.crs.project(event.latlng)
+  const col = Math.floor(width * (x - southwest.x) / (northeast.x - southwest.x))
+  const row = Math.floor(height * (northeast.y - y) / (northeast.y - southwest.y))
+  const value = col >= 0 && col < width && row >= 0 && row < height
+    ? values.getFloat32(4 * (row * width + col), true)
+    : NaN
+  if (!Number.isFinite(value)) {
+    qualityTooltip.remove()
+    return
+  }
+  const label = document.createElement('span')
+  label.textContent = vegetation
+    ? `${layer} · ${value.toFixed(3)}`
+    : `${layer} · ${value.toFixed(1)}/100`
+  qualityTooltip.setLatLng(event.latlng).setContent(label).addTo(map)
+}
+map.on('mousemove click', showMapValue)
+map.on('zoomstart dragstart', () => qualityTooltip.remove())
+$('map').addEventListener('mouseleave', () => qualityTooltip.remove())
+
 function updateMapMonths(preferred) {
   const select = $('fieldMapMonth')
   select.replaceChildren(...mapTask.months.map(month => {
@@ -329,6 +369,10 @@ async function refreshFieldMap() {
       $('fieldMapLow').textContent = vegetation ? '−1 · Lower index' : '0 · Lower suitability'
       $('fieldMapHigh').textContent = vegetation ? '+1 · Higher index' : '100 · Higher suitability'
       $('fieldMapLegend').hidden = false
+      if (data.samples && typeof DecompressionStream !== 'undefined') {
+        await loadMapSamples(data, layer, vegetation, version)
+        if (version !== mapVersion) return
+      }
     }
     let basis = vegetation
       ? `Sentinel-2 · ${data.date?.slice(0, 10) || month} · 20 m. Higher values indicate a higher index.`
@@ -341,7 +385,7 @@ async function refreshFieldMap() {
       basis = `Combined historical score. Temperature fit ${data.factors.Temperature}/100. ${water} Temperature and water apply across the field. Soil pH varies by mapped cell.`
     }
     const range = data.image ? ` Field values ${data.min} to ${data.max}. ${fmt(Math.round(data.coverage * 100))}% coverage.` : ' No usable pixels inside the field.'
-    status.textContent = basis + range
+    status.textContent = basis + range + (qualitySamples ? ' Hover or tap a zone to see its value.' : '')
   } catch (e) {
     if (version === mapVersion) status.textContent = e.message
   }
