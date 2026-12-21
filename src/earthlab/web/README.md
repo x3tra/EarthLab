@@ -77,3 +77,5 @@ Where the crop cycle lacks weather coverage, select its pH layer.
 
 Hover over a colored zone, or tap it on a touchscreen, to read the crop
 score or vegetation index at that location. Transparent cells have no value.
+Valid map cells use solid palette colors at every zoom. Transparent cells
+allow the basemap to show through where data is missing.

@@ -6,7 +6,9 @@ repository root. Google Chrome is required. Map tiles are mocked so the interact
 """
 
 import os
+from io import BytesIO
 
+from PIL import Image
 from playwright.sync_api import expect, sync_playwright
 
 
@@ -180,6 +182,14 @@ def exercise(page, width):
     else:
         map_element.click(position=center)
     expect(loc(".leaflet-tooltip")).to_have_text("Wheat · 53.3/100")
+    zoom = page.evaluate("map.getZoom()")
+    for level in (zoom - 1, zoom):
+        page.evaluate("level => map.setZoom(level, {animate: false})", level)
+        point = page.evaluate("map.latLngToContainerPoint([41.560, 60.500])")
+        with Image.open(BytesIO(map_element.screenshot(scale="css"))) as screenshot:
+            assert screenshot.convert("RGB").getpixel(
+                (round(point["x"]), round(point["y"]))
+            ) == (245, 204, 104)
     page.select_option("#fieldMapLayer", "Barley")
     expect(loc("#map img.leaflet-image-layer")).to_have_attribute(
         "alt", "Barley field zones"

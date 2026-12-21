@@ -53,7 +53,7 @@ def test_overlay_clips_polygon_and_makes_missing_cells_transparent():
     image = base64.b64decode(result["image"].split(",")[1])
     with MemoryFile(image) as mem, mem.open() as png:
         alpha = png.read(4)
-        assert alpha[-2, 2] > 0
+        assert alpha[-2, 2] == 255
         assert alpha[2, -2] == 0
         assert alpha[-2, -2] == 0
 

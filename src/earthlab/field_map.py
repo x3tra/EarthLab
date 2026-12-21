@@ -98,7 +98,8 @@ def overlay(boundary, source, low, high):
     )
     rgba = np.zeros((*pixels.shape, 4), dtype="uint8")
     rgba[valid, :3] = rgb[classes]
-    rgba[valid, 3] = 220
+    # Keep valid colors independent of the basemap and its zoom-dependent tiles.
+    rgba[valid, 3] = 255
     with MemoryFile() as mem:
         with mem.open(
             driver="PNG",
