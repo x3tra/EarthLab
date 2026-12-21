@@ -682,9 +682,20 @@ def map_layer(
                 baseline_direct, _ = direct_field_factors(
                     layer, field_report, {}
                 )
+                baseline_direct = {
+                    name: value
+                    for name, value in baseline_direct.items()
+                    if name != "Soil texture"
+                }
                 adjusted_direct, _ = direct_field_factors(
                     layer, field_report, {}, adjustments
                 )
+                if "texture" not in adjustments:
+                    adjusted_direct = {
+                        name: value
+                        for name, value in adjusted_direct.items()
+                        if name != "Soil texture"
+                    }
                 baseline_ceiling = min(
                     100 * min(factors.values()),
                     100 * min(baseline_direct.values())
@@ -720,10 +731,16 @@ def map_layer(
                     if adjusted_direct
                     else 100,
                 )
+                factor_metadata = {
+                    name: round(value * 100, 1)
+                    for name, value in factors.items()
+                }
+                factor_metadata.update({
+                    name: round(value * 100, 1)
+                    for name, value in adjusted_direct.items()
+                })
                 metadata = {
-                    "factors": {
-                        name: round(value * 100, 1) for name, value in factors.items()
-                    },
+                    "factors": factor_metadata,
                     "irrigation_m3_ha": adjusted_water,
                     "rain_mm": details["rain_mm"],
                     "water_gap_mm": details["gap_mm"],

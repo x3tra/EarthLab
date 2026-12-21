@@ -249,7 +249,7 @@ def exercise(page, width):
     loc("#fieldMapView").select_option("values")
     expect_scenario_layout(map_scenario)
     map_element.hover(position=center)
-    expect(loc(".leaflet-tooltip")).to_contain_text("14.5 → 50.0")
+    expect(loc(".leaflet-tooltip")).to_contain_text("14.5 → 60.0")
     map_scenario.get_by_role("button", name="Reset scenario").click()
     expect(loc("#fieldMapStatus")).to_contain_text("Water fit 14.5/100")
     page.fill("#water", "")

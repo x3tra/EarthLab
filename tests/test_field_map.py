@@ -141,12 +141,12 @@ def test_combined_map_matches_climate_screen_and_distinguishes_unknown_water():
     irrigated = CLIENT.get(url, params={**params, "irrigation_m3_ha": 4000}).json()
 
     assert unknown["irrigation_m3_ha"] is None
-    assert unknown["factors"] == {"Temperature": 63.5}
+    assert unknown["factors"] == {"Temperature": 63.5, "Land cover": 100}
     assert unknown["water_gap_mm"] == [391.0, 391.0]
     assert rain_only["factors"]["Water"] == 14.5
     assert rain_only["max"] == pytest.approx(100 * 66.4 / 457.4, abs=0.01)
     assert irrigated["factors"]["Water"] == 100
-    assert irrigated["max"] == unknown["max"] == 50
+    assert irrigated["max"] == unknown["max"] == 60
     assert ph["max"] == 60
     assert all(
         row["coverage"] == ph["coverage"] for row in (unknown, rain_only, irrigated)
@@ -192,7 +192,7 @@ def test_combined_map_scenario_accepts_multiple_compatible_factors():
     result = CLIENT.get(url, params=params | {"mode": "combined"}).json()
     assert result["scenario"]["input"] == group
     assert result["factors"]["Temperature"] == 66
-    assert result["scenario"]["change"]["min"] == 0
+    assert result["scenario"]["change"]["min"] == 6
     assert CLIENT.get(url, params=params).status_code == 422
 
 

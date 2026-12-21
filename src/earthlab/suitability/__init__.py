@@ -368,7 +368,12 @@ def direct_field_factors(crop, report, profile, adjustments=None):
     if "land_cover" in adjustments:
         land_cover = "Cropland" if adjustments["land_cover"] >= 0.5 else "Non-cropland"
     if land_cover:
-        unavailable = "cropland" not in str(land_cover).lower()
+        lower_land_cover = str(land_cover).lower()
+        unavailable = (
+            "non-cropland" in lower_land_cover
+            or "not cropland" in lower_land_cover
+            or lower_land_cover not in {"cropland", "cultivated", "cultivated land"}
+        )
         values["Land cover"] = 0.0 if unavailable else 1.0
         evidence["Land cover"] = {"field": land_cover}
     return values, evidence
