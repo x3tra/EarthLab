@@ -187,6 +187,70 @@ def evaluate(crop, year, ph, weather, water):
     }
 
 
+def satellite_guidance(report, start, end):
+    """Compare dated observations within each sensor and assumed crop window."""
+    series = []
+    for key, source in (
+        ("sentinel2", "Sentinel-2 field pixels"),
+        ("vegetation", "MODIS 250 m point"),
+    ):
+        rows = (report.get(key) or {}).get("observations", [])
+        for index in ("ndvi", "evi", "ndmi", "savi"):
+            samples = []
+            for row in rows:
+                day = (row.get("date") or "")[:10]
+                value = row.get("means", row).get(index)
+                if (
+                    start.isoformat() <= day <= end.isoformat()
+                    and type(value) in (int, float)
+                    and isfinite(value)
+                ):
+                    samples.append((day, value))
+            if samples:
+                samples.sort()
+                day, latest = samples[-1]
+                previous = samples[-2] if len(samples) > 1 else None
+                series.append(
+                    {
+                        "source": source,
+                        "index": index.upper(),
+                        "date": day,
+                        "value": round(latest, 3),
+                        "count": len(samples),
+                        "previous_date": previous[0] if previous else None,
+                        "change": round(latest - previous[1], 3) if previous else None,
+                    }
+                )
+    return series
+
+
+def observation_advice(series):
+    if not series:
+        return [
+            "Download a Sentinel-2 scene within this crop cycle to review vegetation conditions."
+        ]
+    advice = []
+    for source in dict.fromkeys(item["source"] for item in series):
+        readings = [item for item in series if item["source"] == source]
+        falling = [
+            item["index"]
+            for item in readings
+            if item["change"] is not None and item["change"] < 0
+        ]
+        greenness = [name for name in falling if name in ("NDVI", "EVI", "SAVI")]
+        if greenness:
+            advice.append(
+                f"{source}: {', '.join(greenness)} decreased since the preceding valid observation for each index. Check growth stage and harvest dates for the crop actually present."
+            )
+        if "NDMI" in falling:
+            advice.append(
+                f"{source}: NDMI decreased. Compare these dates with crop stage and irrigation records before interpreting moisture conditions."
+            )
+    return advice or [
+        "Compare the available observations with planting and harvest dates for the crop actually grown."
+    ]
+
+
 def analyze(report, crops, water=None):
     """Return a field-specific comparison without reading any sample inputs."""
     if water is not None and (
@@ -206,6 +270,9 @@ def analyze(report, crops, water=None):
     if any(gaps(RULES.get(name, {})) for name in crops):
         raise ValueError("Select only ready crops.")
     rows = [evaluate(name, year, profile, weather, water) for name in crops]
+    for row in rows:
+        row["satellite"] = satellite_guidance(report, row["start"], row["end"])
+        row["observation_advice"] = observation_advice(row["satellite"])
     rows.sort(key=lambda row: (row["score"] is None, -(row["score"] or 0), row["crop"]))
     return {
         "schema": "earthlab.suitability.v1",

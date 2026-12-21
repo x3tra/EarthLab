@@ -882,6 +882,24 @@ function renderAnalysis(report) {
       <p>ERA5 rain · ${row.rain_mm ?? 'Unknown'} mm. Approximate seasonal need · ${row.need_mm.join('–')} mm. Water score uses the lower requirement.</p>
       ${Object.entries(row.sources).map(([label,url]) => `<a href="${url}" target="_blank" rel="noopener">${label} ↗</a>`).join(' ')}
       </details>`
+    const readings = row.satellite || []
+    const evidence = document.createElement('details')
+    const heading = document.createElement('summary')
+    heading.textContent = 'Satellite observations during the assumed crop cycle'
+    evidence.append(heading)
+    for (const reading of readings) {
+      const observation = document.createElement('p')
+      const change = reading.change == null ? 'One observation' :
+        `Change since ${reading.previous_date}: ${reading.change > 0 ? '+' : ''}${reading.change.toFixed(3)}`
+      observation.textContent = `${reading.index} · ${reading.source} · ${reading.date}: ${reading.value.toFixed(3)}. ${change}.`
+      evidence.append(observation)
+    }
+    for (const message of row.observation_advice || []) {
+      const advice = document.createElement('p')
+      advice.textContent = message
+      card.append(advice)
+    }
+    if (readings.length) card.append(evidence)
     $('ranking').append(card)
   }
   $('exportAnalysis').onclick = () => downloadJSON(report, 'earthlab-suitability.json')

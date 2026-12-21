@@ -15,6 +15,12 @@ MODIS = "https://modis.ornl.gov/rst/api/v1/MOD13Q1/subset"
 INDEX_NAMES = ("NDVI", "EVI", "NDMI")
 
 
+def savi(nir, red):
+    """Soil-adjusted vegetation index with soil adjustment L = 0.5."""
+    value = 1.5 * (nir - red) / (nir + red + 0.5)
+    return np.where(np.abs(value) <= 1, value, np.nan)
+
+
 def indices(bands, valid):
     n, r, b, s = (bands[key] for key in ("nir", "red", "blue", "swir16"))
     result = {}
