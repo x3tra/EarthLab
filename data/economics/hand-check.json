@@ -1,0 +1,445 @@
+{
+  "region": "Urgench (fictional example)",
+  "start": "2024-10-01",
+  "end": "2025-06-30",
+  "area_ha": 2,
+  "budget_uzs": 12000000,
+  "crops": {
+    "wheat": {
+      "screening": "suitable",
+      "scenarios": {
+        "downside": {
+          "costs": [
+            {
+              "category": "labour",
+              "uzs_ha": 1500000,
+              "cash": false,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "seed",
+              "uzs_ha": 1500000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "fertilizer",
+              "uzs_ha": 1500000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "irrigation",
+              "uzs_ha": 1500000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "machinery",
+              "uzs_ha": 1500000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "harvest",
+              "uzs_ha": 1500000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "transport",
+              "uzs_ha": 1500000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            }
+          ],
+          "sales": [
+            {
+              "sold_t_ha": 4,
+              "uzs_t": 2000000,
+              "date": "2025-06-30",
+              "source": "Synthetic four tonnes sold at the scenario price"
+            }
+          ],
+          "all_variable_costs_covered": true,
+          "all_cash_payments_covered": true,
+          "all_fixed_costs_covered": false
+        },
+        "central": {
+          "costs": [
+            {
+              "category": "labour",
+              "uzs_ha": 1500000,
+              "cash": false,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "seed",
+              "uzs_ha": 1500000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "fertilizer",
+              "uzs_ha": 1500000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "irrigation",
+              "uzs_ha": 1500000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "machinery",
+              "uzs_ha": 1500000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "harvest",
+              "uzs_ha": 1500000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "transport",
+              "uzs_ha": 1500000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            }
+          ],
+          "sales": [
+            {
+              "sold_t_ha": 4,
+              "uzs_t": 4000000,
+              "date": "2025-06-30",
+              "source": "Synthetic four tonnes sold at the scenario price"
+            }
+          ],
+          "all_variable_costs_covered": true,
+          "all_cash_payments_covered": true,
+          "all_fixed_costs_covered": false
+        },
+        "upside": {
+          "costs": [
+            {
+              "category": "labour",
+              "uzs_ha": 1500000,
+              "cash": false,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "seed",
+              "uzs_ha": 1500000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "fertilizer",
+              "uzs_ha": 1500000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "irrigation",
+              "uzs_ha": 1500000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "machinery",
+              "uzs_ha": 1500000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "harvest",
+              "uzs_ha": 1500000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "transport",
+              "uzs_ha": 1500000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            }
+          ],
+          "sales": [
+            {
+              "sold_t_ha": 4,
+              "uzs_t": 5000000,
+              "date": "2025-06-30",
+              "source": "Synthetic four tonnes sold at the scenario price"
+            }
+          ],
+          "all_variable_costs_covered": true,
+          "all_cash_payments_covered": true,
+          "all_fixed_costs_covered": false
+        }
+      }
+    },
+    "barley": {
+      "screening": "suitable",
+      "scenarios": {
+        "downside": {
+          "costs": [
+            {
+              "category": "labour",
+              "uzs_ha": 1000000,
+              "cash": false,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "seed",
+              "uzs_ha": 1000000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "fertilizer",
+              "uzs_ha": 1000000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "irrigation",
+              "uzs_ha": 1000000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "machinery",
+              "uzs_ha": 1000000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "harvest",
+              "uzs_ha": 1000000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "transport",
+              "uzs_ha": 1000000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            }
+          ],
+          "sales": [
+            {
+              "sold_t_ha": 4,
+              "uzs_t": 1500000,
+              "date": "2025-06-30",
+              "source": "Synthetic four tonnes sold at the scenario price"
+            }
+          ],
+          "all_variable_costs_covered": true,
+          "all_cash_payments_covered": true,
+          "all_fixed_costs_covered": false
+        },
+        "central": {
+          "costs": [
+            {
+              "category": "labour",
+              "uzs_ha": 1000000,
+              "cash": false,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "seed",
+              "uzs_ha": 1000000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "fertilizer",
+              "uzs_ha": 1000000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "irrigation",
+              "uzs_ha": 1000000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "machinery",
+              "uzs_ha": 1000000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "harvest",
+              "uzs_ha": 1000000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "transport",
+              "uzs_ha": 1000000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            }
+          ],
+          "sales": [
+            {
+              "sold_t_ha": 4,
+              "uzs_t": 3000000,
+              "date": "2025-06-30",
+              "source": "Synthetic four tonnes sold at the scenario price"
+            }
+          ],
+          "all_variable_costs_covered": true,
+          "all_cash_payments_covered": true,
+          "all_fixed_costs_covered": false
+        },
+        "upside": {
+          "costs": [
+            {
+              "category": "labour",
+              "uzs_ha": 1000000,
+              "cash": false,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "seed",
+              "uzs_ha": 1000000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "fertilizer",
+              "uzs_ha": 1000000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "irrigation",
+              "uzs_ha": 1000000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "machinery",
+              "uzs_ha": 1000000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "harvest",
+              "uzs_ha": 1000000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            },
+            {
+              "category": "transport",
+              "uzs_ha": 1000000,
+              "cash": true,
+              "fixed": false,
+              "date": "2024-10-01",
+              "source": "Synthetic equal cost per category, hand check"
+            }
+          ],
+          "sales": [
+            {
+              "sold_t_ha": 4,
+              "uzs_t": 3500000,
+              "date": "2025-06-30",
+              "source": "Synthetic four tonnes sold at the scenario price"
+            }
+          ],
+          "all_variable_costs_covered": true,
+          "all_cash_payments_covered": true,
+          "all_fixed_costs_covered": false
+        }
+      }
+    }
+  }
+}
