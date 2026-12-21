@@ -142,9 +142,9 @@ def test_combined_map_matches_climate_screen_and_distinguishes_unknown_water():
 
     assert unknown["irrigation_m3_ha"] is None
     assert unknown["factors"] == {"Temperature": 63.5}
-    assert unknown["water_gap_mm"] == [383.6, 583.6]
-    assert rain_only["factors"]["Water"] == 14.8
-    assert rain_only["max"] == pytest.approx(14.756, abs=0.01)
+    assert unknown["water_gap_mm"] == [391.0, 391.0]
+    assert rain_only["factors"]["Water"] == 14.5
+    assert rain_only["max"] == pytest.approx(100 * 66.4 / 457.4, abs=0.01)
     assert irrigated["factors"]["Water"] == 100
     assert irrigated["max"] == unknown["max"] == ph["max"]
     assert all(
@@ -178,7 +178,7 @@ def test_map_what_if_uses_the_same_scale_and_baseline():
         url, params=params | {"scenario_factor": "temperature", "scenario_value": -10}
     ).json()
     assert cold["factors"]["Temperature"] < baseline["factors"]["Temperature"]
-    assert cold["factors"]["Water"] == baseline["factors"]["Water"]
+    assert cold["factors"]["Water"] > baseline["factors"]["Water"]
 
 
 def test_combined_map_scenario_accepts_multiple_compatible_factors():

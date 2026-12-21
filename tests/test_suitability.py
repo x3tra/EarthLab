@@ -78,7 +78,7 @@ def test_pilot_no_sample_leakage():
         ("Potato", 34.8),
     ]
     barley = result["crops"][0]
-    assert barley["rain_mm"] == 66.4 and barley["gap_mm"] == [383.6, 583.6]
+    assert barley["rain_mm"] == 66.4 and barley["gap_mm"] == [391.0, 391.0]
     assert barley["limiting"] == ["Soil pH"]
     for selected in [[], ["Cotton"], ["Wheat", "Wheat"], ["Unknown"]]:
         assert (
@@ -91,9 +91,9 @@ def test_pilot_no_sample_leakage():
 
 def test_zero_and_exact_irrigation(pilot):
     dry = analyze(pilot, ["Barley"], 0)["crops"][0]
-    assert dry["score"] == 14.8 and dry["limiting"] == ["Water"]
-    wet = analyze(pilot, ["Barley"], 3836)["crops"][0]
-    assert wet["factors"]["Water"] == 100 and wet["gap_mm"] == [0, 200]
+    assert dry["score"] == 14.5 and dry["limiting"] == ["Water"]
+    wet = analyze(pilot, ["Barley"], 3911)["crops"][0]
+    assert wet["factors"]["Water"] == 100 and wet["gap_mm"] == [0, 0]
 
 
 def test_what_if_combines_factors_and_rejects_duplicates():
@@ -141,7 +141,7 @@ def test_what_if_compares_against_unchanged_baseline():
             )
         elif factor == "irrigation":
             assert row["limiting"] == ["Soil pH"]
-            assert row["score_delta"] == 45.2
+            assert row["score_delta"] == 45.5
         else:
             assert row["score_delta"] == 0
             assert row["satellite"]
@@ -225,3 +225,28 @@ def test_satellite_advice_respects_sensor_cycle_and_missing_values(pilot):
     assert readings["NDMI"]["value"] == 0 and readings["NDMI"]["change"] is None
     assert any("SAVI decreased" in text for text in row["observation_advice"])
     assert row["score"] == 34.8
+
+
+def test_radiation_changes_water_score_and_partial_series_falls_back(pilot):
+    from earthlab.suitability.demand import RADIATION
+
+    dates = pilot["weather"]["data"]["daily"]["time"]
+    pilot["surface"] = {
+        "daily_units": {RADIATION: "MJ/m²"},
+        "daily": {"time": dates, RADIATION: [15] * len(dates)},
+    }
+    row = analyze(pilot, ["Barley"], 0)["crops"][0]
+    assert row["estimated_demand_mm"] > 0
+    assert row["score"] == pytest.approx(100 * 66.4 / row["estimated_demand_mm"], abs=0.06)
+    pilot["surface"]["daily"][RADIATION][20] = None
+    legacy = analyze(pilot, ["Barley"], 0)["crops"][0]
+    assert legacy["estimated_demand_mm"] is None and legacy["score"] == 14.8
+
+
+def test_one_day_radiation_water_units():
+    from earthlab.suitability.demand import crop_demand
+
+    day = date(2024, 4, 1)
+    # The midpoint of the dry onion curve is mid-season (Kc = 1.05).
+    expected = 0.0135 * 0.408 * 20 * (20 + 17.8) * 1.05
+    assert crop_demand("Onion", [day], {day: 20}, {day: (20, 0)}, 0) == pytest.approx(expected)

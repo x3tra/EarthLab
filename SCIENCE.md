@@ -318,3 +318,35 @@ Starting from zero, accumulate dated cash receipts less cash payments, including
 **Pilot evidence.** Khorezm's private wheat farms averaged 4.1 harvested t/ha in 2005 (Table 5.3). The surveyed farms averaged 3.6 t/ha. Neither figure measures tonnes sold per hectare in the pilot season. The 2025 Khorezm receiving inspection counted 103,176 tonnes and reported quality, without farm-level area, prices or payment schedules. We lack matched pilot receipts and dated costs for wheat and barley, including noncash labour and allocated overhead. The pilot therefore has no evidence-backed economic ranking. Collect sales slips, input invoices, payment dates and labour records for the same farms and accounting period before M6. [Rudenko, chapter 5](https://www.zef.de/fileadmin/webfiles/downloads/projects/khorezm/downloads/Publications/Doctoral_Theses/Rudenko_2008.pdf#page=140), [Khorezm grain inspection](https://gov.uz/ru/agroinspeksiya/news/view/64741).
 
 Regional market benchmarks now cover eight crop commodities across all 14 SIAT regional series. The [monthly export and reproduction instructions](data/economics/README.md#regional-price-observations) retain nominal prices and re-express December observations in December 2025 UZS using chained national CPI. Market stage and sale month matter when comparing a farm receipt to these benchmarks.
+
+### Radiation-based crop water score
+
+For complete crop-cycle radiation and temperature, compute daily reference
+evapotranspiration as 0.0135 × 0.408 × Rs × max(0, Tmean + 17.8) mm/day.
+Rs is ERA5 incoming shortwave energy in MJ/m²/day. The 0.408 factor converts
+energy to equivalent water depth. The zero floor is an implementation
+assumption. The equation is empirical. [Hargreaves equation and units](https://doi.org/10.3390/su10114277).
+
+Seasonal crop demand is the sum of daily reference ET × Kc. The coefficient
+curve uses initial, development, mid-season and late-season stages, with
+linear transitions during development and senescence. The code records the
+chosen stage durations and coefficients for each species. Scaling the stage
+lengths to the assumed planting cycle, selecting the frozen-soil winter
+wheat initial value, and using tabulated coefficients without local wind or
+humidity adjustment are exploratory choices. [FAO-56 chapter 6, Tables 11 and 12](https://www.fao.org/4/x0490e/x0490e0b.htm).
+
+With a known irrigation amount, water fit is min(1, gross supply / estimated
+demand). With unknown irrigation, report the rain-only gap. Missing daily
+radiation or temperature anywhere in the cycle selects the earlier seasonal
+reference method, identified on the card. The gross balance omits delivery
+losses and stored water. Soil moisture at two shallow model levels does not
+establish field capacity, wilting point or depletion across the crop root
+zone. [FAO-56 chapter 8](https://www.fao.org/4/x0490e/x0490e0e.htm).
+
+For the October 2024–June 2025 pilot, 273 daily reference ET estimates sum
+to 771.1 mm. The Open-Meteo ERA5 FAO reference series totals 930.1 mm over
+the same dates, a 17.1% lower total for the radiation method. This comparison
+uses gridded models and measures method sensitivity. Field validation would
+require independent local observations. For barley the stage-adjusted cycle
+demand is 457.4 mm. Rain supplies 66.4 mm, giving 14.5/100 when irrigation
+is explicitly zero. [Comparison series](https://archive-api.open-meteo.com/v1/archive?longitude=60.5&latitude=41.56&start_date=2024-10-01&end_date=2025-06-30&timezone=Asia%2FTashkent&daily=et0_fao_evapotranspiration&models=era5).

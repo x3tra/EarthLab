@@ -48,3 +48,9 @@ reading per source and crop cycle within the planner's display range of
 value. Indices are observational context for the crop score. Crop suitability
 continues to use the soil and climate factors. Tests compare each scenario
 against its original result. Source data and missing coverage are preserved.
+
+When a field has daily radiation for its crop cycle, the Water factor compares
+gross supply to estimated crop evapotranspiration. Each crop card shows the
+demand in millimetres or identifies the reference-range fallback. The JSON
+field estimated_demand_mm is null for that fallback. Temperature scenarios
+also change the radiation-based demand. See the [worked pilot calculation](../../../SCIENCE.md#radiation-based-crop-water-score).

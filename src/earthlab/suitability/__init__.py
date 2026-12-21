@@ -9,6 +9,7 @@ from pathlib import Path
 from statistics import fmean
 
 from earthlab.soil import DEPTHS
+from earthlab.suitability.demand import crop_demand, radiation_days
 from earthlab.suitability.scenario import scenario_adjustments
 from earthlab.weather import RAIN, TEMPERATURE, summarize_weather
 
@@ -102,7 +103,7 @@ def weather_data(report, year):
         return {}
 
 
-def climate_factors(crop, year, weather, water, temperature_delta=0):
+def climate_factors(crop, year, weather, water, temperature_delta=0, radiation=None):
     """Compute shared historical temperature and water factors for a crop cycle."""
     rule = RULES[crop]
     cal = rule["calendar"]
@@ -111,7 +112,8 @@ def climate_factors(crop, year, weather, water, temperature_delta=0):
     active = [day for day in days if day.month not in (12, 1, 2)]
     temps = [weather.get(day, (None, None))[0] for day in active]
     rain = [weather.get(day, (None, None))[1] for day in days]
-    low, high = rule["water"]
+    demand = crop_demand(crop, days, radiation, weather, temperature_delta)
+    low, high = rule["water"] if demand is None else (demand, demand)
     missing = []
     factors = {}
     if None not in temps:
@@ -138,16 +140,17 @@ def climate_factors(crop, year, weather, water, temperature_delta=0):
             "mean_active_c": None if None in temps else round(fmean(temps), 2),
             "rain_mm": precipitation,
             "need_mm": rule["water"],
+            "estimated_demand_mm": None if demand is None else round(demand, 1),
             "gap_mm": deficit,
         },
     )
 
 
-def evaluate(crop, year, ph, weather, water, temperature_delta=0):
+def evaluate(crop, year, ph, weather, water, temperature_delta=0, radiation=None):
     rule = RULES[crop]
     cal = rule["calendar"]
     climate, missing, details = climate_factors(
-        crop, year, weather, water, temperature_delta
+        crop, year, weather, water, temperature_delta, radiation
     )
     factors = {}
     if len(ph) == len(DEPTHS):
@@ -186,6 +189,8 @@ def evaluate(crop, year, ph, weather, water, temperature_delta=0):
         "sources": {
             "FAO EcoCrop": ECO + str(rule["id"]),
             "FAO Table 5": WATER,
+            "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+            "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
             "Planting reference": cal["url"],
         },
     }
@@ -273,7 +278,8 @@ def analyze(report, crops, water=None, scenario=None):
     weather = weather_data(report, year)
     if any(gaps(RULES.get(name, {})) for name in crops):
         raise ValueError("Select only ready crops.")
-    rows = [evaluate(name, year, profile, weather, water) for name in crops]
+    radiation = radiation_days(report.get("surface"))
+    rows = [evaluate(name, year, profile, weather, water, radiation=radiation) for name in crops]
     for row in rows:
         row["satellite"] = satellite_guidance(report, row["start"], row["end"])
         row["observation_advice"] = observation_advice(row["satellite"])
@@ -300,6 +306,7 @@ def analyze(report, crops, water=None, scenario=None):
                     weather,
                     adjusted_water,
                     adjustments.get("temperature", 0),
+                    radiation,
                 )
             simulated["satellite"] = [
                 {

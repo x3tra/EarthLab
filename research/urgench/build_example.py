@@ -32,6 +32,7 @@ def build():
         "url": manifest["urls"]["weather.json"],
         "sha256": manifest["sha256"]["weather.json"],
     }
+    report["surface"] = json.loads((data / "surface.json").read_text())
     report["sample_inputs"] = {"water": 4500, "budget": 150000000, "salinity": 3.5}
     report["sample_input_units"] = {
         "water": "m³/ha per season",

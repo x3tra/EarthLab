@@ -25,6 +25,7 @@ from shapely.geometry import Polygon
 from earthlab.collection import collect, field_key
 from earthlab.field_report import area_hectares, field_record
 from earthlab.suitability import RULES, analyze, climate_factors, gaps, weather_data
+from earthlab.suitability.demand import radiation_days
 from earthlab.suitability.scenario import (
     Scenario,
     ScenarioGroup,
@@ -316,7 +317,7 @@ def suitability(plan: ScreeningPlan):
                 pilot, plan.selected_crops, plan.irrigation_m3_ha, plan.scenario
             )
     folder = cache_root() / field_key(record)
-    for source in ("soil", "weather", "vegetation"):
+    for source in ("soil", "weather", "vegetation", "surface"):
         record[source] = stored_source(plan, source)
     from earthlab.sentinel import cached_observations
 
@@ -552,10 +553,13 @@ def map_layer(
                         record["weather"] = json.loads(weather_path.read_text())
                     except FileNotFoundError:
                         pass
+                surface_path = folder / "surface.json"
+                surface = json.loads(surface_path.read_text()) if surface_path.is_file() else record.get("surface")
+                radiation = radiation_days(surface)
                 year = int(record["season_start"][:4])
                 weather = weather_data(record, year)
                 factors, missing, details = climate_factors(
-                    layer, year, weather, irrigation_m3_ha
+                    layer, year, weather, irrigation_m3_ha, radiation=radiation
                 )
                 if missing:
                     raise HTTPException(
@@ -568,7 +572,7 @@ def map_layer(
                 if adjustments.keys() & {"irrigation", "temperature"}:
                     factors, _, details = climate_factors(
                         layer, year, weather, adjusted_water,
-                        adjustments.get("temperature", 0),
+                        adjustments.get("temperature", 0), radiation,
                     )
                 ceiling = 100 * min(factors.values())
                 metadata = {
