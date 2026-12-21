@@ -903,7 +903,7 @@ const cropOptionsReady = request('/crop-options').then(options => {
       const summary = document.createElement('summary')
       const reason = document.createElement('p')
       summary.append(input, ' ' + option.crop + ' (Not ready)')
-      reason.textContent = 'Missing: ' + option.missing.join(', ') + '.'
+      reason.textContent = 'Insufficient evidence. Missing: ' + option.missing.join(', ') + '.'
       details.append(summary, reason)
       $('cropChoices').append(details)
     }
@@ -1141,9 +1141,19 @@ function updateCropCard(card, base, row, compare, water) {
   delta.textContent = row.score_delta == null ? '' : `${signed(row.score_delta)} points`
   delta.dataset.direction = Math.sign(row.score_delta ?? 0)
 
-  const condition = row.missing.length ? `Missing: ${row.missing.join(', ')}` :
-    `Limiting factor: ${row.limiting.join(' & ')}`
-  card.querySelector('.crop-condition').textContent = `${row.status} · ${condition}`
+  const labels = {suitable: 'Suitable', unsuitable: 'Unsuitable', insufficient_evidence: 'Insufficient evidence'}
+  const reasons = [
+    ...row.failed_checks.map(key => key + ' failed the screen'),
+    ...row.classification_gaps,
+  ]
+  card.querySelector('.crop-decision').textContent = 'Historical screen · ' + labels[row.classification] +
+    (reasons.length ? ' · ' + reasons.join('. ') : '')
+  card.querySelector('.crop-depths').textContent = Object.entries(row.ph_by_depth_cm)
+    .map(([depth, value]) => depth + ' cm: ' + value).join(' · ') || 'Unavailable'
+  card.querySelector('.crop-fit-days').textContent = row.temperature_fit_days ?? 'Unknown'
+  card.querySelector('.crop-supply').textContent = row.gross_supply_mm ?? 'Unknown'
+  card.querySelector('.crop-condition').textContent = row.limiting.length ?
+    `${row.status} · Limiting factor: ${row.limiting.join(' & ')}` : row.status
   const factors = card.querySelectorAll('.factors > div')
   suitabilityFactors.forEach((key, index) => {
     const current = row.factors[key]
@@ -1231,7 +1241,7 @@ function renderAnalysis(report, input) {
   $('basis').textContent = top == null ? 'Download field data or choose a completed season. Missing observations are listed below.' :
     report.basis + (report.irrigation_m3_ha == null ? '' : ' · ' + fmt(report.irrigation_m3_ha) + ' m³/ha') + '. The lowest factor sets the index. This is a historical comparison, not a forecast. Only scored crops are compared.'
   $('profile').textContent = 'SoilGrids pH in water · ' + (Object.entries(report.ph_by_depth_cm).map(([depth, value]) => depth + ' cm: ' + value.toFixed(2)).join(' · ') || 'Unavailable')
-  $('limits').textContent = report.limitations + ' Water gaps assume all rain and irrigation are usable. Actual needs depend on losses and stored soil water.'
+  $('limits').textContent = report.classification_scope + ' ' + report.limitations + ' Water gaps assume all rain and irrigation are usable. Actual needs depend on losses and stored soil water.'
   $('ranking').replaceChildren()
   for (const row of report.crops) {
     const card = document.createElement('article')
@@ -1243,16 +1253,16 @@ function renderAnalysis(report, input) {
         <strong><span class="crop-score-original" hidden></span><span class="crop-score-current"></span></strong>
         <span class="crop-score-delta" hidden></span>
       </div></div>
-      <p class="crop-condition"></p>
+      <p class="crop-decision"></p><p class="crop-condition"></p>
       <div class="factors">${suitabilityFactors.map(key =>
         `<div>${key} <b></b><meter aria-label="${key}" max="100"></meter></div>`
       ).join('')}</div>
       <p class="crop-water-gap"></p>
       <details><summary>Conditions &amp; sources</summary>
-      <p>Assumed cycle · ${row.start} to ${row.end}</p>
-      <p>pH · ${range(row.ph_range)}. Lowest fit across four depths.</p>
-      <p>ERA5-Land · <span class="crop-temperature"></span> °C mean. Daily fit averaged over ${row.active_days} days excluding Dec–Feb. °C · ${range(row.temperature_range_c)}.</p>
-      <p>ERA5 rain · ${row.rain_mm ?? 'Unknown'} mm. Approximate seasonal need · ${row.need_mm.join('–')} mm. Water score uses the lower requirement.</p>
+      <p>Assumed cycle · ${row.start} to ${row.end} · ${row.cycle_days} days (species reference ${row.reference_cycle_days.join('–')} days).</p>
+      <p>pH · ${range(row.ph_range)}. Every depth must fall inside the outer limits. <span class="crop-depths"></span>.</p>
+      <p>ERA5-Land · <span class="crop-temperature"></span> °C mean. Daily fit averaged over ${row.active_days} days excluding Dec–Feb. °C · ${range(row.temperature_range_c)}. Days inside the outer limits: <span class="crop-fit-days"></span>. At least one day must fall inside.</p>
+      <p>ERA5 rain · ${row.rain_mm ?? 'Unknown'} mm. Approximate seasonal need · ${row.need_mm.join('–')} mm. Gross supply including irrigation (mm): <span class="crop-supply"></span>. Gross supply must reach the lower end of the range.</p>
       ${Object.entries(row.sources).map(([label,url]) => `<a href="${url}" target="_blank" rel="noopener">${label} ↗</a>`).join(' ')}
       </details>`
     const readings = row.satellite || []

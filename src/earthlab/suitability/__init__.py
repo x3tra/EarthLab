@@ -4,7 +4,7 @@ import hashlib
 import itertools
 import json
 from datetime import date, timedelta
-from math import isfinite
+from math import fsum, isfinite
 from pathlib import Path
 from statistics import fmean
 
@@ -114,12 +114,16 @@ def climate_factors(crop, year, weather, water, temperature_delta=0):
     low, high = rule["water"]
     missing = []
     factors = {}
+    temperature_fit_days = None
     if None not in temps:
         temps = [t + temperature_delta for t in temps]
-        factors["Temperature"] = fmean(fit(t, rule["temp"]) for t in temps)
+        daily_fits = [fit(t, rule["temp"]) for t in temps]
+        factors["Temperature"] = fmean(daily_fits)
+        temperature_fit_days = sum(value > 0 for value in daily_fits)
     else:
         missing.append("Complete daily temperatures during the active window")
-    precipitation = None if None in rain else round(sum(rain), 3)
+    precipitation = None if None in rain else fsum(rain)
+    supply = None
     deficit = None
     if precipitation is None:
         missing.append("Daily precipitation over the crop cycle")
@@ -135,6 +139,8 @@ def climate_factors(crop, year, weather, water, temperature_delta=0):
             "start": start,
             "end": end,
             "active_days": len(active),
+            "temperature_fit_days": temperature_fit_days,
+            "gross_supply_mm": supply if water is not None else None,
             "mean_active_c": None if None in temps else round(fmean(temps), 2),
             "rain_mm": precipitation,
             "need_mm": rule["water"],
@@ -163,19 +169,31 @@ def evaluate(crop, year, ph, weather, water, temperature_delta=0):
         if missing
         else [key for key, v in factors.items() if v == min(factors.values())]
     )
+    # Use the factors before display rounding, including the water comparison.
+    decision_gaps = list(missing)
+    if water is None:
+        decision_gaps.append("Seasonal irrigation in m³/ha (enter zero for rain only)")
+    failed = [key for key in ("Soil pH", "Temperature") if factors.get(key) == 0]
+    if water is not None and climate.get("Water", 1) < 1:
+        failed.append("Water")
     if missing:
-        status = "Insufficient field data"
-    elif min(factors.values()) == 0:
-        status = "Outside screening range"
-    elif water is not None and details["gap_mm"][0] > 0:
-        status = "Water shortfall"
+        classification, status = "insufficient_evidence", "Insufficient field data"
+    elif failed:
+        classification = "unsuitable"
+        status = "Outside screening range" if min(factors.values()) == 0 else "Water shortfall"
     elif water is None:
-        status = "Conditional · irrigation unverified"
+        classification, status = "insufficient_evidence", "Conditional · irrigation unverified"
     else:
-        status = "Conditional match"
+        classification, status = "suitable", "Conditional match"
     return {
         "crop": crop,
         "status": status,
+        "classification": classification,
+        "failed_checks": failed,
+        "classification_gaps": decision_gaps,
+        "ph_by_depth_cm": ph,
+        "cycle_days": cal["duration"],
+        "reference_cycle_days": rule["days"],
         "score": score,
         "limiting": limiting,
         "missing": missing,
@@ -271,10 +289,29 @@ def analyze(report, crops, water=None, scenario=None):
         raise ValueError("Select distinct crops.")
     profile = soil_profile(report.get("soil"))
     weather = weather_data(report, year)
-    if any(gaps(RULES.get(name, {})) for name in crops):
-        raise ValueError("Select only ready crops.")
-    rows = [evaluate(name, year, profile, weather, water) for name in crops]
-    for row in rows:
+    if set(crops) - RULES.keys():
+        raise ValueError("Select crops from the catalogue.")
+    rows = []
+    for name in crops:
+        missing = gaps(RULES[name])
+        if missing:
+            rows.append(
+                {
+                    "crop": name,
+                    "classification": "insufficient_evidence",
+                    "status": "Insufficient crop references",
+                    "score": None,
+                    "missing": missing,
+                    "classification_gaps": missing,
+                    "limiting": [],
+                    "failed_checks": [],
+                    "factors": {},
+                    "satellite": [],
+                }
+            )
+            continue
+        row = evaluate(name, year, profile, weather, water)
+        rows.append(row)
         row["satellite"] = satellite_guidance(report, row["start"], row["end"])
         row["observation_advice"] = observation_advice(row["satellite"])
     rows.sort(key=lambda row: (row["score"] is None, -(row["score"] or 0), row["crop"]))
@@ -292,7 +329,7 @@ def analyze(report, crops, water=None, scenario=None):
         changes = []
         for row in rows:
             simulated = {**row}
-            if recalculate_score:
+            if recalculate_score and "start" in row:
                 simulated = evaluate(
                     row["crop"],
                     year,
@@ -358,6 +395,7 @@ def analyze(report, crops, water=None, scenario=None):
             if water is None
             else " and gross water supply"
         ),
+        "classification_scope": "Historical species screen for the assumed sowing date and cycle. No locally validated hard exclusion is available. Confirm actual planting dates, root-zone salinity, field pH and usable water before a field recommendation.",
         "limitations": "Historical species screen only. SoilGrids estimates and regional weather cannot establish field salinity, drainage, winter survival or usable water. Scores are neither yield forecasts nor probabilities.",
         **comparison,
     }

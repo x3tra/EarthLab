@@ -252,6 +252,19 @@ Carrot remains disabled. [Oregon State](https://horticulture.oregonstate.edu/ore
 
 GAEZ regional classes for 15 crops were recovered from the original SHA-256-pinned FAO files. The 1981–2010 gravity irrigation scenario, vegetation series and fictional financial inputs never enter the score. The generic values do not justify hard local exclusions. The site can show insufficient evidence without requiring manual measurements.
 
+### Reproducing a historical classification
+
+The classification describes a species in its reviewed sowing scenario. The sowing date and cycle length are assumptions. The calendar source in each result supports the planting season, and the assumed duration must fall within the published species interval and the weather archive. A planting log would establish which dates and weather actually applied. No reviewed local hard exclusion is available for a named variety.
+
+Apply these checks in order, using the inputs before rounding the displayed scores or deficits.
+
+1. Return `insufficient_evidence` when the crop lacks a reviewed reference or calendar, a required pH depth has incomplete coverage, or required daily temperatures or precipitation are missing.
+2. Return `unsuitable` for this screen when any depth has zero pH fit, no active day has positive temperature fit, or known gross water supply falls below the lower seasonal reference. Outer pH and temperature endpoints have zero fit. The gross water minimum is inclusive. These are model decisions under the assumptions above.
+3. If irrigation is unknown and the preceding checks did not fail, return `insufficient_evidence`. The soil and temperature index remains available for comparison.
+4. Otherwise return `suitable` for the specified scenario. Intermediate pH and temperature fits remain preferences in the continuous score. Even one active day with positive fit passes the temperature check. The screen provides no estimate of the number of favourable days needed for a harvest.
+
+For the pilot barley cycle, 66.4 mm of rain and unspecified irrigation give insufficient evidence despite a score of 60.0. An explicit zero gives 66.4 mm of gross supply against the 450 mm lower reference and fails the water check. At 3,836 m³/ha, gross supply is 66.4 + 383.6 = 450 mm. All four depths lie inside the outer pH limits and the active-day temperature fit is positive, so that scenario passes. A measured pH at the outer endpoint of 8 would fail the pH check if used in place of a mapped layer. Local planting and irrigation logs, depth-specific soil measurements, effective water supply and independent harvest outcomes are needed to test how these decisions transfer to farms.
+
 ### Reproduction and sensitivity
 
 Run the [offline comparison](src/earthlab/suitability/README.md). The synthetic polygon has mapped pH 7.5294, 7.50, 7.60 and 7.70. For barley the deepest layer gives (8−7.7)/(8−7.5) = 0.60. Daily temperature fit averages 0.635 across 145 active days. The lower score gives 60.0. From October 15 through June 6, rain totals 66.4 mm, leaving a rain-only gap of 383.6–583.6 mm. Entering zero irrigation lowers the index to 100 × 66.4/450 = 14.8. Entering 3,836 m³/ha returns the index to 60.0 under the gross supply assumption.
