@@ -96,6 +96,65 @@ def test_zero_and_exact_irrigation(pilot):
     assert wet["factors"]["Water"] == 100 and wet["gap_mm"] == [0, 200]
 
 
+def test_what_if_combines_factors_and_rejects_duplicates():
+    plan = client.get("/demo").json() | {"selected_crops": ["Barley"]}
+    ph = {"factor": "ph", "value": -0.3}
+    temperature = {"factor": "temperature", "value": 2}
+    ndvi = {"factor": "NDVI", "value": 0.2}
+    scenario = {"adjustments": [ph, temperature, ndvi]}
+    result = client.post("/suitability", json=plan | {"scenario": scenario})
+    assert result.status_code == 200
+    row = result.json()["scenario"]["crops"][0]
+    assert row["score"] == 66
+    assert row["score_delta"] == 6
+    assert row["factors"] == {"Soil pH": 100, "Temperature": 66}
+    assert row["satellite"] and all("scenario_value" in item for item in row["satellite"])
+    duplicate = {"adjustments": [ph, ph]}
+    assert client.post("/suitability", json=plan | {"scenario": duplicate}).status_code == 422
+
+
+def test_what_if_compares_against_unchanged_baseline():
+    plan = client.get("/demo").json() | {
+        "selected_crops": ["Barley"],
+        "irrigation_m3_ha": 0,
+    }
+    baseline = client.post("/suitability", json=plan).json()
+    for factor, value in [
+        ("ph", -1),
+        ("temperature", -5),
+        ("irrigation", 4000),
+        ("NDVI", 0.9),
+    ]:
+        response = client.post(
+            "/suitability", json=plan | {"scenario": {"factor": factor, "value": value}}
+        )
+        assert response.status_code == 200
+        report = response.json()
+        assert report["crops"] == baseline["crops"]
+        row = report["scenario"]["crops"][0]
+        if factor == "ph":
+            assert row["factors"]["Soil pH"] > 60
+            assert row["score_delta"] == 0
+        elif factor == "temperature":
+            assert row["mean_active_c"] == pytest.approx(
+                baseline["crops"][0]["mean_active_c"] - 5
+            )
+        elif factor == "irrigation":
+            assert row["limiting"] == ["Soil pH"]
+            assert row["score_delta"] == 45.2
+        else:
+            assert row["score_delta"] == 0
+            assert row["satellite"]
+            assert all(reading["scenario_value"] == 1 for reading in row["satellite"])
+    assert (
+        client.post(
+            "/suitability",
+            json=plan | {"scenario": {"factor": "irrigation", "value": -1}},
+        ).status_code
+        == 422
+    )
+
+
 def test_no_matches_and_incomplete_soil(pilot):
     layer = pilot["soil"]["layers"][0]
     layer["mean"] = 9
@@ -147,3 +206,22 @@ def test_invalid_cli_inputs(pilot):
 def test_wrong_soil_units_do_not_score(pilot):
     pilot["soil"]["layers"][0]["unit"] = "dS/m"
     assert analyze(pilot, ["Barley"])["crops"][0]["score"] is None
+
+
+def test_satellite_advice_respects_sensor_cycle_and_missing_values(pilot):
+    pilot["sentinel2"] = {
+        "observations": [
+            {"date": "2025-02-28", "means": {"savi": 0.9}},
+            {"date": "2025-03-03", "means": {"savi": 0.6, "ndmi": None}},
+            {"date": "2025-04-04", "means": {"savi": 0.4, "ndmi": 0}},
+        ]
+    }
+    row = analyze(pilot, ["Potato"])["crops"][0]
+    readings = {
+        v["index"]: v for v in row["satellite"] if v["source"].startswith("Sentinel")
+    }
+    assert readings["SAVI"]["change"] == -0.2
+    assert readings["SAVI"]["count"] == 2
+    assert readings["NDMI"]["value"] == 0 and readings["NDMI"]["change"] is None
+    assert any("SAVI decreased" in text for text in row["observation_advice"])
+    assert row["score"] == 34.8

@@ -54,6 +54,34 @@ from the beginning. No data collection resumes automatically on restart.
 
 ## Field quality map
 
+Open **What if?** to compare a hypothetical input with the original field.
+Move the slider with a pointer or the arrow keys, or type an exact value in
+the field beside it. Both controls stay in sync and valid values refresh the
+scenario automatically. The field accepts a decimal point or comma.
+The pH slider starts at −1 to +1 pH units with 0.01 steps. Typing a larger
+shift extends the slider to include it, and resetting restores the default.
+The pH layer accepts a pH shift. The combined crop layer also accepts a
+daily temperature shift or a replacement seasonal irrigation amount.
+Use **Add factor** in the combined crop layer or crop analysis to add a
+slider. Move it or enter a value to include that adjustment in the scenario.
+**Remove factor** recalculates the scenario using the remaining adjustments.
+On a saved Sentinel-2 layer, move the slider to shift that layer's index.
+The scenario map shows the difference from baseline by default. Red indicates
+a decrease, green an increase, and gray a change of zero at the display
+precision. Darker shades represent larger changes on a fixed scale that
+emphasizes small differences. Use **Scenario values** to view the result
+on the original color scale. Hover or tap a zone to see its baseline,
+scenario value and difference.
+**Reset scenario** restores the baseline overlay.
+The overlay also renders in browsers where the compressed point values
+are unavailable. The map status identifies an outdated server if it returns
+the baseline layer in response to a scenario.
+
+The crop analysis has its own **What if?** control. Crop card headings show
+the original score, the new score and the difference. Factor meters, the
+limiting factor and the water gap refresh in place. Index scenarios compare
+satellite readings within each card. **Download analysis** includes the scenario.
+
 Open **Downloads → View field map** for a saved task, or select
 **Field quality map** above the active field. The map uses that field's boundary
 and season. Pick a crop to see where the modelled pH fits its reference range
@@ -67,3 +95,15 @@ among all three indices. Saved months are marked in the picker. The map
 shows the acquisition date, valid coverage and value range. Cloud-masked
 and missing areas are transparent. Green represents higher index values
 for these layers. The Urgench pilot can reuse any locally archived scenes.
+
+The **combined** crop layers include historical temperature and the same
+seasonal water calculation as **Analyze field**. Set **Irrigation for this
+crop cycle** to include water supply. Enter 0 for a rain-only score, or leave
+the input blank for a pH-and-temperature score with a separate rain-only gap.
+The map displays the temperature and water factors used for the whole field.
+Where the crop cycle lacks weather coverage, select its pH layer.
+
+Hover over a colored zone, or tap it on a touchscreen, to read the crop
+score or vegetation index at that location. Transparent cells have no value.
+Valid map cells use solid palette colors at every zoom. Transparent cells
+allow the basemap to show through where data is missing.

@@ -16,7 +16,7 @@ from rasterio.vrt import WarpedVRT
 from rasterio.warp import transform_geom
 from shapely.geometry import shape
 
-from earthlab.indicators import INDEX_NAMES, indices
+from earthlab.indicators import INDEX_NAMES, indices, savi
 
 API = "https://earth-search.aws.element84.com/v1/search"
 ASSET_HOST = "e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com"
@@ -86,6 +86,7 @@ def read_scene(boundary, item):
                 )
                 valid &= (raw != 0) & (bands[band] >= 0)
         values = {name.upper(): value for name, value in indices(bands, valid).items()}
+        values["SAVI"] = np.where(valid, savi(bands["nir"], bands["red"]), np.nan)
         usable = np.logical_and.reduce([np.isfinite(v) for v in values.values()])
         coverage = float(usable.sum() / inside.sum())
         return (coverage, grid, values, item) if coverage else None
@@ -150,12 +151,12 @@ def acquire(folder, boundary, month):
                 "w",
                 driver="GTiff",
                 **grid,
-                count=3,
+                count=len(values),
                 dtype="float32",
                 nodata=np.nan,
                 compress="deflate",
             ) as dst:
-                for index, name in enumerate(INDEX_NAMES, 1):
+                for index, name in enumerate(values, 1):
                     dst.write(values[name], index)
                     dst.set_band_description(index, name)
                 dst.update_tags(
@@ -174,3 +175,22 @@ def acquire(folder, boundary, month):
                 raise FileNotFoundError("Field collection was replaced.")
             path.replace(target)
         return True
+
+
+def cached_observations(folder):
+    """Summarize field-masked scene bands, including legacy three-band downloads."""
+    rows = []
+    for path in sorted(folder.glob("sentinel-????-??.tif")):
+        try:
+            with rasterio.open(path) as src:
+                means = {}
+                for band, name in enumerate(src.descriptions, 1):
+                    if name in (*INDEX_NAMES, "SAVI"):
+                        pixels = src.read(band, masked=True).compressed()
+                        valid = pixels[np.isfinite(pixels)]
+                        if valid.size:
+                            means[name.lower()] = float(valid.mean())
+                rows.append({"date": src.tags().get("date"), "means": means})
+        except rasterio.errors.RasterioIOError:
+            continue
+    return rows

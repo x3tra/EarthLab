@@ -21,7 +21,7 @@ from rasterio.windows import from_bounds
 from rasterio.windows import transform as window_transform
 from shapely.geometry import shape
 
-from earthlab.indicators import indices, vegetation
+from earthlab.indicators import indices, savi, vegetation
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / 'indices_c1'
@@ -117,6 +117,7 @@ def main():
             for i, (name, value) in enumerate(values.items(), 1):
                 dst.write(value, i)
                 dst.set_band_description(i, name.upper())
+        values["savi"] = np.where(valid, savi(bands["nir"], bands["red"]), np.nan)
         row = {'date': item['properties']['datetime'], 'scene': item['id'],
                'tile_cloud_percent': item['properties']['eo:cloud_cover'],
                'window_pixels': int(inside.sum()),
@@ -151,7 +152,7 @@ def main():
                'grid_m': 20, 'selection': 'Lowest tile cloud percentage per month, <20%; monthly samples only',
                'quality': 'SCL 4/5 only; polygon pixel centres; no-data and negative reflectance excluded',
                'reflectance': 'DN * STAC raster:bands scale + offset; retain item metadata for audit',
-               'formulas': {'ndvi': '(B08-B04)/(B08+B04)',
+               'formulas': {'savi': '1.5*(B08-B04)/(B08+B04+0.5)', 'ndvi': '(B08-B04)/(B08+B04)',
                             'evi': '2.5*(B08-B04)/(B08+6*B04-7.5*B02+1)',
                             'ndmi': '(B08-B11)/(B08+B11)'},
                'limitations': 'Monthly samples; no gap filling. Tile cloud cover does not describe window clouds. Indices outside [-1,1] excluded. No calibrated soil moisture or yield estimates.',

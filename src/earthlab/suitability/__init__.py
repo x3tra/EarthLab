@@ -9,6 +9,7 @@ from pathlib import Path
 from statistics import fmean
 
 from earthlab.soil import DEPTHS
+from earthlab.suitability.scenario import scenario_adjustments
 from earthlab.weather import RAIN, TEMPERATURE, summarize_weather
 
 RULES = json.loads(
@@ -97,11 +98,12 @@ def weather_data(report, year):
                 daily["time"], daily[TEMPERATURE], daily[RAIN], strict=True
             )
         }
-    except KeyError, ValueError, TypeError:
+    except (KeyError, ValueError, TypeError):
         return {}
 
 
-def evaluate(crop, year, ph, weather, water):
+def climate_factors(crop, year, weather, water, temperature_delta=0):
+    """Compute shared historical temperature and water factors for a crop cycle."""
     rule = RULES[crop]
     cal = rule["calendar"]
     start, end = window(year, cal)
@@ -112,11 +114,8 @@ def evaluate(crop, year, ph, weather, water):
     low, high = rule["water"]
     missing = []
     factors = {}
-    if len(ph) == len(DEPTHS):
-        factors["Soil pH"] = min(fit(p, rule["ph"]) for p in ph.values())
-    else:
-        missing.append("Full SoilGrids pH coverage at all four depths")
     if None not in temps:
+        temps = [t + temperature_delta for t in temps]
         factors["Temperature"] = fmean(fit(t, rule["temp"]) for t in temps)
     else:
         missing.append("Complete daily temperatures during the active window")
@@ -129,6 +128,33 @@ def evaluate(crop, year, ph, weather, water):
         deficit = [round(max(0, need - supply), 1) for need in (low, high)]
         if water is not None:
             factors["Water"] = min(1, supply / low)
+    return (
+        factors,
+        missing,
+        {
+            "start": start,
+            "end": end,
+            "active_days": len(active),
+            "mean_active_c": None if None in temps else round(fmean(temps), 2),
+            "rain_mm": precipitation,
+            "need_mm": rule["water"],
+            "gap_mm": deficit,
+        },
+    )
+
+
+def evaluate(crop, year, ph, weather, water, temperature_delta=0):
+    rule = RULES[crop]
+    cal = rule["calendar"]
+    climate, missing, details = climate_factors(
+        crop, year, weather, water, temperature_delta
+    )
+    factors = {}
+    if len(ph) == len(DEPTHS):
+        factors["Soil pH"] = min(fit(p, rule["ph"]) for p in ph.values())
+    else:
+        missing.insert(0, "Full SoilGrids pH coverage at all four depths")
+    factors.update(climate)
     # Compare identical metrics across candidates. Unknown irrigation is a
     # shared scenario, with an explicit rain-only balance alongside the index.
     score = None if missing else round(100 * min(factors.values()), 1)
@@ -141,7 +167,7 @@ def evaluate(crop, year, ph, weather, water):
         status = "Insufficient field data"
     elif min(factors.values()) == 0:
         status = "Outside screening range"
-    elif deficit[0] > 0 and water is not None:
+    elif water is not None and details["gap_mm"][0] > 0:
         status = "Water shortfall"
     elif water is None:
         status = "Conditional · irrigation unverified"
@@ -154,15 +180,9 @@ def evaluate(crop, year, ph, weather, water):
         "limiting": limiting,
         "missing": missing,
         "factors": {k: round(v * 100, 1) for k, v in factors.items()},
-        "start": start,
-        "end": end,
+        **details,
         "ph_range": rule["ph"],
         "temperature_range_c": rule["temp"],
-        "active_days": len(active),
-        "mean_active_c": None if None in temps else round(fmean(temps), 2),
-        "rain_mm": precipitation,
-        "need_mm": rule["water"],
-        "gap_mm": deficit,
         "sources": {
             "FAO EcoCrop": ECO + str(rule["id"]),
             "FAO Table 5": WATER,
@@ -171,7 +191,71 @@ def evaluate(crop, year, ph, weather, water):
     }
 
 
-def analyze(report, crops, water=None):
+def satellite_guidance(report, start, end):
+    """Compare dated observations within each sensor and assumed crop window."""
+    series = []
+    for key, source in (
+        ("sentinel2", "Sentinel-2 field pixels"),
+        ("vegetation", "MODIS 250 m point"),
+    ):
+        rows = (report.get(key) or {}).get("observations", [])
+        for index in ("ndvi", "evi", "ndmi", "savi"):
+            samples = []
+            for row in rows:
+                day = (row.get("date") or "")[:10]
+                value = row.get("means", row).get(index)
+                if (
+                    start.isoformat() <= day <= end.isoformat()
+                    and type(value) in (int, float)
+                    and isfinite(value)
+                ):
+                    samples.append((day, value))
+            if samples:
+                samples.sort()
+                day, latest = samples[-1]
+                previous = samples[-2] if len(samples) > 1 else None
+                series.append(
+                    {
+                        "source": source,
+                        "index": index.upper(),
+                        "date": day,
+                        "value": round(latest, 3),
+                        "count": len(samples),
+                        "previous_date": previous[0] if previous else None,
+                        "change": round(latest - previous[1], 3) if previous else None,
+                    }
+                )
+    return series
+
+
+def observation_advice(series):
+    if not series:
+        return [
+            "Download a Sentinel-2 scene within this crop cycle to review vegetation conditions."
+        ]
+    advice = []
+    for source in dict.fromkeys(item["source"] for item in series):
+        readings = [item for item in series if item["source"] == source]
+        falling = [
+            item["index"]
+            for item in readings
+            if item["change"] is not None and item["change"] < 0
+        ]
+        greenness = [name for name in falling if name in ("NDVI", "EVI", "SAVI")]
+        if greenness:
+            advice.append(
+                f"{source}: {', '.join(greenness)} decreased since the preceding valid observation for each index. Check growth stage and harvest dates for the crop actually present."
+            )
+        if "NDMI" in falling:
+            advice.append(
+                f"{source}: NDMI decreased. Compare these dates with crop stage and irrigation records before interpreting moisture conditions."
+            )
+    return advice or [
+        "Compare the available observations with planting and harvest dates for the crop actually grown."
+    ]
+
+
+def analyze(report, crops, water=None, scenario=None):
     """Return a field-specific comparison without reading any sample inputs."""
     if water is not None and (
         type(water) not in (float, int) or not isfinite(water) or water < 0
@@ -190,7 +274,62 @@ def analyze(report, crops, water=None):
     if any(gaps(RULES.get(name, {})) for name in crops):
         raise ValueError("Select only ready crops.")
     rows = [evaluate(name, year, profile, weather, water) for name in crops]
+    for row in rows:
+        row["satellite"] = satellite_guidance(report, row["start"], row["end"])
+        row["observation_advice"] = observation_advice(row["satellite"])
     rows.sort(key=lambda row: (row["score"] is None, -(row["score"] or 0), row["crop"]))
+    comparison = {}
+    if scenario is not None:
+        adjustments = scenario_adjustments(scenario)
+        recalculate_score = bool(adjustments.keys() & {"ph", "temperature", "irrigation"})
+        adjusted_ph = profile
+        adjusted_water = adjustments.get("irrigation", water)
+        if "ph" in adjustments:
+            adjusted_ph = {
+                depth: max(0, min(14, ph + adjustments["ph"]))
+                for depth, ph in profile.items()
+            }
+        changes = []
+        for row in rows:
+            simulated = {**row}
+            if recalculate_score:
+                simulated = evaluate(
+                    row["crop"],
+                    year,
+                    adjusted_ph,
+                    weather,
+                    adjusted_water,
+                    adjustments.get("temperature", 0),
+                )
+            simulated["satellite"] = [
+                {
+                    **reading,
+                    "scenario_value": round(
+                        max(
+                            -1,
+                            min(1, reading["value"] + adjustments[reading["index"]]),
+                        ),
+                        3,
+                    ),
+                }
+                for reading in row["satellite"]
+                if reading["index"] in adjustments
+            ]
+            before, after = row["score"], simulated["score"]
+            changes.append(
+                {
+                    **simulated,
+                    "score_delta": None
+                    if before is None or after is None
+                    else round(after - before, 1),
+                }
+            )
+        comparison["scenario"] = {
+            "input": scenario.model_dump(),
+            "ph_by_depth_cm": adjusted_ph,
+            "irrigation_m3_ha": adjusted_water,
+            "crops": changes,
+        }
     return {
         "schema": "earthlab.suitability.v1",
         "rules_sha256": hashlib.sha256(
@@ -220,4 +359,5 @@ def analyze(report, crops, water=None):
             else " and gross water supply"
         ),
         "limitations": "Historical species screen only. SoilGrids estimates and regional weather cannot establish field salinity, drainage, winter survival or usable water. Scores are neither yield forecasts nor probabilities.",
+        **comparison,
     }

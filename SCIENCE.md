@@ -288,3 +288,31 @@ These historical reflectance measurements describe surface and canopy
 conditions. The crop pH fit and yield require separate evidence. See the
 [Copernicus processing guide](https://sentiwiki.copernicus.eu/web/s2-processing)
 and [Urgench index reference](research/urgench/indices_c1/README.md).
+
+The combined crop layer extends the within-field pH fit with the same M4
+temperature and optional gross water factors. Each cell takes the minimum
+of its pH fit and the field-wide factors. A single weather series represents
+the field, and the irrigation input is uniform in m³/ha. With unknown
+irrigation, the score uses pH and temperature and shows the rain-only gap
+separately. With explicit zero irrigation, rainfall alone supplies the water
+factor. The map cannot resolve spatial variation in water supply or
+temperature. The field-scale screening assumptions and validation limits in
+M4 apply. For broader assessment context, see
+[FAO SoilFER crop suitability assessment](https://www.fao.org/in-action/soilfer/in-action/crop-suitability-assessment/en).
+
+Crop guidance compares the last two valid observations per sensor and index
+within the assumed cycle. Sentinel-2 SAVI uses surface reflectance in the red
+and near-infrared bands with L = 0.5. A decrease prompts review of actual crop
+stage, harvest dates or irrigation records. Sampling dates and valid pixel
+coverage can differ. These changes have no calibrated suitability weights.
+[USGS SAVI equation](https://www.usgs.gov/landsat-missions/landsat-soil-adjusted-vegetation-index).
+
+## M5 · Seasonal affordability
+
+Use a common accounting period covering all payments and receipts. Revenue per hectare is the sum of sold tonnes per hectare times each lot's farm-gate price. Gross margin subtracts cash and imputed variable costs. Net profit also subtracts allocated fixed costs and requires explicit complete coverage. Multiply per-hectare amounts by field hectares. The gross-margin break-even average price divides variable costs by total tonnes sold and is undefined at zero sales.
+
+Starting from zero, accumulate dated cash receipts less cash payments, including cash fixed costs. The largest deficit is the opening cash requirement. Charge expenses before same-day receipts where intraday order is unknown. Assume no borrowing, interest, or household cash flows unless the applicable enterprise costs are entered. Compare this requirement inclusively with the farmer's available opening balance. Rank only suitable, affordable crops using the same period's gross margin. Scenario ledgers are explicit assumptions without probability weights.
+
+**Hand check.** On two fictional hectares both crops sell 4 t/ha. Barley's seven variable items each cost 1 million UZS/ha, including one noncash labour item. At 3 million UZS/t, revenue is 12 million/ha and gross margin is 5 million/ha. Its six cash items require exactly 12 million for the field. Wheat at 4 million UZS/t with each item costing 1.5 million/ha earns 11 million for the field versus barley's 10 million, but needs 18 million before harvest. At 1.5 million UZS/t barley loses 2 million across the field. Its break-even price is 7 million / 4 = 1.75 million UZS/t.
+
+**Pilot evidence.** Khorezm's private wheat farms averaged 4.1 harvested t/ha in 2005 (Table 5.3). The surveyed farms averaged 3.6 t/ha. Neither figure measures tonnes sold per hectare in the pilot season. The 2025 Khorezm receiving inspection counted 103,176 tonnes and reported quality, without farm-level area, prices or payment schedules. We lack matched pilot receipts and dated costs for wheat and barley, including noncash labour and allocated overhead. The pilot therefore has no evidence-backed economic ranking. Collect sales slips, input invoices, payment dates and labour records for the same farms and accounting period before M6. [Rudenko, chapter 5](https://www.zef.de/fileadmin/webfiles/downloads/projects/khorezm/downloads/Publications/Doctoral_Theses/Rudenko_2008.pdf#page=140), [Khorezm grain inspection](https://gov.uz/ru/agroinspeksiya/news/view/64741).

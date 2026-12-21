@@ -2,7 +2,7 @@
   "retrieved_utc": "2026-12-20T18:16:39.807723+00:00",
   "sha256": {
     "search.json": "8cc4b1e3c16fcdcc93758120b374912a04665cdc4482062f6d166e4a847d8375",
-    "sentinel2.json": "40c33c8628c9f8a3521f52eb7bb29ae3e3ee0f2218d820340716a8e901e147bc",
+    "sentinel2.json": "51cb7989c1eb501ba5de3cbade97bcabe4e1dd11e0508f51fca7ed6eea4121b4",
     "modis_provenance.json": "60a43eb797d84778eba4bdb564a189772b80e3f6b0d0dad9300c6f91f86df4c1",
     "vegetation.json": "d21cb65c10e1193da2a22daf56dc0441a8fa5d191d0f4b7a567a6cb75f1b73e5",
     "S2A_T40TGM_20241113T065129_L2A/item.json": "8136646f2cb22b0e31eee0dfb549c4b4559a9d0b02eb3d47ef268cfab5f7a5e9",
