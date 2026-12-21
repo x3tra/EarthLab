@@ -146,7 +146,8 @@ def test_combined_map_matches_climate_screen_and_distinguishes_unknown_water():
     assert rain_only["factors"]["Water"] == 14.5
     assert rain_only["max"] == pytest.approx(100 * 66.4 / 457.4, abs=0.01)
     assert irrigated["factors"]["Water"] == 100
-    assert irrigated["max"] == unknown["max"] == ph["max"]
+    assert irrigated["max"] == unknown["max"] == 50
+    assert ph["max"] == 60
     assert all(
         row["coverage"] == ph["coverage"] for row in (unknown, rain_only, irrigated)
     )
@@ -191,5 +192,28 @@ def test_combined_map_scenario_accepts_multiple_compatible_factors():
     result = CLIENT.get(url, params=params | {"mode": "combined"}).json()
     assert result["scenario"]["input"] == group
     assert result["factors"]["Temperature"] == 66
-    assert result["scenario"]["change"]["min"] == 6
+    assert result["scenario"]["change"]["min"] == 0
     assert CLIENT.get(url, params=params).status_code == 422
+
+
+def test_combined_map_accepts_new_environmental_scenarios():
+    url = "/field-map/pilot/layer"
+    params = {"layer": "Barley", "mode": "combined"}
+    for factor, value in (
+        ("texture", 75),
+        ("salinity", 8),
+        ("land_cover", 1),
+        ("soil_moisture", 0.25),
+        ("precipitation", 200),
+        ("radiation", -5),
+        ("elevation", 100),
+        ("slope", 5),
+        ("lst", 35),
+        ("actual_evapotranspiration", 500),
+    ):
+        response = CLIENT.get(
+            url,
+            params=params
+            | {"scenario_factor": factor, "scenario_value": value},
+        )
+        assert response.status_code == 200

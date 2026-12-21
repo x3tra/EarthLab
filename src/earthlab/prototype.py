@@ -607,7 +607,20 @@ def map_layer(
     adjustments = scenario_adjustments(scenario)
     supported = {layer} if layer in INDEX_NAMES else {"ph"}
     if layer not in INDEX_NAMES and mode == "combined":
-        supported.update(("irrigation", "temperature"))
+        supported.update((
+            "irrigation",
+            "temperature",
+            "texture",
+            "salinity",
+            "land_cover",
+            "soil_moisture",
+            "precipitation",
+            "radiation",
+            "elevation",
+            "slope",
+            "lst",
+            "actual_evapotranspiration",
+        ))
     if adjustments.keys() - supported:
         raise HTTPException(
             422, "A What if factor is unavailable for the selected layer."
@@ -659,14 +672,54 @@ def map_layer(
                         "The combined map needs complete weather for this crop cycle. "
                         "Select its pH layer or collect weather for this season.",
                     )
-                baseline_ceiling = 100 * min(factors.values())
+                from earthlab.suitability import direct_field_factors
+
+                field_report = {**record}
+                if key != "pilot":
+                    soil_path = folder / "soil.json"
+                    if soil_path.is_file():
+                        field_report["soil"] = json.loads(soil_path.read_text())
+                baseline_direct, _ = direct_field_factors(
+                    layer, field_report, {}
+                )
+                adjusted_direct, _ = direct_field_factors(
+                    layer, field_report, {}, adjustments
+                )
+                baseline_ceiling = min(
+                    100 * min(factors.values()),
+                    100 * min(baseline_direct.values())
+                    if baseline_direct
+                    else 100,
+                )
                 adjusted_water = adjustments.get("irrigation", irrigation_m3_ha)
-                if adjustments.keys() & {"irrigation", "temperature"}:
+                adjusted_radiation = radiation
+                if "radiation" in adjustments and radiation:
+                    adjusted_radiation = {
+                        day: max(0.0, value + adjustments["radiation"])
+                        for day, value in radiation.items()
+                    }
+                if adjustments.keys() & {
+                    "irrigation",
+                    "temperature",
+                    "radiation",
+                    "precipitation",
+                }:
                     factors, _, details = climate_factors(
                         layer, year, weather, adjusted_water,
-                        adjustments.get("temperature", 0), radiation,
+                        adjustments.get("temperature", 0), adjusted_radiation,
                     )
-                ceiling = 100 * min(factors.values())
+                if "precipitation" in adjustments:
+                    need = details["estimated_demand_mm"] or details["need_mm"][0]
+                    supply = adjustments["precipitation"] + (
+                        (adjusted_water or 0) / 10
+                    )
+                    factors["Precipitation"] = min(1.0, supply / need)
+                ceiling = min(
+                    100 * min(factors.values()),
+                    100 * min(adjusted_direct.values())
+                    if adjusted_direct
+                    else 100,
+                )
                 metadata = {
                     "factors": {
                         name: round(value * 100, 1) for name, value in factors.items()

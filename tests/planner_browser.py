@@ -249,7 +249,7 @@ def exercise(page, width):
     assert loc("#map img.leaflet-image-layer").get_attribute("src") != changed
     expect_scenario_layout(map_scenario)
     map_element.hover(position=center)
-    expect(loc(".leaflet-tooltip")).to_contain_text("14.5 → 60.0")
+    expect(loc(".leaflet-tooltip")).to_contain_text("14.5 → 50.0")
     map_scenario.get_by_role("button", name="Reset scenario").click()
     expect(loc("#fieldMapStatus")).to_contain_text("Water fit 14.5/100")
     page.fill("#water", "")
@@ -258,6 +258,9 @@ def exercise(page, width):
     map_scenario.get_by_role("slider", name="pH change").fill("-0.3")
     map_scenario.get_by_role("button", name="Add factor").click()
     map_scenario.get_by_role("slider", name="Temperature change (°C)").fill("2")
+    expect(map_scenario.locator("select").first.locator("option[value=salinity]")).to_have_count(1)
+    expect(map_scenario.locator("select").first.locator("option[value=texture]")).to_have_count(1)
+    expect(map_scenario.locator("select").first.locator("option[value=radiation]")).to_have_count(1)
     expect(loc("#fieldMapStatus")).to_contain_text("Soil pH -0.30 · Temperature +2.0 °C")
     expect(loc("#fieldMapStatus")).to_contain_text("Temperature fit 66/100")
     map_scenario.get_by_role("button", name="Remove factor").last.click()

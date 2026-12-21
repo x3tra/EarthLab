@@ -601,7 +601,11 @@ async function refreshFieldMap({keepLayer = false} = {}) {
   const needsScene = vegetation && !mapTask.cached_months.includes(month)
   const status = $('fieldMapStatus')
   mapScenario.configure(vegetation ? (needsScene ? [] : [layer]) :
-    combined ? ['ph', 'temperature', 'irrigation'] : layer ? ['ph'] : [])
+    combined ? [
+      'ph', 'temperature', 'irrigation', 'texture', 'salinity', 'land_cover',
+      'soil_moisture', 'precipitation', 'radiation', 'elevation', 'slope',
+      'lst', 'actual_evapotranspiration',
+    ] : layer ? ['ph'] : [])
   const scenario = mapScenario.active
   if (!keepLayer) clearMapLayer()
   $('fieldMapMonthWrap').hidden = !vegetation
@@ -644,7 +648,7 @@ async function refreshFieldMap({keepLayer = false} = {}) {
       const water = waterFit == null
         ? `Irrigation unknown. Rain-only gap ${data.water_gap_mm.join('–')} mm.`
         : `Water fit ${waterFit}/100 with ${fmt(data.irrigation_m3_ha)} m³/ha irrigation.`
-      basis = `Combined historical score. Temperature fit ${data.factors.Temperature}/100. ${water} Temperature and water apply across the field. Soil pH varies by mapped cell.`
+      basis = `Combined historical score. Temperature fit ${data.factors.Temperature}/100. ${water} Texture, salinity and land cover can limit or restrict the field. Soil pH varies by mapped cell.`
     }
     const range = data.image ? ` Field values ${data.min} to ${data.max}. ${fmt(Math.round(data.coverage * 100))}% coverage.` : ' No usable pixels inside the field.'
     const baseline = data.scenario?.baseline
