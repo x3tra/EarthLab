@@ -67,3 +67,10 @@ among all three indices. Saved months are marked in the picker. The map
 shows the acquisition date, valid coverage and value range. Cloud-masked
 and missing areas are transparent. Green represents higher index values
 for these layers. The Urgench pilot can reuse any locally archived scenes.
+
+The **combined** crop layers include historical temperature and the same
+seasonal water calculation as **Analyze field**. Set **Irrigation for this
+crop cycle** to include water supply. Enter 0 for a rain-only score, or leave
+the input blank for a pH-and-temperature score with a separate rain-only gap.
+The map displays the temperature and water factors used for the whole field.
+Where the crop cycle lacks weather coverage, select its pH layer.

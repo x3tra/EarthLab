@@ -288,3 +288,14 @@ These historical reflectance measurements describe surface and canopy
 conditions. The crop pH fit and yield require separate evidence. See the
 [Copernicus processing guide](https://sentiwiki.copernicus.eu/web/s2-processing)
 and [Urgench index reference](research/urgench/indices_c1/README.md).
+
+The combined crop layer extends the within-field pH fit with the same M4
+temperature and optional gross water factors. Each cell takes the minimum
+of its pH fit and the field-wide factors. A single weather series represents
+the field, and the irrigation input is uniform in m³/ha. With unknown
+irrigation, the score uses pH and temperature and shows the rain-only gap
+separately. With explicit zero irrigation, rainfall alone supplies the water
+factor. The map cannot resolve spatial variation in water supply or
+temperature. The field-scale screening assumptions and validation limits in
+M4 apply. For broader assessment context, see
+[FAO SoilFER crop suitability assessment](https://www.fao.org/in-action/soilfer/in-action/crop-suitability-assessment/en).

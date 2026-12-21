@@ -24,7 +24,7 @@ from shapely.geometry import Polygon
 
 from earthlab.collection import collect, field_key
 from earthlab.field_report import area_hectares, field_record
-from earthlab.suitability import RULES, analyze, gaps
+from earthlab.suitability import RULES, analyze, climate_factors, gaps, weather_data
 from earthlab.weather import summarize_weather
 
 WEB = Path(__file__).with_name("web")
@@ -470,7 +470,13 @@ def map_task(key: str):
 
 
 @app.get("/field-map/{key}/layer")
-def map_layer(key: str, layer: str, month: str | None = None):
+def map_layer(
+    key: str,
+    layer: str,
+    month: str | None = None,
+    mode: Literal["ph", "combined"] = "ph",
+    irrigation_m3_ha: Annotated[int | None, Field(ge=0, le=100000)] = None,
+):
     from earthlab.field_map import index_source, overlay, soil_fit
     from earthlab.indicators import INDEX_NAMES
 
@@ -488,9 +494,38 @@ def map_layer(key: str, layer: str, month: str | None = None):
                 "resolution_m": 20,
             }
         if soil and layer in MAP_CROPS:
+            ceiling = 100
+            metadata = {}
+            if mode == "combined":
+                weather_path = folder / "weather.json"
+                if key != "pilot":
+                    try:
+                        record["weather"] = json.loads(weather_path.read_text())
+                    except FileNotFoundError:
+                        pass
+                year = int(record["season_start"][:4])
+                factors, missing, details = climate_factors(
+                    layer, year, weather_data(record, year), irrigation_m3_ha
+                )
+                if missing:
+                    raise HTTPException(
+                        422,
+                        "The combined map needs complete weather for this crop cycle. "
+                        "Select its pH layer or collect weather for this season.",
+                    )
+                ceiling = 100 * min(factors.values())
+                metadata = {
+                    "factors": {
+                        name: round(value * 100, 1) for name, value in factors.items()
+                    },
+                    "irrigation_m3_ha": irrigation_m3_ha,
+                    "rain_mm": details["rain_mm"],
+                    "water_gap_mm": details["gap_mm"],
+                }
             return {
-                **overlay(record["boundary"], soil_fit(soil, layer), 0, 100),
+                **overlay(record["boundary"], soil_fit(soil, layer, ceiling), 0, 100),
                 "resolution_m": 250,
+                **metadata,
             }
     except OSError, KeyError, ValueError:
         raise HTTPException(

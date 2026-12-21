@@ -267,14 +267,15 @@ function showFieldMap(task) {
   mapTask = task
   const select = $('fieldMapLayer')
   select.replaceChildren()
-  for (const [label, choices] of [
-    ['Crop suitability · soil pH', task.crops],
-    ['Sentinel-2 vegetation indices', task.indices],
+  for (const [label, choices, suffix] of [
+    ['Crop suitability · combined', task.crops, ' · combined'],
+    ['Crop suitability · soil pH', task.crops, ''],
+    ['Sentinel-2 vegetation indices', task.indices, ''],
   ]) {
     if (!choices.length) continue
     const group = document.createElement('optgroup')
     group.label = label
-    group.append(...choices.map(choice => new Option(choice)))
+    group.append(...choices.map(choice => new Option(choice + suffix, choice + suffix)))
     select.append(group)
   }
   if (task.cached_months.length) select.value = 'NDVI'
@@ -287,7 +288,9 @@ function showFieldMap(task) {
 async function refreshFieldMap() {
   if (!mapTask) return
   const version = ++mapVersion
-  const layer = $('fieldMapLayer').value
+  const selection = $('fieldMapLayer').value
+  const combined = selection.endsWith(' · combined')
+  const layer = selection.split(' · ')[0]
   const month = $('fieldMapMonth').value
   const vegetation = mapTask.indices.includes(layer)
   const needsScene = vegetation && !mapTask.cached_months.includes(month)
@@ -305,6 +308,14 @@ async function refreshFieldMap() {
   status.textContent = 'Loading map layer…'
   try {
     const params = new URLSearchParams({layer, ...(vegetation ? {month} : {})})
+    if (combined) {
+      if (!$('water').validity.valid) {
+        status.textContent = 'Correct the irrigation amount in Planting inputs.'
+        return
+      }
+      params.set('mode', 'combined')
+      if ($('water').value) params.set('irrigation_m3_ha', number('water'))
+    }
     const data = await request(`/field-map/${mapTask.key}/layer?${params}`)
     if (version !== mapVersion) return
     if (data.image) {
@@ -315,13 +326,20 @@ async function refreshFieldMap() {
         swatch.style.backgroundColor = color
         return swatch
       }))
-      $('fieldMapLow').textContent = vegetation ? '−1 · Lower index' : '0 · Low pH fit'
-      $('fieldMapHigh').textContent = vegetation ? '+1 · Higher index' : '100 · High pH fit'
+      $('fieldMapLow').textContent = vegetation ? '−1 · Lower index' : '0 · Lower suitability'
+      $('fieldMapHigh').textContent = vegetation ? '+1 · Higher index' : '100 · Higher suitability'
       $('fieldMapLegend').hidden = false
     }
-    const basis = vegetation
+    let basis = vegetation
       ? `Sentinel-2 · ${data.date?.slice(0, 10) || month} · 20 m. Higher values indicate a higher index.`
       : 'SoilGrids · 250 m · pH at 0–60 cm. This layer rates pH fit only. Yield, salinity and water are outside this score.'
+    if (combined) {
+      const waterFit = data.factors.Water
+      const water = waterFit == null
+        ? `Irrigation unknown. Rain-only gap ${data.water_gap_mm.join('–')} mm.`
+        : `Water fit ${waterFit}/100 with ${fmt(data.irrigation_m3_ha)} m³/ha irrigation.`
+      basis = `Combined historical score. Temperature fit ${data.factors.Temperature}/100. ${water} Temperature and water apply across the field. Soil pH varies by mapped cell.`
+    }
     const range = data.image ? ` Field values ${data.min} to ${data.max}. ${fmt(Math.round(data.coverage * 100))}% coverage.` : ' No usable pixels inside the field.'
     status.textContent = basis + range
   } catch (e) {
@@ -345,6 +363,9 @@ $('openFieldMap').onclick = async () => {
   }
 }
 $('fieldMapLayer').onchange = $('fieldMapMonth').onchange = refreshFieldMap
+$('water').addEventListener('change', () => {
+  if (mapTask && $('fieldMapLayer').value.endsWith(' · combined')) refreshFieldMap()
+})
 $('fieldMapDownload').onclick = async () => {
   const version = ++mapVersion
   const month = $('fieldMapMonth').value

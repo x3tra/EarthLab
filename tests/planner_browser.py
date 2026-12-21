@@ -172,6 +172,11 @@ def exercise(page, width):
     expect(loc("#map img.leaflet-image-layer")).to_have_attribute(
         "alt", "Barley field zones"
     )
+    page.select_option("#fieldMapLayer", "Barley · combined")
+    expect(loc("#fieldMapStatus")).to_contain_text("Irrigation unknown")
+    page.fill("#water", "0")
+    page.locator("#water").press("Tab")
+    expect(loc("#fieldMapStatus")).to_contain_text("Water fit 14.8/100")
     page.select_option("#fieldMapLayer", "EVI")
     expect(loc("#fieldMapMonth")).to_be_visible()
     if loc("#fieldMapMonth option").filter(has_text="saved").count():

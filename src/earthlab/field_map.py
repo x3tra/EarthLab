@@ -24,7 +24,7 @@ def soil_paths(folder):
     return [folder / f"phh2o_{depth}cm_mean.tif" for depth in DEPTHS]
 
 
-def soil_fit(folder, crop):
+def soil_fit(folder, crop, ceiling=100):
     """Use the weakest pH fit among the four mapped soil depths per cell."""
     manifest = json.loads((folder / "manifest.json").read_text())
     profile = []
@@ -47,7 +47,7 @@ def soil_fit(folder, crop):
     a, b, c, d = RULES[crop]["ph"]
     ph = np.stack(profile)
     scores = np.clip(np.minimum((ph - a) / (b - a), (d - ph) / (d - c)), 0, 1)
-    return 100 * scores.min(axis=0), grid[1], grid[2]
+    return np.minimum(100 * scores.min(axis=0), ceiling), grid[1], grid[2]
 
 
 def index_source(path, name):
