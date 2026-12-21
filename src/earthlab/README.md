@@ -56,3 +56,18 @@ The `samples` member of a painted overlay contains its width, height and
 `float32_deflate`, the base64-encoded zlib stream of the row-major little-endian
 float32 display grid. Missing and clipped pixels are NaN. The map reads this
 grid for tooltips, including values within the same color range.
+
+### Seasonal environmental downloads
+
+**Download field data** also saves surface.json with daily ERA5-Land soil
+moisture at 0–7 and 7–28 cm (m³/m³), ERA5 shortwave radiation (MJ/m² per
+day), the archive query, coordinates, point elevation (m) and valid-day
+counts. These are regional model estimates. See the
+[Open-Meteo archive documentation](https://open-meteo.com/en/docs/historical-weather-api).
+The collector searches each elapsed month of the selected October–June season
+for one usable Sentinel-2 scene. Downloaded field rasters supply NDVI, EVI,
+SAVI and NDMI. Older three-band rasters retain their original bands.
+sentinel2.json identifies missing months and records dated field means.
+Retrying reuses saved rasters. Both JSON sources appear in the portable report.
+Soil salinity, available NPK and irrigation deliveries require independent
+field or farm records. The new series are contextual inputs.

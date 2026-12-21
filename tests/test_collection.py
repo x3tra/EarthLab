@@ -40,6 +40,11 @@ def test_remote_collection_and_retry(cache, monkeypatch):
             raise requests.Timeout
         return (PILOT / "snapshot/weather.json").read_bytes()
 
+    months = []
+    monkeypatch.setattr(
+        collection.sentinel, "acquire", lambda f, b, m: months.append(m) or True
+    )
+    monkeypatch.setattr(collection, "acquire_surface", lambda *_: {"complete": True})
     monkeypatch.setattr(collection, "download", download)
     monkeypatch.setattr(
         collection, "vegetation", lambda *args: {"complete": True, "observations": []}
@@ -64,6 +69,10 @@ def test_remote_collection_and_retry(cache, monkeypatch):
     assert len(report["soil"]["layers"]) == 20
     assert "Wheat" in report["gaez"]["layers"]
     assert report["vegetation"]["complete"]
+    assert report["surface"]["complete"] and report["sentinel2"]["complete"]
+    assert months[:9] == [f"2024-{i}" for i in (10, 11, 12)] + [
+        f"2025-{i:02d}" for i in range(1, 7)
+    ]
     assert "weather" not in second["issues"]
     assert len(calls) == 22
     assert json.loads((folder / "weather.json").read_text())["complete"]
@@ -82,3 +91,27 @@ def test_field_cache_rejects_external_paths(location, cache, monkeypatch):
     response = client.post("/field-data", json=client.get("/demo").json())
     assert response.status_code == 500
     assert "inside the project" in response.json()["detail"]
+
+
+def test_surface_preserves_missing_days_and_model_units(monkeypatch):
+    from datetime import date
+
+    from shapely.geometry import Point
+
+    days = ["2024-10-01", "2024-10-02"]
+    data = {key: [0.2, None] for key in collection.SURFACE_UNITS}
+    raw = {
+        "timezone": "Asia/Tashkent",
+        "latitude": 41.6,
+        "longitude": 60.6,
+        "daily_units": dict(collection.SURFACE_UNITS),
+        "daily": {"time": days, **data},
+    }
+    monkeypatch.setattr(collection, "download", lambda url: json.dumps(raw))
+    args = (Point(60.6, 41.6), date(2024, 10, 1), date(2024, 10, 2))
+    result = collection.acquire_surface(*args)
+    assert not result["complete"] and set(result["valid_days"].values()) == {1}
+    assert result["daily"] == raw["daily"]
+    raw["daily_units"]["shortwave_radiation_sum_era5"] = "W/m²"
+    with pytest.raises(ValueError, match="units"):
+        collection.acquire_surface(*args)

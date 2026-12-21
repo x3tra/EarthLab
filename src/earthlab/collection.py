@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from datetime import date, datetime, timedelta
+from math import isfinite
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 from threading import Lock, local
@@ -14,6 +15,7 @@ from zoneinfo import ZoneInfo
 import requests
 from shapely.geometry import shape
 
+from earthlab import sentinel
 from earthlab.indicators import regional_classes, vegetation
 from earthlab.soil import DEPTHS, LAYERS, soil_summary
 from earthlab.weather import summarize_weather
@@ -116,6 +118,88 @@ def acquire_weather(field, start, end):
     return {"url": url, "data": raw, **summary}
 
 
+SURFACE_UNITS = {
+    "soil_moisture_0_to_7cm_mean_era5_land": "m³/m³",
+    "soil_moisture_7_to_28cm_mean_era5_land": "m³/m³",
+    "shortwave_radiation_sum_era5": "MJ/m²",
+}
+SOURCES = ("soil", "weather", "gaez", "vegetation", "surface", "sentinel2")
+
+
+def acquire_surface(field, start, end):
+    """Fetch modelled moisture and radiation for the representative point."""
+    point = field.representative_point()
+    until = min(end, datetime.now(ZoneInfo("Asia/Tashkent")).date() - timedelta(days=5))
+    if until < start:
+        raise ValueError("Season has no archived days.")
+    url = (
+        WEATHER
+        + "?"
+        + urlencode(
+            {
+                "longitude": round(point.x, 5),
+                "latitude": round(point.y, 5),
+                "start_date": start,
+                "end_date": until,
+                "timezone": "Asia/Tashkent",
+                "daily": "soil_moisture_0_to_7cm_mean,soil_moisture_7_to_28cm_mean,shortwave_radiation_sum",
+                "models": "era5_land,era5",
+            }
+        )
+    )
+    raw = json.loads(download(url))
+    days = raw["daily"]["time"]
+    if raw["timezone"] != "Asia/Tashkent" or days != [
+        (start + timedelta(days=i)).isoformat() for i in range((until - start).days + 1)
+    ]:
+        raise ValueError("Unexpected surface archive dates.")
+    series = {}
+    counts = {}
+    for key, unit in SURFACE_UNITS.items():
+        values = raw["daily"][key]
+        if raw["daily_units"][key] != unit or len(values) != len(days):
+            raise ValueError("Unexpected surface units or coverage.")
+        present = [v for v in values if v is not None]
+        if any(
+            type(v) not in (int, float) or not isfinite(v) or v < 0 for v in present
+        ):
+            raise ValueError("Invalid surface observation.")
+        series[key] = values
+        counts[key] = len(present)
+    return {
+        "url": url,
+        "latitude": raw["latitude"],
+        "longitude": raw["longitude"],
+        "elevation_m": raw.get("elevation"),
+        "daily_units": SURFACE_UNITS,
+        "daily": {"time": days, **series},
+        "valid_days": counts,
+        "complete": until == end and all(n == len(days) for n in counts.values()),
+    }
+
+
+def acquire_scenes(folder, boundary, start, end):
+    """Cache monthly field scenes independently so gaps can be retried."""
+    month = start.replace(day=1)
+    missing = []
+    today = datetime.now(ZoneInfo("Asia/Tashkent")).date()
+    while month <= min(end, today):
+        checkpoint()
+        label = month.strftime("%Y-%m")
+        try:
+            available = sentinel.acquire(folder, boundary, label)
+        except requests.RequestException, OSError, ValueError, KeyError:
+            available = False
+        if not available:
+            missing.append(label)
+        month = (month + timedelta(days=32)).replace(day=1)
+    return {
+        "missing_months": missing,
+        "complete": end <= today and not missing,
+        "observations": sentinel.cached_observations(folder),
+    }
+
+
 def weather_for_season(field, path, record):
     start = date.fromisoformat(record["season_start"])
     end = date.fromisoformat(record["season_end"])
@@ -167,7 +251,9 @@ def _collect(record, root, checkpoint):
         fcntl.flock(lockfile, fcntl.LOCK_EX)
         write_json(folder / "field.json", record)
         errors = {}
-        for source in ("soil", "weather", "gaez", "vegetation"):
+        start = date.fromisoformat(record["season_start"])
+        end = date.fromisoformat(record["season_end"])
+        for source in SOURCES:
             checkpoint()
             path = folder / f"{source}.json"
             if source in {"soil", "gaez"} and path.exists():
@@ -177,6 +263,20 @@ def _collect(record, root, checkpoint):
                     result = acquire_soil(field, folder)
                 elif source == "gaez":
                     result = regional_classes(field.representative_point())
+                elif source == "surface":
+                    if path.exists() and json.loads(path.read_text()).get("complete"):
+                        continue
+                    result = acquire_surface(field, start, end)
+                    if not result["complete"]:
+                        errors[source] = (
+                            "Seasonal moisture or radiation coverage is incomplete."
+                        )
+                elif source == "sentinel2":
+                    result = acquire_scenes(folder, record["boundary"], start, end)
+                    if not result["complete"]:
+                        errors[source] = (
+                            "Some seasonal Sentinel-2 scenes are unavailable."
+                        )
                 elif source == "vegetation":
                     if path.exists() and json.loads(path.read_text()).get("complete"):
                         continue
@@ -214,7 +314,7 @@ def _collect(record, root, checkpoint):
         }
         # Publish one portable review file after both acquisitions have finished.
         report = {**record, "schema": "earthlab.field-report.v1", "collection": status}
-        for source in ("soil", "weather", "gaez", "vegetation"):
+        for source in SOURCES:
             path = folder / f"{source}.json"
             report[source] = json.loads(path.read_text()) if path.exists() else None
         write_json(folder / "field-report.json", report)
