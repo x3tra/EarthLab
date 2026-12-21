@@ -5,11 +5,39 @@ Start the prototype at http://127.0.0.1:8015, then run
 repository root. Google Chrome is required. Map tiles are mocked so the interaction checks do not require map access.
 """
 
+import json
 import os
 from io import BytesIO
 
 from PIL import Image
 from playwright.sync_api import expect, sync_playwright
+
+
+def expect_scenario_layout(panel):
+    """Keep the slider controls inside the panel and clear of each other."""
+    slider = panel.get_by_role("slider")
+    expect(slider).to_be_visible()
+    assert panel.evaluate(
+        """panel => ['.what-if-help', '.what-if-status'].every(selector =>
+            getComputedStyle(panel.querySelector(selector)).color ===
+            getComputedStyle(panel.querySelector('.what-if-range')).color)"""
+    )
+    bounds = panel.bounding_box()
+    assert slider.bounding_box()["width"] >= 160
+    controls = [
+        control.bounding_box()
+        for control in panel.locator(".what-if-options > :visible").all()
+    ]
+    for i, box in enumerate(controls):
+        assert box["x"] >= bounds["x"] + 10
+        assert box["x"] + box["width"] <= bounds["x"] + bounds["width"] - 10
+        for other in controls[:i]:
+            assert (
+                box["x"] >= other["x"] + other["width"]
+                or other["x"] >= box["x"] + box["width"]
+                or box["y"] >= other["y"] + other["height"]
+                or other["y"] >= box["y"] + box["height"]
+            )
 
 
 def exercise_zoom(page):
@@ -199,10 +227,58 @@ def exercise(page, width):
     page.fill("#water", "0")
     page.locator("#water").press("Tab")
     expect(loc("#fieldMapStatus")).to_contain_text("Water fit 14.8/100")
+    map_scenario = loc("#mapWhatIf")
+    map_scenario.get_by_text("What if?", exact=True).click()
+    expect_scenario_layout(map_scenario)
+    map_scenario.locator("select").select_option("irrigation")
+    slider = map_scenario.get_by_role("slider", name="Seasonal irrigation")
+    slider.fill("3999")
+    slider.press("ArrowRight")
+    expect(slider).to_have_value("4000")
+    entry = map_scenario.get_by_role("textbox", name="Seasonal irrigation value (m³/ha)")
+    expect(entry).to_have_value("4000")
+    expect(loc("#fieldMapStatus")).to_contain_text("Water fit 100/100")
+    entry.fill("4001")
+    expect(slider).to_have_value("4001")
+    expect(loc("#fieldMapStatus")).to_contain_text("4,001 m³/ha irrigation")
+    expect(loc("#fieldMapStatus")).to_contain_text("Change across the field")
+    expect(loc("#fieldMapNeutral")).to_be_visible()
+    changed = loc("#map img.leaflet-image-layer").get_attribute("src")
+    loc("#fieldMapView").select_option("values")
+    expect(loc("#fieldMapNeutral")).to_be_hidden()
+    assert loc("#map img.leaflet-image-layer").get_attribute("src") != changed
+    expect_scenario_layout(map_scenario)
+    map_element.hover(position=center)
+    expect(loc(".leaflet-tooltip")).to_contain_text("14.8 → 60.0")
+    map_scenario.get_by_role("button", name="Reset scenario").click()
+    expect(loc("#fieldMapStatus")).to_contain_text("Water fit 14.8/100")
+    page.fill("#water", "")
+    loc("#water").press("Tab")
+    expect(loc("#fieldMapStatus")).to_contain_text("Irrigation unknown")
+    map_scenario.get_by_role("slider", name="pH change").fill("-0.3")
+    map_scenario.get_by_role("button", name="Add factor").click()
+    map_scenario.get_by_role("slider", name="Temperature change (°C)").fill("2")
+    expect(loc("#fieldMapStatus")).to_contain_text("Soil pH -0.30 · Temperature +2.0 °C")
+    expect(loc("#fieldMapStatus")).to_contain_text("Temperature fit 66/100")
+    map_scenario.get_by_role("button", name="Remove factor").last.click()
+    expect(loc("#fieldMapStatus")).to_contain_text("Temperature fit 63.5/100")
     page.select_option("#fieldMapLayer", "EVI")
     expect(loc("#fieldMapMonth")).to_be_visible()
     if loc("#fieldMapMonth option").filter(has_text="saved").count():
         expect(loc("#fieldMapStatus")).to_contain_text("Hover or tap")
+        expect(map_scenario.locator("select")).to_be_hidden()
+        index_slider = map_scenario.get_by_role("slider", name="EVI change")
+        index_slider.fill("0.12")
+        expect(loc("#fieldMapStatus")).to_contain_text("What if · EVI +0.120")
+        loc("#fieldMapView").select_option("change")
+        expect(loc("#fieldMapNeutral")).to_be_visible()
+        increase = loc("#map img.leaflet-image-layer").get_attribute("src")
+        entry = map_scenario.get_by_role("textbox", name="EVI change value")
+        entry.fill("-0,08")
+        expect(index_slider).to_have_value("-0.08")
+        expect(loc("#fieldMapStatus")).to_contain_text("What if · EVI -0.080")
+        assert loc("#map img.leaflet-image-layer").get_attribute("src") != increase
+        expect_scenario_layout(map_scenario)
         map_element.hover(position=center)
         expect(loc(".leaflet-tooltip")).to_contain_text("EVI ·")
     else:
@@ -242,6 +318,59 @@ def exercise(page, width):
     expect(loc("#best")).to_contain_text("Barley")
     expect(loc("#basis")).to_contain_text("irrigation unknown")
     expect(loc(".match")).to_have_count(4)
+    analysis_scenario = loc("#analysisWhatIf")
+    analysis_scenario.get_by_text("What if?", exact=True).click()
+    expect_scenario_layout(analysis_scenario)
+    ph_slider = analysis_scenario.get_by_role("slider", name="pH change")
+    expect(ph_slider).to_have_attribute("min", "-1")
+    expect(ph_slider).to_have_attribute("max", "1")
+    expect(ph_slider).to_have_attribute("step", "0.01")
+    ph_slider.fill("-0.30")
+    entry = analysis_scenario.get_by_role("textbox", name="pH change value")
+    expect(entry).to_have_value("-0.30")
+    expect(analysis_scenario.locator(".what-if-status")).to_contain_text("Soil pH -0.30")
+    barley = loc(".match").filter(has=page.get_by_role("heading", name="Barley", exact=True))
+    expect(barley.locator(".crop-score strong")).to_have_text("60 → 63.5 / 100")
+    analysis_scenario.get_by_role("button", name="Add factor").click()
+    analysis_scenario.get_by_role("slider", name="Temperature change (°C)").fill("2")
+    expect(barley.locator(".crop-score strong")).to_have_text("60 → 66 / 100")
+    expect(analysis_scenario.locator("select").last.locator("option[value=ph]")).to_have_count(0)
+    assert page.evaluate("document.documentElement.scrollWidth") <= width
+    analysis_scenario.get_by_role("button", name="Remove factor").last.click()
+    expect(barley.locator(".crop-score strong")).to_have_text("60 → 63.5 / 100")
+    ph_slider.fill("-1")
+    expect(entry).to_have_value("-1.00")
+    expect(barley.locator(".crop-score strong")).to_have_text("60 → 63.5 / 100")
+    expect(barley.locator(".crop-score-delta")).to_have_text("+3.5 points")
+    expect(barley.locator(".factors b").first).to_have_text("60 → 100")
+    expect(barley.get_by_role("meter", name="Soil pH")).to_have_attribute("value", "100")
+    expect(barley.locator(".crop-condition")).to_contain_text("Limiting factor: Temperature")
+    expect(loc("#best")).to_contain_text("Highest scenario fit")
+    entry.fill("4.07")
+    expect(ph_slider).to_have_attribute("max", "5")
+    expect(ph_slider).to_have_value("4.07")
+    expect(barley.locator(".crop-score strong")).to_have_text("60 → 0 / 100")
+    expect(barley.locator(".crop-condition")).to_contain_text("Outside screening range")
+    analysis_scenario.get_by_role("button", name="Reset scenario").click()
+    expect(ph_slider).to_have_attribute("max", "1")
+    analysis_scenario.locator("select").select_option("NDVI")
+    entry = analysis_scenario.get_by_role("textbox", name="NDVI change value")
+    entry.fill("2.5")
+    expect(entry).to_have_attribute("aria-invalid", "true")
+    expect(analysis_scenario.get_by_role("slider")).to_have_value("0")
+    entry.fill("0,2")
+    expect(entry).to_have_attribute("aria-invalid", "false")
+    expect(analysis_scenario.get_by_role("slider")).to_have_value("0.2")
+    expect(loc(".scenario-result").first).to_contain_text("NDVI")
+    expect(barley.locator(".crop-score-current")).to_have_text("60 / 100")
+    expect(barley.locator(".crop-score-original")).to_be_hidden()
+    with page.expect_download() as scenario_download:
+        page.click("#exportAnalysis")
+    report = json.loads(scenario_download.value.path().read_text())
+    assert report["scenario"]["input"] == {"factor": "NDVI", "value": 0.2}
+    analysis_scenario.get_by_role("button", name="Reset scenario").click()
+    expect(loc(".scenario-result").first).to_be_hidden()
+    expect(analysis_scenario.get_by_role("slider")).to_have_value("0")
     loc(".match summary").first.click()
     expect(loc(".match").first).to_contain_text("66.4 mm")
     assert page.evaluate("document.documentElement.scrollWidth") <= width
@@ -325,9 +454,17 @@ def exercise(page, width):
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel="chrome")
-        for width, height in [(1440, 960), (768, 1024), (390, 844), (320, 680)]:
+        for width, height, scheme in [
+            (1440, 960, "light"),
+            (1440, 960, "dark"),
+            (768, 1024, "light"),
+            (390, 844, "dark"),
+            (320, 680, "light"),
+        ]:
             page = browser.new_page(
-                viewport={"width": width, "height": height}, has_touch=width < 900
+                viewport={"width": width, "height": height},
+                has_touch=width < 900,
+                color_scheme=scheme,
             )
             exercise(page, width)
             page.close()
