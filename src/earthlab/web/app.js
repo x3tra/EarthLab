@@ -1155,7 +1155,10 @@ function updateCropCard(card, base, row, compare, water) {
     meter.hidden = current == null
     meter.value = current ?? 0
   })
-  const gap = row.gap_mm
+  card.querySelector('.crop-demand').textContent = row.estimated_demand_mm == null ?
+    'Water score uses the seasonal reference range (complete radiation estimate unavailable).' :
+    `Water demand · ${row.estimated_demand_mm} mm from daily radiation, temperature and crop stage.`
+  const gap = row.gap_mm && [...new Set(row.gap_mm)]
   card.querySelector('.crop-water-gap').textContent = gap ?
     `${water == null ? 'Rain-only gap' : 'Gross water gap'} · ${gap.join('–')} mm (${gap.map(v => fmt(Math.round(v * 10))).join('–')} m³/ha)` :
     'Water gap unavailable'
@@ -1247,12 +1250,12 @@ function renderAnalysis(report, input) {
       <div class="factors">${suitabilityFactors.map(key =>
         `<div>${key} <b></b><meter aria-label="${key}" max="100"></meter></div>`
       ).join('')}</div>
-      <p class="crop-water-gap"></p>
+      <p class="crop-demand"></p><p class="crop-water-gap"></p>
       <details><summary>Conditions &amp; sources</summary>
       <p>Assumed cycle · ${row.start} to ${row.end}</p>
       <p>pH · ${range(row.ph_range)}. Lowest fit across four depths.</p>
       <p>ERA5-Land · <span class="crop-temperature"></span> °C mean. Daily fit averaged over ${row.active_days} days excluding Dec–Feb. °C · ${range(row.temperature_range_c)}.</p>
-      <p>ERA5 rain · ${row.rain_mm ?? 'Unknown'} mm. Approximate seasonal need · ${row.need_mm.join('–')} mm. Water score uses the lower requirement.</p>
+      <p>ERA5 rain · ${row.rain_mm ?? 'Unknown'} mm. Approximate seasonal need · ${row.need_mm.join('–')} mm.</p>
       ${Object.entries(row.sources).map(([label,url]) => `<a href="${url}" target="_blank" rel="noopener">${label} ↗</a>`).join(' ')}
       </details>`
     const readings = row.satellite || []
