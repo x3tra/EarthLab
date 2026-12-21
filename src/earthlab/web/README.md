@@ -69,11 +69,10 @@ Use **Add factor** in the combined crop layer or crop analysis to add a
 slider. Move it or enter a value to include that adjustment in the scenario.
 **Remove factor** recalculates the scenario using the remaining adjustments.
 On a saved Sentinel-2 layer, move the slider to shift that layer's index.
-The scenario map shows the difference from baseline by default. Red indicates
-a decrease, green an increase, and gray a change of zero at the display
-precision. Darker shades represent larger changes on a fixed scale that
-emphasizes small differences. Use **Scenario values** to view the result
-on the original color scale. Hover or tap a zone to see its baseline,
+Scenario maps open in **Absolute values** by default: crop combined maps use
+the 0–100 suitability scale, while vegetation index maps use their −1 to +1
+reading scale. Use **Change from baseline** to view red decreases, green
+increases and gray zero change on a fixed scale. Hover or tap a zone to see
 scenario value and difference.
 **Reset scenario** restores the baseline overlay.
 The overlay also renders in browsers where the compressed point values

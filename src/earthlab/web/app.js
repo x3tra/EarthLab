@@ -569,7 +569,7 @@ function updateMapMonths(preferred) {
 function showFieldMap(task) {
   mapTask = task
   mapScenario.clear()
-  $('fieldMapView').value = 'change'
+  $('fieldMapView').value = 'values'
   const select = $('fieldMapLayer')
   select.replaceChildren()
   for (const [label, choices, suffix] of [
@@ -657,7 +657,7 @@ async function refreshFieldMap({keepLayer = false} = {}) {
     const change = data.scenario?.change
     const digits = vegetation ? 3 : 1
     const unit = vegetation ? '' : ' points'
-    const impact = change?.min == null ? '' : change.min === 0 && change.max === 0
+    const impact = $('fieldMapView').value !== 'change' || change?.min == null ? '' : change.min === 0 && change.max === 0
       ? ' Change at the displayed precision: 0.'
       : ` Change across the field: ${signed(change.min, digits)} to ${signed(change.max, digits)}${unit}.`
     function drawView() {
