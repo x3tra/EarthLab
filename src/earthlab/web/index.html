@@ -10,9 +10,9 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>EarthLab · Field planner</title>
     <link rel="stylesheet" href="/static/leaflet.css" />
-    <link rel="stylesheet" href="/static/style.css?v=m4-1" />
+    <link rel="stylesheet" href="/static/style.css?v=field-map-1" />
     <script defer src="/static/leaflet.js"></script>
-    <script defer src="/static/app.js?v=m4-1"></script>
+    <script defer src="/static/app.js?v=field-map-1"></script>
   </head>
   <body>
     <header>
@@ -67,6 +67,23 @@
               <button class="outline" id="draw">
                 <i data-i="pentagon"></i>Draw field
               </button>
+            </div>
+            <div class="field-map-bar">
+              <button id="openFieldMap" type="button" aria-expanded="false" aria-controls="fieldMap">
+                <i data-i="layers"></i>Field quality map
+              </button>
+              <section id="fieldMap" aria-label="Field quality map" hidden>
+                <div class="field-map-options">
+                  <label>Map layer<select id="fieldMapLayer"></select></label>
+                  <label id="fieldMapMonthWrap">Image month<select id="fieldMapMonth"></select></label>
+                  <button id="fieldMapDownload" type="button" class="outline" hidden>Download Sentinel-2</button>
+                </div>
+                <div id="fieldMapLegend" hidden>
+                  <div id="fieldMapRamp" aria-hidden="true"></div>
+                  <div class="field-map-labels"><span id="fieldMapLow"></span><span id="fieldMapHigh"></span></div>
+                </div>
+                <p id="fieldMapStatus" role="status"></p>
+              </section>
             </div>
             <div id="mapShell">
               <div id="map" aria-label="Field boundary map"></div>

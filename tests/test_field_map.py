@@ -1,0 +1,111 @@
+"""Check field overlays, cached scene handling and within-field pH scoring."""
+
+import base64
+import json
+
+import numpy as np
+import pytest
+import rasterio
+from fastapi.testclient import TestClient
+from rasterio.io import MemoryFile
+from rasterio.transform import from_bounds
+
+from earthlab import prototype, sentinel
+from earthlab.field_map import overlay, soil_fit
+from earthlab.suitability import RULES, fit
+
+CLIENT = TestClient(prototype.app)
+
+
+def test_soil_layer_uses_the_weakest_depth_and_the_planner_rules():
+    raster, _, _ = soil_fit(prototype.RESEARCH / "snapshot", "Wheat")
+    paths = sorted((prototype.RESEARCH / "snapshot").glob("phh2o_*.tif"))
+    values = []
+    for path in paths:
+        with rasterio.open(path) as source:
+            values.append(source.read(1, masked=True))
+    for row, col in np.argwhere(np.isfinite(raster)):
+        expected = 100 * min(
+            fit(data[row, col] / 10, RULES["Wheat"]["ph"]) for data in values
+        )
+        assert raster[row, col] == pytest.approx(expected, abs=1e-4)
+
+
+@pytest.mark.filterwarnings("ignore:Dataset has no geotransform")
+def test_overlay_clips_polygon_and_makes_missing_cells_transparent():
+    boundary = {
+        "type": "Polygon",
+        "coordinates": [[(60, 41), (60.01, 41), (60, 41.01), (60, 41)]],
+    }
+    values = np.array([[100, 0], [0, np.nan]], dtype="float32")
+    result = overlay(
+        boundary, (values, from_bounds(60, 41, 60.01, 41.01, 2, 2), "EPSG:4326"), 0, 100
+    )
+    assert result["bounds"] == [[41, 60], [41.01, 60.01]]
+    assert 0 < result["coverage"] < 1
+    image = base64.b64decode(result["image"].split(",")[1])
+    with MemoryFile(image) as mem, mem.open() as png:
+        alpha = png.read(4)
+        assert alpha[-2, 2] > 0
+        assert alpha[2, -2] == 0
+        assert alpha[-2, -2] == 0
+
+
+def test_task_layers_and_scene_cache_for_legacy_download(tmp_path, monkeypatch):
+    example = CLIENT.get("/demo").json()
+    plan = prototype.MapField(points=example["points"], season=example["season"])
+    record = prototype.record_for(plan)
+    key = prototype.field_key(record)
+    monkeypatch.setattr(prototype, "PROJECT", tmp_path)
+    folder = tmp_path / "environmental_data/fields" / key
+    folder.mkdir(parents=True)
+    (folder / "field.json").write_text(json.dumps(record))
+    (folder / "vegetation.json").write_text('{"product":"MOD13Q1","observations":[]}')
+
+    task = CLIENT.post("/field-map/task", json=plan.model_dump()).json()
+    assert task["key"] == key
+    assert task["cached_months"] == task["crops"] == []
+    assert (
+        CLIENT.get(f"/field-map/{key}/layer?layer=NDVI&month=2025-05").status_code
+        == 404
+    )
+
+    def scene(boundary, item):
+        bounds = (60.498, 41.558, 60.502, 41.562)
+        data = {
+            band: np.full((2, 2), i / 5, dtype="float32")
+            for i, band in enumerate(sentinel.INDEX_NAMES, 1)
+        }
+        return (
+            1,
+            {
+                "width": 2,
+                "height": 2,
+                "transform": from_bounds(*bounds, 2, 2),
+                "crs": "EPSG:4326",
+            },
+            data,
+            item,
+        )
+
+    item = {"id": "test", "properties": {"datetime": "2025-05-12T12:00:00Z"}}
+    monkeypatch.setattr(sentinel, "candidates", lambda boundary, month: [item])
+    monkeypatch.setattr(sentinel, "read_scene", scene)
+    monkeypatch.setattr(
+        sentinel, "asset_url", lambda item, name: f"https://example.test/{name}"
+    )
+    assert CLIENT.post(f"/field-map/{key}/sentinel/2025-07").status_code == 422
+    assert CLIENT.post(f"/field-map/{key}/sentinel/2025-05").json()[
+        "cached_months"
+    ] == ["2025-05"]
+
+    def offline(*_):
+        pytest.fail("A saved Sentinel-2 scene should be reused offline.")
+
+    monkeypatch.setattr(sentinel, "candidates", offline)
+    assert CLIENT.post(f"/field-map/{key}/sentinel/2025-05").status_code == 200
+    for index, name in enumerate(sentinel.INDEX_NAMES, 1):
+        result = CLIENT.get(f"/field-map/{key}/layer?layer={name}&month=2025-05").json()
+        assert result["date"] == item["properties"]["datetime"]
+        assert result["coverage"] == 1
+        assert result["min"] == result["max"] == index / 5

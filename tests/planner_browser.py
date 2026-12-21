@@ -112,13 +112,41 @@ def exercise(page, width):
     page.route("**/downloads", downloads_route)
     page.route("**/downloads/browser-test/*", control_route)
     page.route("**/downloads/browser-test/snapshot", lambda route: route.fulfill(json={}))
-    page.route("**/downloads/browser-test/file?*", lambda route: route.fulfill(json={"layers": []}))
+    page.route(
+        "**/downloads/browser-test/file?*",
+        lambda route: route.fulfill(json={"layers": []}),
+    )
+    page.route(
+        "**/field-map/browser-test",
+        lambda route: route.fulfill(
+            json={
+                "key": "browser-test",
+                "points": [
+                    [60.502, 41.558],
+                    [60.502, 41.562],
+                    [60.498, 41.562],
+                    [60.498, 41.558],
+                ],
+                "area_ha": 14.82,
+                "season": "2024",
+                "months": ["2025-05"],
+                "cached_months": [],
+                "downloadable_months": ["2025-05"],
+                "crops": [],
+                "indices": ["NDVI", "EVI", "NDMI"],
+            }
+        ),
+    )
     page.goto(os.environ.get("PLANNER_URL", "http://127.0.0.1:8015"))
     loc = page.locator
     expect(loc("#name")).to_have_text("Draw your field")
     assert not example_requests
     page.click("#downloads")
     expect(page.locator("#content")).to_contain_text("North field")
+    page.get_by_role("button", name="View field map").click()
+    expect(loc("#name")).to_have_text("North field")
+    expect(loc("#fieldMapDownload")).to_be_visible()
+    page.click("#downloads")
     page.get_by_text("View downloaded data", exact=True).click()
     page.get_by_role("button", name="View", exact=True).click()
     expect(page.locator("#content pre")).to_contain_text('"layers"')
@@ -130,10 +158,32 @@ def exercise(page, width):
     expect(page.locator("#content")).to_contain_text("No downloads yet")
     page.keyboard.press("Escape")
     page.click("#reset")
+    expect(loc("#name")).to_have_text("Urgench pilot field")
     expect(loc("#layerName")).to_have_text("Satellite")
     expect(loc("#size")).to_have_text("14.82 ha")
     exercise_zoom(page)
     exercise_layers(page)
+    page.click("#openFieldMap")
+    page.select_option("#fieldMapLayer", "Wheat")
+    expect(loc("#fieldMapStatus")).to_contain_text("pH fit only")
+    expect(loc("#fieldMapLegend")).to_be_visible()
+    expect(loc("#map img.leaflet-image-layer")).to_have_count(1)
+    page.select_option("#fieldMapLayer", "Barley")
+    expect(loc("#map img.leaflet-image-layer")).to_have_attribute(
+        "alt", "Barley field zones"
+    )
+    page.select_option("#fieldMapLayer", "EVI")
+    expect(loc("#fieldMapMonth")).to_be_visible()
+    if loc("#fieldMapMonth option").filter(has_text="saved").count():
+        expect(loc("#fieldMapStatus")).to_contain_text("Sentinel-2 ·")
+    else:
+        expect(loc("#fieldMapDownload")).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth") <= width
+    page.select_option("#season", "2025")
+    expect(loc("#fieldMap")).to_be_hidden()
+    expect(loc("#map img.leaflet-image-layer")).to_have_count(0)
+    page.click("#reset")
+    expect(loc("#season")).to_have_value("2024")
     page.evaluate("map.setZoom(30, {animate: false})")
     assert page.evaluate("map.getZoom()") == 17
     page.locator("#zoomIn").click(click_count=3, delay=30)
