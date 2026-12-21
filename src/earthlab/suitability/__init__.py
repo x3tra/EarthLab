@@ -260,8 +260,11 @@ def observation_advice(series):
     ]
 
 
-def analyze(report, crops, water=None, scenario=None):
+def analyze(report, crops, water=None, scenario=None, *, rain_only=False):
     """Return a field-specific comparison without reading any sample inputs."""
+    assumed_rain_only = rain_only and water is None
+    if assumed_rain_only:
+        water = 0
     if water is not None and (
         type(water) not in (float, int) or not isfinite(water) or water < 0
     ):
@@ -359,7 +362,8 @@ def analyze(report, crops, water=None, scenario=None):
         "ph_by_depth_cm": profile,
         "irrigation_m3_ha": water,
         "crops": rows,
-        "basis": "Soil pH and temperature"
+        "assumed_rain_only": assumed_rain_only,
+        "basis": ("Rain-only scenario (irrigation unknown) · " if assumed_rain_only else "") + "Soil pH and temperature"
         + (
             " · irrigation unknown, rain-only gaps shown"
             if water is None

@@ -291,6 +291,7 @@ def stored_source(plan, source):
 
 
 class ScreeningPlan(CropSelection):
+    rain_only: bool = False
     season: Literal["2024", "2025", "2026"]
     pilot_example: bool = False
     irrigation_m3_ha: int | None = Field(default=None, ge=0, le=100000)
@@ -314,7 +315,7 @@ def suitability(plan: ScreeningPlan):
             and pilot["season_start"] == record["season_start"]
         ):
             return analyze(
-                pilot, plan.selected_crops, plan.irrigation_m3_ha, plan.scenario
+                pilot, plan.selected_crops, plan.irrigation_m3_ha, plan.scenario, rain_only=plan.rain_only
             )
     folder = cache_root() / field_key(record)
     for source in ("soil", "weather", "vegetation", "surface"):
@@ -322,7 +323,7 @@ def suitability(plan: ScreeningPlan):
     from earthlab.sentinel import cached_observations
 
     record["sentinel2"] = {"observations": cached_observations(folder)}
-    return analyze(record, plan.selected_crops, plan.irrigation_m3_ha, plan.scenario)
+    return analyze(record, plan.selected_crops, plan.irrigation_m3_ha, plan.scenario, rain_only=plan.rain_only)
 
 
 @app.post("/field-data")

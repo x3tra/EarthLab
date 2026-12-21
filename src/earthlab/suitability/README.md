@@ -54,3 +54,9 @@ gross supply to estimated crop evapotranspiration. Each crop card shows the
 demand in millimetres or identifies the reference-range fallback. The JSON
 field estimated_demand_mm is null for that fallback. Temperature scenarios
 also change the radiation-based demand. See the [worked pilot calculation](../../../SCIENCE.md#radiation-based-crop-water-score).
+
+The planner defaults to ranking a rain-only scenario when irrigation is
+unknown. The checkbox beside irrigation disables this assumption. A supplied
+irrigation value always takes precedence. API clients opt in with rain_only.
+The JSON records assumed_rain_only for this case. Scenario cards reorder by
+the recalculated score with alphabetical ties.

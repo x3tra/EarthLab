@@ -1173,8 +1173,9 @@ function showAnalysisScenario(report) {
   const compared = new Map(comparison?.crops.map(row => [row.crop, row]))
   const rows = []
   const water = compareScores ? comparison.irrigation_m3_ha : report.irrigation_m3_ha
-  $('ranking').querySelectorAll('.match').forEach((card, i) => {
-    const base = report.crops[i]
+  const cards = new Map([...$('ranking').children].map(card => [card.dataset.crop, card]))
+  for (const base of report.crops) {
+    const card = cards.get(base.crop)
     const simulated = compared.get(base.crop)
     const row = compareScores && simulated ? simulated : base
     rows.push(row)
@@ -1182,7 +1183,7 @@ function showAnalysisScenario(report) {
     const panel = card.querySelector('.scenario-result')
     panel.hidden = !indices.length
     panel.replaceChildren()
-    if (!indices.length) return
+    if (!indices.length) continue
     const notes = (simulated?.satellite ?? []).map(reading =>
       `${reading.index} · ${reading.source} · ${reading.date}: ${reading.value.toFixed(3)} → ${reading.scenario_value.toFixed(3)}`
     )
@@ -1192,7 +1193,9 @@ function showAnalysisScenario(report) {
       text.textContent = note
       panel.append(text)
     }
-  })
+  }
+  rows.sort((a, b) => (b.score ?? -1) - (a.score ?? -1) || a.crop.localeCompare(b.crop))
+  for (const row of rows) $('ranking').append(cards.get(row.crop))
   const best = Math.max(...rows.map(row => row.score ?? -1))
   const leaders = rows.filter(row => row.score === best).map(row => row.crop)
   $('best').textContent = best < 0 ? 'Insufficient field data' :
@@ -1239,6 +1242,7 @@ function renderAnalysis(report, input) {
   for (const row of report.crops) {
     const card = document.createElement('article')
     card.className = 'card match'
+    card.dataset.crop = row.crop
     // Only server-defined crop names, numeric values and reviewed reference URLs.
     const range = ([a, b, c, d]) => b + '–' + c + ' preferred, ' + a + '–' + d + ' reference range'
     card.innerHTML = `
@@ -1295,7 +1299,7 @@ $('inputs').onsubmit = async (e) => {
     await cropOptionsReady
     const {points, season, selected_crops, water} = read()
     if (!selected_crops.length) throw new Error('Select at least one ready crop.')
-    const input = {points, season, selected_crops, irrigation_m3_ha: water, pilot_example: !!field.pilot_example}
+    const input = {points, season, selected_crops, irrigation_m3_ha: water, rain_only: $('rainOnlyRank').checked, pilot_example: !!field.pilot_example}
     const report = await request('/suitability', input)
     if (version === collectionVersion && !drawing) renderAnalysis(report, input)
   } catch (e) {
