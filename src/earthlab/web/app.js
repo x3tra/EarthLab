@@ -7,6 +7,14 @@
 const $ = (id) => document.getElementById(id)
 const icon = (name) =>
   `<svg class="icon" aria-hidden="true"><use href="/static/icons.svg#${name}"/></svg>`
+fetch('/api/version')
+  .then(response => response.ok ? response.json() : null)
+  .then(version => {
+    if (version?.revision) {
+      $('appVersion').textContent = `Research preview · ${version.revision}`
+    }
+  })
+  .catch(() => {})
 document
   .querySelectorAll('[data-i]')
   .forEach((node) => (node.outerHTML = icon(node.dataset.i)))
@@ -305,6 +313,16 @@ const scenarioFactors = {
   ph: ['Soil pH', 'pH change', -14, 14, 0.01, 'The shift applies to every available depth. Type a larger shift to extend the slider range.'],
   temperature: ['Temperature', 'Temperature change (°C)', -30, 30, 0.1, 'The same change applies to each day in the active crop window.'],
   irrigation: ['Irrigation', 'Seasonal irrigation', 0, 100000, 1, 'Use 0 for rain only. With unknown baseline irrigation, the original score uses soil and temperature.'],
+  texture: ['Soil texture fit', 'Texture suitability (%)', 0, 100, 1, 'Hypothetical texture preference fit. This is a sensitivity value, not a new texture class.'],
+  salinity: ['Soil salinity', 'ECe', 0, 100, 0.1, 'Absolute saturated-paste ECe in dS/m. Crop-specific reference thresholds are applied when available.'],
+  land_cover: ['Land cover', 'Land availability', 0, 1, 0.1, 'Use 0 for unavailable land or 1 for cropland.'],
+  soil_moisture: ['Soil moisture', 'Volumetric moisture', 0, 1, 0.001, 'ERA5-Land volumetric soil moisture context. No crop-specific threshold is calibrated.'],
+  precipitation: ['Precipitation', 'Seasonal precipitation (mm)', 0, 10000, 1, 'Hypothetical seasonal precipitation. Irrigation is added to gross supply.'],
+  radiation: ['Solar radiation', 'Radiation change (MJ/m²/day)', -30, 30, 0.1, 'Shifts each daily radiation reading and recalculates crop evapotranspiration demand.'],
+  elevation: ['Elevation', 'Elevation (m)', -100, 9000, 1, 'Context-only point elevation sensitivity. No crop threshold is calibrated.'],
+  slope: ['Slope', 'Slope (degrees)', 0, 90, 0.1, 'Context-only field slope sensitivity. No crop threshold is calibrated.'],
+  lst: ['LST', 'Land surface temperature (°C)', -50, 80, 0.1, 'Context-only MOD11A2-style surface temperature sensitivity.'],
+  actual_evapotranspiration: ['Actual evapotranspiration', 'Actual ET (mm)', 0, 10000, 1, 'Context-only MOD16-style seasonal evapotranspiration sensitivity.'],
 }
 const indicesForReport = ['NDVI', 'EVI', 'NDMI', 'SAVI']
 for (const index of indicesForReport) {
@@ -515,6 +533,16 @@ const mapScenario = scenarioControls('mapWhatIf', () => refreshFieldMap({keepLay
 const signed = (value, digits = 1) => (value > 0 ? '+' : '') + value.toFixed(digits)
 function scenarioValue(factor, value) {
   if (factor === 'irrigation') return `${fmt(value)} m³/ha`
+  if (factor === 'land_cover') return value >= 0.5 ? 'Cropland' : 'Unavailable'
+  if (factor === 'soil_moisture') return `${value.toFixed(3)} m³/m³`
+  if (factor === 'texture') return `${Math.round(value)}%`
+  if (factor === 'salinity') return `${value.toFixed(1)} dS/m`
+  if (factor === 'precipitation') return `${fmt(value)} mm`
+  if (factor === 'radiation') return `${signed(value, 1)} MJ/m²/day`
+  if (factor === 'elevation') return `${Math.round(value)} m`
+  if (factor === 'slope') return `${value.toFixed(1)}°`
+  if (factor === 'lst') return `${signed(value, 1)} °C`
+  if (factor === 'actual_evapotranspiration') return `${fmt(value)} mm`
   return scenarioNumber(factor, value) + (factor === 'temperature' ? ' °C' : '')
 }
 function scenarioNumber(factor, value) {
@@ -1085,7 +1113,9 @@ function scenario(index) {
     const price = Math.round(c.price * priceFactor)
     const revenue = Math.round(tonnes * price * comparison.ha)
     const margin = revenue - c.cash
-    return { ...c, tonnes, price, revenue, margin }
+    const lostTonnes = Math.max(0, c.tonnes - tonnes)
+    const lostRevenue = Math.max(0, c.base_revenue - revenue)
+    return { ...c, tonnes, price, revenue, margin, lostTonnes, lostRevenue }
   })
   const eligible = rows
     .filter((c) => c.suitable && c.affordable)
@@ -1115,7 +1145,9 @@ function scenario(index) {
     <div class="margin">Whole-field gross margin<strong>${money(c.margin)}</strong></div>
     ${line('Marketable yield', fmt(c.tonnes) + ' t/ha')}
     ${line('Farm-gate price', money(c.price) + '/t')}
-    ${line('Field revenue', money(c.revenue))}
+    ${line('Expected field revenue', money(c.revenue))}
+    ${line('Yield loss vs base', fmt(c.lostTonnes * comparison.ha) + ' t total')}
+    ${line('Revenue loss vs base', money(c.lostRevenue))}
     ${line('Variable cash costs', money(c.cash))}
     <p>Illustrative only. All costs (${money(c.cost)}/ha) are paid before sale. Margin assumes the displayed harvest even if the crop fails a check. Fixed costs excluded.</p>
     </article>`,
@@ -1129,8 +1161,6 @@ const analysisScenario = scenarioControls('analysisWhatIf', updateAnalysisScenar
 let analysisInput
 let analysisReport
 let analysisVersion = 0
-const suitabilityFactors = ['Soil pH', 'Temperature', 'Water']
-
 function updateCropCard(card, base, row, compare, water) {
   const original = card.querySelector('.crop-score-original')
   original.hidden = !compare || base.score == null && row.score == null
@@ -1145,13 +1175,14 @@ function updateCropCard(card, base, row, compare, water) {
     `Limiting factor: ${row.limiting.join(' & ')}`
   card.querySelector('.crop-condition').textContent = `${row.status} · ${condition}`
   const factors = card.querySelectorAll('.factors > div')
-  suitabilityFactors.forEach((key, index) => {
+  factors.forEach((element) => {
+    const key = element.dataset.factor
     const current = row.factors[key]
     const baseline = base.factors[key]
-    const value = factors[index].querySelector('b')
+    const value = element.querySelector('b')
     value.textContent = compare && baseline !== current ?
       `${baseline ?? 'Unknown'} → ${current ?? 'Unknown'}` : current ?? 'Unknown'
-    const meter = factors[index].querySelector('meter')
+    const meter = element.querySelector('meter')
     meter.hidden = current == null
     meter.value = current ?? 0
   })
@@ -1229,7 +1260,22 @@ function renderAnalysis(report, input) {
   analysisInput = input
   analysisReport = report
   analysisScenario.clear()
-  analysisScenario.configure(['ph', 'temperature', 'irrigation', ...indicesForReport])
+  analysisScenario.configure([
+    'ph',
+    'temperature',
+    'irrigation',
+    'texture',
+    'salinity',
+    'land_cover',
+    'soil_moisture',
+    'precipitation',
+    'radiation',
+    'elevation',
+    'slope',
+    'lst',
+    'actual_evapotranspiration',
+    ...indicesForReport,
+  ])
   $('planner').hidden = true
   $('analysis').hidden = false
   $('fieldSummary').textContent = [field.name, report.area_ha.toFixed(2) + ' ha', $('season').selectedOptions[0].textContent].join(' · ')
@@ -1237,6 +1283,17 @@ function renderAnalysis(report, input) {
   $('basis').textContent = top == null ? 'Download field data or choose a completed season. Missing observations are listed below.' :
     report.basis + (report.irrigation_m3_ha == null ? '' : ' · ' + fmt(report.irrigation_m3_ha) + ' m³/ha') + '. The lowest factor sets the index. This is a historical comparison, not a forecast. Only scored crops are compared.'
   $('profile').textContent = 'SoilGrids pH in water · ' + (Object.entries(report.ph_by_depth_cm).map(([depth, value]) => depth + ' cm: ' + value.toFixed(2)).join(' · ') || 'Unavailable')
+  const factorTable = $('factorTable')
+  factorTable.replaceChildren()
+  for (const factor of report.factor_context || []) {
+    const row = document.createElement('p')
+    const observed = factor.value == null ? 'Not available' :
+      typeof factor.value === 'number' ?
+        `${factor.value}${factor.unit ? ' ' + factor.unit : ''}` :
+        String(factor.value)
+    row.textContent = `${factor.key} · ${factor.influence} · ${factor.status} · ${observed}${factor.source ? ' · ' + factor.source : ''}${factor.note ? ' · ' + factor.note : ''}`
+    factorTable.append(row)
+  }
   $('limits').textContent = report.limitations + ' Water gaps assume all rain and irrigation are usable. Actual needs depend on losses and stored soil water.'
   $('ranking').replaceChildren()
   for (const row of report.crops) {
@@ -1251,9 +1308,27 @@ function renderAnalysis(report, input) {
         <span class="crop-score-delta" hidden></span>
       </div></div>
       <p class="crop-condition"></p>
-      <div class="factors">${suitabilityFactors.map(key =>
-        `<div>${key} <b></b><meter aria-label="${key}" max="100"></meter></div>`
+      <div class="factors">${Object.keys(row.factors).map(key =>
+        `<div data-factor="${key}">${key} <b></b><meter aria-label="${key}" max="100"></meter></div>`
       ).join('')}</div>
+      ${row.economics ? `
+      <div class="crop-economics">
+        <div class="economics-heading">
+          <b>Economics</b>
+          <span>Fictional · base scenario</span>
+        </div>
+        <div class="economics-grid">
+          <div><span>Yield</span><strong>${fmt(row.economics.tonnes_ha)} t/ha</strong></div>
+          <div><span>Sale price</span><strong>${money(row.economics.price_uzs_t)} / t</strong></div>
+          <div><span>Variable cost</span><strong>${money(row.economics.cost_uzs_ha)} / ha</strong></div>
+          <div><span>Field cost</span><strong>${money(row.economics.cash_cost_uzs)}</strong></div>
+          <div class="economics-revenue"><span>Expected revenue</span><strong>${money(row.economics.base_revenue_uzs)}</strong></div>
+          <div class="${row.economics.base_gross_margin_uzs >= 0 ? 'economics-good' : 'economics-loss'}"><span>Gross margin</span><strong>${money(row.economics.base_gross_margin_uzs)}</strong></div>
+          <div class="economics-loss"><span>Downside yield loss</span><strong>${fmt(row.economics.yield_loss_field)} t / field</strong></div>
+          <div class="economics-loss"><span>Downside revenue loss</span><strong>${money(row.economics.revenue_loss_uzs)}</strong></div>
+        </div>
+        <small>Illustrative only. Loss uses yield −25% and price −20%.</small>
+      </div>` : ''}
       <p class="crop-demand"></p><p class="crop-water-gap"></p>
       <details><summary>Conditions &amp; sources</summary>
       <p>Assumed cycle · ${row.start} to ${row.end}</p>
