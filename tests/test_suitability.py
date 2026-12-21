@@ -147,3 +147,22 @@ def test_invalid_cli_inputs(pilot):
 def test_wrong_soil_units_do_not_score(pilot):
     pilot["soil"]["layers"][0]["unit"] = "dS/m"
     assert analyze(pilot, ["Barley"])["crops"][0]["score"] is None
+
+
+def test_satellite_advice_respects_sensor_cycle_and_missing_values(pilot):
+    pilot["sentinel2"] = {
+        "observations": [
+            {"date": "2025-02-28", "means": {"savi": 0.9}},
+            {"date": "2025-03-03", "means": {"savi": 0.6, "ndmi": None}},
+            {"date": "2025-04-04", "means": {"savi": 0.4, "ndmi": 0}},
+        ]
+    }
+    row = analyze(pilot, ["Potato"])["crops"][0]
+    readings = {
+        v["index"]: v for v in row["satellite"] if v["source"].startswith("Sentinel")
+    }
+    assert readings["SAVI"]["change"] == -0.2
+    assert readings["SAVI"]["count"] == 2
+    assert readings["NDMI"]["value"] == 0 and readings["NDMI"]["change"] is None
+    assert any("SAVI decreased" in text for text in row["observation_advice"])
+    assert row["score"] == 34.8

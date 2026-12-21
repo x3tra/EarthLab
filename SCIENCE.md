@@ -299,3 +299,10 @@ factor. The map cannot resolve spatial variation in water supply or
 temperature. The field-scale screening assumptions and validation limits in
 M4 apply. For broader assessment context, see
 [FAO SoilFER crop suitability assessment](https://www.fao.org/in-action/soilfer/in-action/crop-suitability-assessment/en).
+
+Crop guidance compares the last two valid observations per sensor and index
+within the assumed cycle. Sentinel-2 SAVI uses surface reflectance in the red
+and near-infrared bands with L = 0.5. A decrease prompts review of actual crop
+stage, harvest dates or irrigation records. Sampling dates and valid pixel
+coverage can differ. These changes have no calibrated suitability weights.
+[USGS SAVI equation](https://www.usgs.gov/landsat-missions/landsat-soil-adjusted-vegetation-index).
