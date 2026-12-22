@@ -1202,14 +1202,13 @@ function showAnalysisScenario(report) {
   const indices = factors.filter(key => indicesForReport.includes(key))
   const compareScores = factors.length > indices.length
   const compared = new Map(comparison?.crops.map(row => [row.crop, row]))
-  const rows = []
+  const rows = compareScores ? comparison.crops : report.crops
   const water = compareScores ? comparison.irrigation_m3_ha : report.irrigation_m3_ha
   const cards = new Map([...$('ranking').children].map(card => [card.dataset.crop, card]))
   for (const base of report.crops) {
     const card = cards.get(base.crop)
     const simulated = compared.get(base.crop)
     const row = compareScores && simulated ? simulated : base
-    rows.push(row)
     updateCropCard(card, base, row, compareScores, water)
     const panel = card.querySelector('.scenario-result')
     panel.hidden = !indices.length
@@ -1225,7 +1224,6 @@ function showAnalysisScenario(report) {
       panel.append(text)
     }
   }
-  rows.sort((a, b) => (b.score ?? -1) - (a.score ?? -1) || a.crop.localeCompare(b.crop))
   for (const row of rows) $('ranking').append(cards.get(row.crop))
   const best = Math.max(...rows.map(row => row.score ?? -1))
   const leaders = rows.filter(row => row.score === best).map(row => row.crop)

@@ -544,6 +544,10 @@ def observation_advice(series):
     ]
 
 
+def crop_rank_key(row):
+    return row["score"] is None, -(row["score"] or 0), row["crop"]
+
+
 def analyze(report, crops, water=None, scenario=None, *, rain_only=False):
     """Return a field-specific comparison without reading any sample inputs."""
     assumed_rain_only = rain_only and water is None
@@ -581,7 +585,7 @@ def analyze(report, crops, water=None, scenario=None, *, rain_only=False):
     for row in rows:
         row["satellite"] = satellite_guidance(report, row["start"], row["end"])
         row["observation_advice"] = observation_advice(row["satellite"])
-    rows.sort(key=lambda row: (row["score"] is None, -(row["score"] or 0), row["crop"]))
+    rows.sort(key=crop_rank_key)
     comparison = {}
     if scenario is not None:
         adjustments = scenario_adjustments(scenario)
@@ -644,7 +648,7 @@ def analyze(report, crops, water=None, scenario=None, *, rain_only=False):
             "input": scenario.model_dump(),
             "ph_by_depth_cm": adjusted_ph,
             "irrigation_m3_ha": adjusted_water,
-            "crops": changes,
+            "crops": sorted(changes, key=crop_rank_key),
         }
     return {
         "schema": "earthlab.suitability.v1",
