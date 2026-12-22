@@ -1,6 +1,6 @@
 # EarthLab backend
 
-From the checkout root, run `uv run --frozen uvicorn earthlab.prototype:app --host 127.0.0.1 --port 8015`. Open [the planner](http://127.0.0.1:8015/) or [the API schema](http://127.0.0.1:8015/docs). Start from the checkout to keep collected data in the project. No NASA credentials, database or frontend build required.
+From the checkout root, run `uv run earthlab`. Open [the planner](http://127.0.0.1:8000/) or [the API schema](http://127.0.0.1:8000/docs). Start from the checkout to keep collected data in the project. No NASA credentials, database or frontend build required.
 
 ## M2.5 contract
 

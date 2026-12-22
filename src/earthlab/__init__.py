@@ -1,6 +1,9 @@
-"""Provide the EarthLab Python package.
+"""Expose the command-line launcher for the EarthLab web planner."""
 
-The interactive prototype is available through ``earthlab.prototype:app``.
-See src/earthlab/README.md for startup instructions and API units.
-"""
+
+def main() -> None:
+    """Serve the field planner and its API on the local machine."""
+    import uvicorn
+
+    uvicorn.run("earthlab.prototype:app", host="127.0.0.1", port=8000)
 

@@ -1,6 +1,6 @@
 """Exercise planner interactions and map behavior at multiple viewport sizes.
 
-Start the prototype at http://127.0.0.1:8015, then run
+Start the prototype at http://127.0.0.1:8000, then run
 ``uv run --with playwright python tests/planner_browser.py`` from the
 repository root. Google Chrome is required. Map tiles are mocked so the interaction checks do not require map access.
 """
@@ -167,7 +167,7 @@ def exercise(page, width):
             }
         ),
     )
-    page.goto(os.environ.get("PLANNER_URL", "http://127.0.0.1:8015"))
+    page.goto(os.environ.get("PLANNER_URL", "http://127.0.0.1:8000"))
     loc = page.locator
     expect(loc("#name")).to_have_text("Draw your field")
     assert not example_requests
