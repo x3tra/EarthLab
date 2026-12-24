@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 from earthlab import downloads
 from earthlab.collection import field_key, write_json
-from earthlab.prototype import app
+from earthlab.prototype import CollectionInput, app, record_for
 
 
 def wait_for(predicate):
@@ -99,8 +99,6 @@ def test_download_api_files_and_restart(tmp_path, monkeypatch):
 
 
 def test_named_download_validation_persistence_and_identity(tmp_path, monkeypatch):
-    from earthlab.prototype import CollectionInput, record_for
-
     monkeypatch.setattr("earthlab.prototype.PROJECT", tmp_path)
     root = tmp_path / "fields"
     monkeypatch.setenv("EARTHLAB_FIELD_CACHE", str(root))
@@ -141,3 +139,67 @@ def test_named_download_validation_persistence_and_identity(tmp_path, monkeypatc
     assert client.get("/downloads").json()[0]["name"] == "Renamed field"
     assert client.post(f"/downloads/{key}/delete").json()["state"] == "deleted"
     assert client.get("/downloads").json() == []
+
+
+def test_all_seasons_reuse_completed_and_restart_missing(tmp_path, monkeypatch):
+    monkeypatch.setattr("earthlab.prototype.PROJECT", tmp_path)
+    root = tmp_path / "fields"
+    monkeypatch.setenv("EARTHLAB_FIELD_CACHE", str(root))
+    client = TestClient(app)
+    plan = {"points": [[60.8, 41.56], [60.803, 41.56], [60.803, 41.563]]}
+    initial = client.post("/downloads/status", json=plan).json()
+    assert {year: job["state"] for year, job in initial.items()} == dict.fromkeys(
+        ("2024", "2025", "2026"), "missing"
+    )
+    assert not root.exists()
+
+    for season, status in (("2024", "collected"), ("2025", "partial")):
+        record = record_for(CollectionInput(**plan, season=season))
+        folder = root / field_key(record)
+        folder.mkdir(parents=True)
+        write_json(folder / "field.json", record)
+        write_json(folder / "status.json", {"status": status})
+
+    calls = []
+    release = Event()
+
+    def collect(record, root, checkpoint):
+        year = record["season_start"][:4]
+        calls.append(year)
+        assert release.wait(3)
+        write_json(root / field_key(record) / "status.json", {"status": "collected"})
+        return {"status": "collected"}
+
+    monkeypatch.setattr(downloads, "collect", collect)
+    try:
+        payload = {**plan, "name": "South field"}
+        response = client.post("/downloads", json=payload)
+        assert response.status_code == 200
+        jobs = response.json()
+        assert {year: job["state"] for year, job in jobs.items()} == {
+            "2024": "collected",
+            "2025": "running",
+            "2026": "running",
+        }
+        assert client.post("/downloads", json=payload).json() == jobs
+        assert client.post("/downloads/status", json=plan).json() == jobs
+        wait_for(lambda: len(calls) == 2)
+    finally:
+        release.set()
+
+    for year in ("2025", "2026"):
+        key = jobs[year]["field_id"]
+        wait_for(lambda key=key: downloads.state_for(root, key) == "collected")
+    with downloads.GUARD:
+        for job in jobs.values():
+            downloads.JOBS.pop((root, job["field_id"]), None)
+    completed = {
+        year: {**job, "state": "collected"} for year, job in jobs.items()
+    }
+    assert client.post("/downloads/status", json=plan).json() == completed
+    assert client.post("/downloads", json=payload).json() == completed
+    assert sorted(calls) == ["2025", "2026"]
+    key = jobs["2025"]["field_id"]
+    assert client.post(f"/downloads/{key}/delete").json()["state"] == "deleted"
+    completed["2025"]["state"] = "missing"
+    assert client.post("/downloads/status", json=plan).json() == completed

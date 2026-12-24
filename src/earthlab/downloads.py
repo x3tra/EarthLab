@@ -52,6 +52,20 @@ def folder_for(root, key):
     return folder
 
 
+def cached_status(folder):
+    path = folder / "status.json"
+    return json.loads(path.read_text()) if path.is_file() else {}
+
+
+def state_for(root, key):
+    with GUARD:
+        folder = folder_for(root, key)
+        if not (folder / "field.json").is_file():
+            return "missing"
+        job = JOBS.get((root, key))
+        return job.state if job else cached_status(folder).get("status", "interrupted")
+
+
 def start(root, key, record, name=None):
     folder = folder_for(root, key)
     # API calls serialize creation through this shared condition.
@@ -69,6 +83,8 @@ def start(root, key, record, name=None):
         previous = JOBS.get((root, key))
         if previous and previous.state in {"running", "pausing", "paused", "deleting"}:
             return previous
+        if state_for(root, key) == "collected":
+            return previous or Job(state="collected")
         job = Job()
         JOBS[root, key] = job
         folder.mkdir(parents=True, exist_ok=True)
@@ -148,8 +164,7 @@ def _listing(root):
         if not record_path.is_file():
             continue
         job = JOBS.get((root, folder.name))
-        status_path = folder / "status.json"
-        status = json.loads(status_path.read_text()) if status_path.exists() else {}
+        status = cached_status(folder)
         record = json.loads(record_path.read_text())
         metadata = folder / "download.json"
         metadata_value = json.loads(metadata.read_text()) if metadata.exists() else {}

@@ -2,6 +2,14 @@
 
 Updated 2026-12-21 · M4 historical screening complete · Independent field validation remains open
 
+## All-season field downloads · 2026-12-24
+
+- Start all selectable seasons from one planner action. Reuse completed server
+  collections and disable the button once every season is complete.
+- Keep the season selector for analysis and refresh the summary as it changes.
+- Verified 140 Python tests and the download flow in five Chrome viewport and
+  theme configurations with mocked provider data.
+
 ## Installation guide · 2026-12-24
 
 - Documented how to install EarthLab with uv, start the local planner, and open the bundled example.

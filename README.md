@@ -42,8 +42,9 @@ under `.worktrees/`; the active planner runs from this checkout.
 ### Field planner
 
 Select **Open pilot example** and **Analyze field** for an offline historical comparison.
-For your own boundary, draw and name the field, choose a completed season and use
-**Download field data** first. Expand **Available crops** to see readiness gaps.
+For your own boundary, draw and name the field, then use **Download field data**
+to collect every listed season. Choose a season to analyze and expand
+**Available crops** to see readiness gaps.
 See [M4 methods](SCIENCE.md#m4--historical-crop-suitability-screening) for limits.
 
 

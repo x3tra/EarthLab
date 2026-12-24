@@ -15,7 +15,7 @@ import os
 import subprocess
 from datetime import date
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Literal, get_args
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
@@ -42,6 +42,8 @@ from earthlab.suitability.scenario import (
     scenario_adjustments,
 )
 from earthlab.weather import summarize_weather
+
+Season = Literal["2024", "2025", "2026"]
 
 WEB = Path(__file__).with_name("web")
 PROJECT = Path(__file__).resolve().parents[2]
@@ -131,7 +133,7 @@ class CropSelection(Boundary):
 
 
 class Plan(CropSelection):
-    season: Literal["2024", "2025", "2026"]
+    season: Season
     water: int = Field(ge=0, le=100000)
     budget: int = Field(ge=0, le=10**15)
     salinity: float | None = Field(default=None, ge=0, le=100)
@@ -343,7 +345,7 @@ def compare(plan: Plan):
 
 
 class ExportPlan(CropSelection):
-    season: Literal["2024", "2025", "2026"]
+    season: Season
     water: int | None = Field(default=None, ge=0, le=100000)
     budget: int | None = Field(default=None, ge=0, le=10**15)
     salinity: float | None = Field(default=None, ge=0, le=100)
@@ -410,7 +412,7 @@ def export_field(plan: ExportPlan):
 
 
 class CollectionInput(Boundary):
-    season: Literal["2024", "2025", "2026"]
+    season: Season
 
 
 def cache_root():
@@ -440,7 +442,7 @@ def stored_source(plan, source):
 
 class ScreeningPlan(CropSelection):
     rain_only: bool = False
-    season: Literal["2024", "2025", "2026"]
+    season: Season
     pilot_example: bool = False
     irrigation_m3_ha: int | None = Field(default=None, ge=0, le=100000)
     scenario: ScenarioInput | None = None
@@ -491,7 +493,8 @@ def collect_field(plan: CollectionInput):
     }
 
 
-class DownloadInput(CollectionInput):
+class DownloadInput(Boundary):
+    season: Season | None = None
     name: str = Field(min_length=1, max_length=48)
 
     @field_validator("name", mode="before")
@@ -503,10 +506,38 @@ class DownloadInput(CollectionInput):
 @app.post("/downloads")
 def start_download(plan: DownloadInput):
     from earthlab import downloads
-    record = record_for(plan)
-    key = field_key(record)
-    job = downloads.start(cache_root(), key, record, name=plan.name)
-    return {"field_id": key, "state": job.state}
+    root = cache_root()
+
+    def start_season(record):
+        key = field_key(record)
+        job = downloads.start(root, key, record, name=plan.name)
+        return {"field_id": key, "state": job.state}
+
+    if plan.season is not None:
+        return start_season(record_for(plan))
+    return {
+        season: start_season(record)
+        for season, record in download_records(plan).items()
+    }
+
+
+def download_records(boundary):
+    return {
+        season: record_for(CollectionInput(points=boundary.points, season=season))
+        for season in get_args(Season)
+    }
+
+
+@app.post("/downloads/status")
+def download_status(boundary: Boundary):
+    from earthlab import downloads
+
+    root = cache_root()
+    statuses = {}
+    for season, record in download_records(boundary).items():
+        key = field_key(record)
+        statuses[season] = {"field_id": key, "state": downloads.state_for(root, key)}
+    return statuses
 
 
 @app.get("/downloads")

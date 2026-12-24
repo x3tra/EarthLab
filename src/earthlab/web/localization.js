@@ -59,7 +59,7 @@ Crop choices|Выбор культур|Ekinlarni tanlash
 Species-level screening|Оценка на уровне вида|Tur darajasida baholash
 Download field data|Загрузить данные поля|Dala maʼlumotlarini yuklash
 Select Download field data to start collection.|Нажмите «Загрузить данные поля», чтобы начать сбор.|Yigʻishni boshlash uchun «Dala maʼlumotlarini yuklash» tugmasini bosing.
-Select Download field data to collect this season.|Нажмите «Загрузить данные поля», чтобы собрать данные за сезон.|Mavsum maʼlumotlarini yigʻish uchun «Dala maʼlumotlarini yuklash» tugmasini bosing.
+Select Download field data to collect all listed seasons.|Нажмите «Загрузить данные поля», чтобы собрать данные за все сезоны из списка.|Roʻyxatdagi barcha mavsumlar uchun «Dala maʼlumotlarini yuklash» tugmasini bosing.
 Analyze field|Анализировать поле|Dalani tahlil qilish
 Field snapshot|Сводка по полю|Dala haqida qisqacha
 Data sources|Источники данных|Maʼlumot manbalari
@@ -86,16 +86,16 @@ Save field|Сохранить поле|Dalani saqlash
 Field name|Название поля|Dala nomi
 This browser will keep the boundary and planting inputs. Avoid sensitive information on shared devices.|Границы и параметры посева сохраняются в этом браузере. На общих устройствах не вводите конфиденциальные данные.|Chegara va ekish parametrlari shu brauzerda saqlanadi. Umumiy qurilmalarda maxfiy maʼlumotlarni kiritmang.
 Open a plan saved in this browser.|Откройте план, сохранённый в этом браузере.|Bu brauzerda saqlangan rejani oching.
-Start with the saved Urgench example or select Draw field, tap at least three corners, finish and name the field. Select Download field data to start collection. Drag or zoom to move around Uzbekistan.|Откройте готовый пример из Ургенча или нажмите «Нарисовать поле», отметьте минимум три точки, завершите контур и назовите поле. Для сбора данных нажмите «Загрузить данные поля». Карту можно перемещать и масштабировать.|Urganch namunasini oching yoki «Dalani chizish» tugmasini bosib, kamida uchta nuqtani belgilang, chegarani yakunlang va dalaga nom bering. Yigʻishni boshlash uchun «Dala maʼlumotlarini yuklash» tugmasini bosing. Xaritani siljitish va masshtabini oʻzgartirish mumkin.
+Start with the saved Urgench example or select Draw field, tap at least three corners, finish and name the field. Select Download field data to collect all listed seasons. Drag or zoom to move around Uzbekistan.|Откройте готовый пример из Ургенча или нажмите «Нарисовать поле», отметьте минимум три точки, завершите контур и назовите поле. Чтобы собрать данные за все сезоны из списка, нажмите «Загрузить данные поля». Карту можно перемещать и масштабировать.|Urganch namunasini oching yoki «Dalani chizish» tugmasini bosib, kamida uchta nuqtani belgilang, chegarani yakunlang va dalaga nom bering. Roʻyxatdagi barcha mavsumlar uchun «Dala maʼlumotlarini yuklash» tugmasini bosing. Xaritani siljitish va masshtabini oʻzgartirish mumkin.
 Choose a completed season and select Analyze field. Irrigation is optional. Save keeps a copy in this browser.|Выберите завершённый сезон и нажмите «Анализировать поле». Объём полива можно оставить пустым. Кнопка «Сохранить» оставляет копию в этом браузере.|Tugagan mavsumni tanlab «Dalani tahlil qilish» tugmasini bosing. Sugʻorish hajmini kiritish ixtiyoriy. «Saqlash» tugmasi nusxani shu brauzerda saqlaydi.
 Only crops with reviewed data and a planting scenario are selectable. Open unavailable crops to see missing evidence. The separate economics demo uses fictional values.|Выбрать можно культуры с проверенными данными и сценарием посева. Откройте недоступную культуру, чтобы узнать, каких данных не хватает. В примере экономического расчёта используются условные значения.|Tekshirilgan maʼlumot va ekish ssenariysi bor ekinlarni tanlash mumkin. Qaysi maʼlumotlar yetishmasligini koʻrish uchun mavjud boʻlmagan ekinni oching. Iqtisodiy misolda shartli qiymatlar ishlatilgan.
 Use the layer menu to switch between satellite imagery and OpenStreetMap streets. Live maps request the visible area from the selected provider.|В меню слоёв можно переключаться между спутниковыми снимками и картой OpenStreetMap. Видимая область загружается у выбранного поставщика.|Qatlamlar menyusida sunʼiy yoʻldosh tasviri va OpenStreetMap xaritasi oʻrtasida almashing. Koʻrinib turgan hudud tanlangan provayderdan yuklanadi.
 No downloads yet. Draw and name a field, then select Download field data.|Загрузок пока нет. Нарисуйте и назовите поле, затем нажмите «Загрузить данные поля».|Hali yuklamalar yoʻq. Dalani chizing, nom bering va «Dala maʼlumotlarini yuklash» tugmasini bosing.
 Field opened from Downloads.|Поле открыто из загрузок.|Dala yuklamalardan ochildi.
 Collecting field data… Manage it in Downloads.|Идёт сбор данных поля. Управление в разделе «Загрузки».|Dala maʼlumotlari yigʻilmoqda. «Yuklamalar» boʻlimida boshqaring.
-Field data saved on the server.|Данные поля сохранены на сервере.|Dala maʼlumotlari serverda saqlandi.
+Field data for all seasons is saved on the server.|Данные поля за все сезоны сохранены на сервере.|Barcha mavsumlar uchun dala maʼlumotlari serverda saqlandi.
 Collection paused. Continue in Downloads.|Сбор приостановлен. Продолжить можно в разделе «Загрузки».|Yigʻish toʻxtatildi. «Yuklamalar» boʻlimida davom ettiring.
-Collection failed. Retry in Downloads.|Не удалось собрать данные. Повторите в разделе «Загрузки».|Maʼlumotlarni yigʻib boʻlmadi. «Yuklamalar» boʻlimida qayta urinib koʻring.
+Collection failed. You can retry collection.|Не удалось собрать данные. Можно повторить загрузку.|Maʼlumotlar yigʻilmadi. Yuklashni qayta boshlashingiz mumkin.
 Crop|Культура|Ekin
 All crops|Все культуры|Barcha ekinlar
 Sale month|Месяц продажи|Sotuv oyi
@@ -138,7 +138,14 @@ Insufficient field data|Недостаточно данных о поле|Dala m
 Calculating scenario…|Расчёт сценария…|Ssenariy hisoblanmoqda…
 Loading map layer…|Загрузка слоя карты…|Xarita qatlami yuklanmoqda…
 Updating map…|Обновление карты…|Xarita yangilanmoqda…
-Collection deleted.|Загрузка удалена.|Yuklama oʻchirildi.
+Deleting field data…|Данные поля удаляются…|Dala maʼlumotlari oʻchirilmoqda…
+All seasons downloaded|Все сезоны загружены|Barcha mavsumlar yuklandi
+Checking downloaded seasons…|Проверяем загруженные сезоны…|Yuklangan mavsumlar tekshirilmoqda…
+Could not confirm collection. Check Downloads or retry.|Не удалось проверить загрузку. Откройте «Загрузки» или повторите попытку.|Yuklash holatini tekshirib boʻlmadi. «Yuklamalar» boʻlimini oching yoki qayta urinib koʻring.
+Pausing after the current request…|Сбор остановится после текущего запроса…|Joriy soʻrov tugagach yigʻish toʻxtatiladi…
+Some seasonal data is unavailable. You can retry collection.|Часть сезонных данных недоступна. Можно повторить загрузку.|Ayrim mavsumiy maʼlumotlar mavjud emas. Yuklashni qayta boshlashingiz mumkin.
+Collection interrupted. You can retry collection.|Сбор данных прерван. Можно повторить загрузку.|Maʼlumot yigʻish uzildi. Yuklashni qayta boshlashingiz mumkin.
+Pilot data is included. Select Analyze field.|Данные примера уже доступны. Нажмите «Анализировать поле».|Namuna maʼlumotlari mavjud. «Dalani tahlil qilish» tugmasini bosing.
 Starting collection…|Начинается сбор данных…|Maʼlumot yigʻish boshlanmoqda…
 View field map|Открыть карту поля|Dala xaritasini ochish
 View downloaded data|Просмотреть загруженные данные|Yuklangan maʼlumotlarni koʻrish
