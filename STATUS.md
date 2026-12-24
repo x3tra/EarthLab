@@ -2,6 +2,10 @@
 
 Updated 2026-12-21 · M4 historical screening complete · Independent field validation remains open
 
+## Planner map resizing · 2026-12-24
+
+- Kept Leaflet synchronized with the map container when expanding and collapsing the crop list.
+
 ## Annual screening and price benchmarks · 2026-12-24
 
 - Extended the Urgench archive through September and added crop water-demand coverage.

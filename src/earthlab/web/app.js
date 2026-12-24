@@ -80,6 +80,14 @@ const map = L.map('map', {
   ],
   attributionControl: true,
 })
+// Expanding planner sections can resize the map without resizing the window.
+const mapResizeObserver = new ResizeObserver(() => {
+  const container = map.getContainer()
+  if (container.clientWidth && container.clientHeight) {
+    map.invalidateSize({ debounceMoveend: true })
+  }
+})
+mapResizeObserver.observe(map.getContainer())
 map.attributionControl.setPrefix(false)
 L.control.scale({ imperial: false }).addTo(map)
 const tiles = L.tileLayer(

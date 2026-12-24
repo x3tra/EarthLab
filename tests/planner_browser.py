@@ -309,6 +309,11 @@ def exercise(page, width):
     page.click("#center")
     assert page.evaluate("document.documentElement.scrollWidth") <= width
     page.click("#selection > summary")
+    page.wait_for_function("""() => {
+        const container = map.getContainer()
+        const size = map.getSize()
+        return size.x === container.clientWidth && size.y === container.clientHeight
+    }""")
     expect(loc("#cropChoices input:disabled")).to_have_count(13)
     expect(loc("#cropChoices input:checked")).to_have_count(4)
     page.get_by_text("Sesame (Not ready)", exact=True).click()
