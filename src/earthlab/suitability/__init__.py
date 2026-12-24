@@ -273,28 +273,26 @@ def satellite_guidance(report, start, end):
 
 
 def texture_class(sand, silt, clay):
-    """Classify USDA texture from top-soil particle fractions."""
-    if sand is None or silt is None or clay is None:
-        return None
-    if clay >= 40:
-        if sand <= 45:
-            return "clay"
+    """Classify percentages using the USDA Soil Survey Manual, chapter 3."""
+    if silt + 1.5 * clay < 15:
+        return "sand"
+    if silt + 2 * clay < 30:
+        return "loamy sand"
+    if clay >= 35 and sand > 45:
         return "sandy clay"
+    if clay >= 40:
+        return "silty clay" if silt >= 40 else "clay"
+    if clay >= 20 and sand > 45 and silt < 28:
+        return "sandy clay loam"
     if clay >= 27:
-        if sand >= 45:
-            return "sandy clay loam"
-        if silt >= 28:
-            return "clay loam"
-        return "loam"
-    if silt >= 80:
+        return "silty clay loam" if sand <= 20 else "clay loam"
+    if silt >= 80 and clay < 12:
         return "silt"
     if silt >= 50:
         return "silt loam"
-    if sand >= 70:
-        return "sandy loam" if clay < 15 else "loamy sand"
-    if sand >= 43:
-        return "loam" if clay >= 7 else "sandy loam"
-    return "loam" if clay >= 7 else "silt loam"
+    if clay >= 7 and silt >= 28 and sand <= 52:
+        return "loam"
+    return "sandy loam"
 
 
 def soil_texture(report):
@@ -307,12 +305,18 @@ def soil_texture(report):
             "clay",
         }:
             value = layer.get("mean")
-            if isinstance(value, (int, float)) and isfinite(value):
-                values[layer["property"]] = round(value, 1)
+            if type(value) in (int, float) and 0 <= value <= 1000:
+                values[layer["property"]] = value
     if set(values) != {"sand", "silt", "clay"}:
         return None
+    total = sum(values.values())
+    # SoilGrids stores whole g/kg. Allow up to 1 g/kg of rounding per fraction.
+    if abs(total - 1000) > 3:
+        return None
+    percentages = {key: value * 100 / total for key, value in values.items()}
     return {
-        "class": texture_class(values["sand"], values["silt"], values["clay"]),
+        "class": texture_class(**percentages),
+        "percentages": percentages,
         **values,
     }
 
@@ -346,6 +350,7 @@ def direct_field_factors(crop, report, profile, adjustments=None):
         evidence["Soil texture"] = {
             "field": field_texture,
             "preferred": crop_texture,
+            "percentages": texture["percentages"],
         }
 
     salinity = report.get("salinity_ece_ds_m")
@@ -441,8 +446,8 @@ def environmental_context(report, weather, profile, water, irrigation_assumed=Fa
     add("Soil texture", "direct", "Available" if texture else "Missing",
         texture["class"] if texture else None, None, "ISRIC SoilGrids",
         "Particle fractions: " + ", ".join(
-            f"{key} {texture[key]} g/kg" for key in ("sand", "silt", "clay")
-        ) if texture else "No complete top-soil sand/silt/clay fraction.")
+            f"{key} {texture[key]:.1f} g/kg" for key in ("sand", "silt", "clay")
+        ) if texture else "No valid 0–5 cm sand, silt and clay composition.")
     salinity = report.get("salinity_ece_ds_m")
     add("Soil salinity", "direct",
         "Available" if type(salinity) in (int, float) and salinity >= 0 else "Missing",
