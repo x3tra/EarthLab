@@ -1,0 +1,1 @@
+{"schema": "earthlab.field-input.v1", "boundary": {"type": "Polygon", "coordinates": [[[60.502, 41.558], [60.502, 41.562], [60.498, 41.562], [60.498, 41.558], [60.502, 41.558]]]}, "crs": "OGC:CRS84", "area_ha": 14.823866262030602, "area_method": "WGS84 ellipsoidal polygon area, holes subtracted", "season_start": "2024-10-01", "season_end": "2025-06-30", "irrigation_m3_ha": null}
