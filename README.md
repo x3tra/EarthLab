@@ -7,6 +7,23 @@ In the [methodology](methodology.md) there is info about crops we use and how we
 
 In the [crops](crops/README.md) every crop requrinments are specified.
 
+### Installation
+
+Install Git and [uv](https://docs.astral.sh/uv/getting-started/installation/), then run:
+
+```sh
+git clone https://github.com/x3tra/EarthLab.git
+cd EarthLab
+uv python install 3.14
+uv sync --locked
+uv run --locked earthlab
+```
+
+Open the [field planner](http://127.0.0.1:8000/) in your browser. Select
+**Open pilot example**, then **Analyze field** to try the bundled Urgench dataset.
+Map tiles and downloads for your own field require an internet connection.
+Press `Ctrl+C` in the terminal to stop the server.
+
 ### Project directories
 
 | Directory | What lives here |
@@ -30,7 +47,7 @@ For your own boundary, draw and name the field, choose a completed season and us
 See [M4 methods](SCIENCE.md#m4--historical-crop-suitability-screening) for limits.
 
 
-Run `uv run earthlab` from the project root and open [EarthLab](http://127.0.0.1:8000/). The [walkthrough](src/earthlab/web/README.md) covers drawing a field and opening the optional Urgench example. See the [API and units](src/earthlab/README.md).
+The [walkthrough](src/earthlab/web/README.md) covers drawing a field and opening the optional Urgench example. See the [API and units](src/earthlab/README.md).
 
 ### Crop research
 

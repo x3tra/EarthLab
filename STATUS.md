@@ -2,6 +2,10 @@
 
 Updated 2026-12-21 · M4 historical screening complete · Independent field validation remains open
 
+## Installation guide · 2026-12-24
+
+- Documented how to install EarthLab with uv, start the local planner, and open the bundled example.
+
 ## Soil texture classification · 2026-12-24
 
 - Convert SoilGrids surface fractions from g/kg to percentages and classify them with the USDA texture triangle.
