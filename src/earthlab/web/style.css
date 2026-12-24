@@ -135,7 +135,7 @@ nav {
   height: 100%;
   gap: 27px;
 }
-nav button {
+nav button, nav a {
   height: 100%;
   border-radius: 0;
   border-bottom: 3px solid transparent;
@@ -696,7 +696,7 @@ dialog::backdrop {
     height: 47px;
     gap: 22px;
   }
-  nav button {
+  nav button, nav a {
     font-size: 14px;
   }
   .intro {
@@ -1141,4 +1141,29 @@ dialog::backdrop {
 #map img.leaflet-image-layer {
   color-scheme: only light;
   image-rendering: pixelated;
+}
+
+.bar nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  font-weight: 600;
+}
+.bar nav { min-width: 0; }
+.bar nav > * { flex-shrink: 0; white-space: nowrap; }
+.bar nav a:hover { background: #e7efe8; }
+.prices-page { padding-bottom: 40px; }
+.price-card { padding: clamp(16px, 3vw, 32px); }
+.price-controls { display: flex; gap: 20px; align-items: end; flex-wrap: wrap; margin-bottom: 20px; }
+.price-controls label { display: grid; gap: 6px; font-weight: 600; }
+.price-controls select { min-width: 12em; padding: 8px; }
+.price-card .scroll { overflow-x: auto; margin: 12px 0 20px; }
+.price-card table { border-collapse: collapse; width: 100%; }
+.price-card th, .price-card td { padding: 12px; text-align: left; border-bottom: 1px solid var(--line); }
+.price-card thead { background: #ecf2e8; }
+.price-card details { margin-top: 12px; }
+@media (max-width: 900px) {
+  .bar { column-gap: 12px; }
+  .bar nav { overflow-x: auto; gap: 14px; }
 }

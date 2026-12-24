@@ -10,6 +10,7 @@ salinity and budget inputs. Crop thresholds and financial inputs are fictional
 examples and must not be used as agricultural recommendations.
 """
 
+import csv
 import json
 import os
 import subprocess
@@ -25,7 +26,7 @@ from shapely.geometry import Polygon
 
 from earthlab.collection import collect, field_key
 from earthlab.field_report import area_hectares, field_record
-from earthlab.suitability import RULES, analyze, climate_factors, gaps, weather_data
+from earthlab.suitability import RULES, analyze, climate_factors, gaps, weather_data, window
 from earthlab.suitability.demand import radiation_days
 from earthlab.suitability.scenario import (
     Scenario,
@@ -42,6 +43,25 @@ app = FastAPI(title="EarthLab prototype")
 app.mount("/static", StaticFiles(directory=WEB), name="static")
 Longitude = Annotated[float, Field(ge=55, le=74)]
 Latitude = Annotated[float, Field(ge=37, le=46)]
+
+
+PRICE_TABLE = PROJECT / "data/economics/crop-price-ranges.csv"
+
+
+@app.get("/prices")
+def price_page():
+    return FileResponse(WEB / "prices.html")
+
+
+@app.get("/prices/data")
+def price_data():
+    with PRICE_TABLE.open(newline="") as source:
+        return list(csv.DictReader(source))
+
+
+@app.get("/prices/download")
+def download_prices():
+    return FileResponse(PRICE_TABLE, media_type="text/csv", filename=PRICE_TABLE.name)
 
 
 def site_version():
@@ -181,28 +201,54 @@ def snapshot(soil, weather, record):
     }
 
 
-# Name, water m³/ha, ECe ceiling dS/m, t/ha, UZS/t, variable UZS/ha.
+# Name, water m³/ha, ECe ceiling dS/m, t/ha, variable UZS/ha.
 # These are fictional economics demo values, not field evidence or recommendations.
 EXAMPLES = [
-    ("Winter wheat", 4200, 5, 5, 3200000, 11000000),
-    ("Winter barley", 3400, 7, 4, 2900000, 8000000),
-    ("Onion", 450, 1.2, 25, 2500000, 22000000),
-    ("Potato", 4200, 1.7, 20, 1500000, 18000000),
+    ("Winter wheat", 4200, 5, 5, 11000000),
+    ("Winter barley", 3400, 7, 4, 8000000),
+    ("Onion", 450, 1.2, 25, 22000000),
+    ("Potato", 4200, 1.7, 20, 18000000),
 ]
 ECONOMICS = {
-    name.removeprefix("Winter ").capitalize(): (tonnes, price, cost)
-    for name, _water, _limit, tonnes, price, cost in EXAMPLES
+    name.removeprefix("Winter ").capitalize(): (tonnes, cost)
+    for name, _water, _limit, tonnes, cost in EXAMPLES
 }
+
+
+def harvest_prices(plan):
+    """Select harvest-month benchmarks for the pilot or the national market."""
+    pilot = json.loads(EXAMPLE.read_text()) if EXAMPLE.is_file() else {}
+    boundary = pilot.get("boundary", {}).get("geometry", {}).get("coordinates", [[]])[0]
+    local = [list(point) for point in plan.points] == boundary[:-1]
+    observations = price_data()
+    result = {}
+    for crop in plan.selected_crops:
+        calendar = RULES.get(crop, {}).get("calendar")
+        if not calendar:
+            continue
+        _, harvest = window(int(plan.season), calendar)
+        matches = [row for row in observations if row["crop"] == crop.lower().replace(" ", "_")
+                   and int(row["sale_month"]) == harvest.month and row["base_uzs_t"]]
+        for source in (["SIAT_3783", "FAOSTAT"] if local else ["FAOSTAT"]):
+            match = next((row for row in matches if row["source"] == source), None)
+            if match:
+                result[crop] = match
+                break
+    return result
 
 
 def with_demo_economics(report, plan):
     """Attach explicitly fictional M5 figures to ready crop cards."""
     ha = area(plan)["ha"]
+    benchmarks = harvest_prices(plan)
     for row in report.get("crops", []):
         economics = ECONOMICS.get(row["crop"])
-        if economics is None:
+        benchmark = benchmarks.get(row["crop"])
+        row["price_benchmark"] = benchmark
+        if economics is None or benchmark is None:
             continue
-        tonnes, price, cost = economics
+        tonnes, cost = economics
+        price = float(benchmark["base_uzs_t"])
         cash = round(ha * cost)
         revenue = round(ha * tonnes * price)
         downside_tonnes = round(tonnes * 0.75, 2)
@@ -230,10 +276,13 @@ def with_demo_economics(report, plan):
 def compare(plan: Plan):
     ha = area(plan)["ha"]
     crops = []
-    for name, water, limit, tonnes, price, cost in EXAMPLES:
-        if name.removeprefix("Winter ").capitalize() not in plan.selected_crops:
+    benchmarks = harvest_prices(plan)
+    for name, water, limit, tonnes, cost in EXAMPLES:
+        benchmark = benchmarks.get(name.removeprefix("Winter ").capitalize())
+        if benchmark is None:
             continue
         cash = round(ha * cost)
+        price = float(benchmark["base_uzs_t"])
         base_revenue = round(ha * tonnes * price)
         downside_tonnes = round(tonnes * 0.75, 2)
         downside_price = round(price * 0.8)
@@ -252,6 +301,7 @@ def compare(plan: Plan):
                 "limit": limit,
                 "tonnes": tonnes,
                 "price": price,
+                "price_benchmark": benchmark,
                 "cash": cash,
                 "cost": cost,
                 "base_revenue": base_revenue,
@@ -274,7 +324,7 @@ def compare(plan: Plan):
         "ha": ha,
         "crops": crops,
         "insufficient_evidence": [
-            c for c in plan.selected_crops if c not in {"Wheat", "Barley"}
+            c for c in plan.selected_crops if c not in benchmarks or c not in ECONOMICS
         ],
     }
 
@@ -296,7 +346,7 @@ def export_field(plan: ExportPlan):
     boundary = {"type": "Polygon", "coordinates": [[*ring, ring[0]]]}
     year = int(plan.season)
     report = field_record(
-        boundary, date(year, 10, 1), date(year + 1, 6, 30), plan.water
+        boundary, date(year, 10, 1), date(year + 1, 9, 30), plan.water
     )
     example = {}
     if plan.pilot_example and EXAMPLE.is_file():
@@ -366,7 +416,7 @@ def record_for(plan):
     return field_record(
         {"type": "Polygon", "coordinates": [[*ring, ring[0]]]},
         date(year, 10, 1),
-        date(year + 1, 6, 30),
+        date(year + 1, 9, 30),
     )
 
 
@@ -524,7 +574,7 @@ def map_sources(key, record, folder):
         f"{year}-{month:02d}"
         for year, numbers in (
             (int(record["season_start"][:4]), range(10, 13)),
-            (int(record["season_end"][:4]), range(1, 7)),
+            (int(record["season_end"][:4]), range(1, int(record["season_end"][5:7]) + 1)),
         )
         for month in numbers
     ]

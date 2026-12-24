@@ -350,3 +350,21 @@ uses gridded models and measures method sensitivity. Field validation would
 require independent local observations. For barley the stage-adjusted cycle
 demand is 457.4 mm. Rain supplies 66.4 mm, giving 14.5/100 when irrigation
 is explicitly zero. [Comparison series](https://archive-api.open-meteo.com/v1/archive?longitude=60.5&latitude=41.56&start_date=2024-10-01&end_date=2025-06-30&timezone=Asia%2FTashkent&daily=et0_fao_evapotranspiration&models=era5).
+
+## Annual screening update, 22 December 2026
+
+The October–September screen includes 17 species. Each calendar URL in
+data/crop_catalog/screening.json supports a planting window. Dates and durations
+are scenario assumptions within the EcoCrop envelopes. They do not establish
+cultivar maturity. In particular, cotton, chickpea and sugar beet have different
+cycle lengths in the local profiles. Peanut harvest may extend into October
+outside the simulated period. The Khorezm dates for cotton and maize use
+[Table 3.3](https://www.cawater-info.net/bk/water_land_resources_use/english/english_ver/wb/18.pdf#page=55).
+
+[FAO-56 tables 11 and 12](https://www.fao.org/4/x0490e/x0490e0b.htm)
+provide stage proportions and crop coefficients. Stage lengths scale to each
+scenario. Chickpea uses dry bean stage proportions with chickpea coefficients.
+Where ranges exist, demand.py fixes a scenario value. For carrot, cucumber,
+chickpea and sesame there is no fallback water range. Missing radiation or
+temperature precludes a score. Rice ET excludes seepage and initial flooding.
+Historical demand is unsuitable for sizing irrigation infrastructure.

@@ -48,4 +48,5 @@ def test_offline_pilot_contains_downloaded_sources():
     data = ROOT / 'research/urgench/indices_c1'
     pilot = json.loads((ROOT / 'pilot/urgench-example.json').read_text())
     assert pilot['sentinel2'] == json.loads((data / 'sentinel2.json').read_text())
-    assert pilot['vegetation'] == json.loads((data / 'vegetation.json').read_text())
+    assert not pilot['vegetation']['complete']
+    assert pilot['vegetation']['observations'] == json.loads((data / 'vegetation.json').read_text())['observations']

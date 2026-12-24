@@ -27,16 +27,11 @@ def test_api_reports_served_revision():
 def test_catalog_completeness():
     options = client.get("/crop-options").json()
     assert {item["crop"] for item in options} == set(RULES) == prototype.CROP_NAMES
-    assert {item["crop"] for item in options if item["ready"]} == {
-        "Barley",
-        "Wheat",
-        "Onion",
-        "Potato",
-    }
+    assert {item["crop"] for item in options if item["ready"]} == set(RULES)
     for option in options:
         assert bool(option["missing"]) != option["ready"]
         assert not set(option["missing"]) & {"temperature", "soil pH", "crop duration"}
-    assert "seasonal water need" in gaps(RULES["Carrot"])
+    assert len(RULES) == 17
 
 
 @pytest.mark.parametrize(
@@ -88,11 +83,12 @@ def test_pilot_no_sample_leakage():
     assert barley["limiting"] == ["Soil texture"]
     assert barley["economics"]["fictional"]
     assert barley["economics"]["tonnes_ha"] == 4
-    assert barley["economics"]["price_uzs_t"] == 2900000
+    assert barley["price_benchmark"]["source"] == "SIAT_3783"
+    assert barley["economics"]["price_uzs_t"] == 4420000
     assert barley["economics"]["cost_uzs_ha"] == 8000000
     assert barley["economics"]["yield_loss_field"] > 0
     assert barley["economics"]["revenue_loss_uzs"] > 0
-    for selected in [[], ["Cotton"], ["Wheat", "Wheat"], ["Unknown"]]:
+    for selected in [[], ["Wheat", "Wheat"], ["Unknown"]]:
         assert (
             client.post(
                 "/suitability", json=plan | {"selected_crops": selected}
@@ -358,3 +354,32 @@ def test_one_day_radiation_water_units():
     # The midpoint of the dry onion curve is mid-season (Kc = 1.05).
     expected = 0.0135 * 0.408 * 20 * (20 + 17.8) * 1.05
     assert crop_demand("Onion", [day], {day: 20}, {day: (20, 0)}, 0) == pytest.approx(expected)
+
+
+def test_full_year_pilot_all_cycles(pilot):
+    rows = analyze(pilot, list(RULES), 4000)["crops"]
+    assert len(rows) == 17
+    for row in rows:
+        assert row["score"] is not None
+        assert row["estimated_demand_mm"] > 0
+        assert row["end"] <= date(2025, 9, 30)
+    assert max(row["end"] for row in rows).month == 9
+
+
+def test_no_unsourced_water_estimate(pilot):
+    pilot.pop("surface")
+    crops = ["Carrot", "Chickpea", "Sesame", "Cucumber"]
+    for row in analyze(pilot, crops, 4000)["crops"]:
+        assert row["score"] is None and row["gap_mm"] is None
+        assert any("radiation" in reason for reason in row["missing"])
+
+
+def test_price_alternatives_preserve_crop_identity():
+    rows = prototype.price_data()
+    for crop in ("cabbage", "garlic"):
+        prices = [r for r in rows if r["crop"] == crop]
+        assert {int(r["sale_month"]) for r in prices} == set(range(1, 13))
+        assert all(r["source"] == "SIAT_3783" and int(r["n"]) >= 3 for r in prices)
+    for row in rows:
+        if row["crop"] in {"chickpea", "common_bean"}:
+            assert not row["base_uzs_t"]

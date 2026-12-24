@@ -1,4 +1,4 @@
-"""Reproducible, species-level screening for the planner's October–June archive."""
+"""Reproducible, species-level screening for the planner's October–September archive."""
 
 import hashlib
 import itertools
@@ -9,7 +9,7 @@ from pathlib import Path
 from statistics import fmean
 
 from earthlab.soil import DEPTHS
-from earthlab.suitability.demand import crop_demand, radiation_days
+from earthlab.suitability.demand import CURVES, crop_demand, radiation_days
 from earthlab.suitability.scenario import scenario_adjustments
 from earthlab.weather import RAIN, TEMPERATURE, summarize_weather
 
@@ -40,6 +40,8 @@ def gaps(rule):
         ("days", "crop duration", 2),
         ("water", "seasonal water need", 2),
     ]:
+        if key == "water" and rule.get("radiation_required") in CURVES and rule.get(key) is None:
+            continue
         values = rule.get(key)
         if (
             not values
@@ -52,13 +54,13 @@ def gaps(rule):
         missing.append("FAO reference")
     cal = rule.get("calendar") or {}
     if not cal.get("url") or not cal.get("start") or not cal.get("duration"):
-        missing.append("reviewed planting window within October–June")
+        missing.append("reviewed planting window within October–September")
     elif "crop duration" not in missing:
         try:
             start, end = window(2023, cal)
             if not (
                 rule["days"][0] <= cal["duration"] <= rule["days"][1]
-                and date(2023, 10, 1) <= start <= end <= date(2024, 6, 30)
+                and date(2023, 10, 1) <= start <= end <= date(2024, 9, 30)
             ):
                 missing.append("compatible crop cycle")
         except ValueError, TypeError:
@@ -98,7 +100,7 @@ def weather_data(report, year):
     weather = report.get("weather") or {}
     try:
         raw = weather["data"]
-        summary = summarize_weather(raw, date(year, 10, 1), date(year + 1, 6, 30))
+        summary = summarize_weather(raw, date(year, 10, 1), date.fromisoformat(report["season_end"]))
         if weather.get("data_sha256", summary["data_sha256"]) != summary["data_sha256"]:
             return {}
         daily = raw["daily"]
@@ -122,7 +124,7 @@ def climate_factors(crop, year, weather, water, temperature_delta=0, radiation=N
     temps = [weather.get(day, (None, None))[0] for day in active]
     rain = [weather.get(day, (None, None))[1] for day in days]
     demand = crop_demand(crop, days, radiation, weather, temperature_delta)
-    low, high = rule["water"] if demand is None else (demand, demand)
+    needs = rule["water"] if demand is None else (demand, demand)
     missing = []
     factors = {}
     if None not in temps:
@@ -134,7 +136,10 @@ def climate_factors(crop, year, weather, water, temperature_delta=0, radiation=N
     deficit = None
     if precipitation is None:
         missing.append("Daily precipitation over the crop cycle")
-    else:
+    if needs is None:
+        missing.append("Complete daily radiation and temperature for crop water demand")
+    elif precipitation is not None:
+        low, high = needs
         supply = precipitation + (water or 0) / 10
         deficit = [round(max(0, need - supply), 1) for need in (low, high)]
         if water is not None:
@@ -187,7 +192,7 @@ def evaluate(
         crop, report or {}, ph, adjustments
     )
     factors.update(direct_factors)
-    if "precipitation" in adjustments:
+    if "precipitation" in adjustments and (details["estimated_demand_mm"] or details["need_mm"]):
         need = details["estimated_demand_mm"] or details["need_mm"][0]
         supply = adjustments["precipitation"] + ((water or 0) / 10)
         factors["Precipitation"] = min(1.0, supply / need)
@@ -222,7 +227,7 @@ def evaluate(
         "direct_factor_evidence": evidence,
         "sources": {
             "FAO EcoCrop": ECO + str(rule["id"]),
-            "FAO Table 5": WATER,
+            **({"FAO Table 5": WATER} if rule["water"] else {}),
             "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
             "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
             "Planting reference": cal["url"],
@@ -413,7 +418,7 @@ def environmental_context(report, weather, profile, water, irrigation_assumed=Fa
     seasonal = summarize_weather(
         (report.get("weather") or {}).get("data", {}),
         date(year, 10, 1),
-        date(year + 1, 6, 30),
+        date.fromisoformat(report["season_end"]),
     )["seasonal"] if weather else {}
 
     factors = []
@@ -482,7 +487,7 @@ def environmental_context(report, weather, profile, water, irrigation_assumed=Fa
 
     for name in ("NDVI", "EVI", "SAVI", "NDMI"):
         add(name, "indirect", "Missing")
-    indices = latest_indices(report, date(year, 10, 1), date(year + 1, 6, 30))
+    indices = latest_indices(report, date(year, 10, 1), date.fromisoformat(report["season_end"]))
     for item in indices:
         for existing in factors:
             if existing["key"] == item["factor"]:
@@ -560,9 +565,9 @@ def analyze(report, crops, water=None, scenario=None, *, rain_only=False):
     year = date.fromisoformat(report["season_start"]).year
     if (
         report["season_start"] != f"{year}-10-01"
-        or report["season_end"] != f"{year + 1}-06-30"
+        or report["season_end"] not in {f"{year + 1}-06-30", f"{year + 1}-09-30"}
     ):
-        raise ValueError("Expected October through June.")
+        raise ValueError("Expected October through June or September.")
     if not crops or len(set(crops)) != len(crops):
         raise ValueError("Select distinct crops.")
     profile = soil_profile(report.get("soil"))

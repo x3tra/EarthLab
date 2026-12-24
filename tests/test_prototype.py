@@ -23,8 +23,8 @@ def test_pilot(demo):
     assert demo["snapshot"] == {
         "land_cover": "Cropland",
         "ph": 7.53,
-        "rain": 74,
-        "temp": 11.7,
+        "rain": 76,
+        "temp": 15.6,
     }
     assert client.post("/area", json=demo).json()["ha"] == demo["ha"]
 
@@ -100,7 +100,7 @@ def test_export_uses_selected_field_and_current_plan(demo):
     assert response.status_code == 200
     report = response.json()
     assert report["boundary"]["coordinates"] == [[*points, points[0]]]
-    assert report["season_end"] == "2027-06-30"
+    assert report["season_end"] == "2027-09-30"
     assert report["soil"] is None and report["weather"] is None
     assert report["budget_uzs"] == 0 and report["salinity_ece_ds_m"] is None
     expected = client.post("/compare", json=plan).json()
@@ -137,7 +137,7 @@ def test_pilot_export_reuses_bundled_data(demo):
     report = client.post("/field-export", json=demo).json()
     assert report["input_scope"] == "illustrative pilot"
     assert len(report["soil"]["layers"]) == 20
-    assert report["weather"]["seasonal"]["precipitation_mm"] == pytest.approx(74.1)
+    assert report["weather"]["seasonal"]["precipitation_mm"] == pytest.approx(75.7)
 
 
 def test_crop_selection(demo):

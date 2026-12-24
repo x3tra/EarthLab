@@ -1,6 +1,6 @@
 # Historical suitability screen
 
-Run from the repository root with the bundled pilot or a downloaded October–June field report.
+Run from the repository root with the bundled pilot or a downloaded October–September field report.
 
 ```sh
 uv run --frozen python -m earthlab.suitability pilot/urgench-example.json
