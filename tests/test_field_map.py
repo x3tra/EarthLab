@@ -101,7 +101,7 @@ def test_task_layers_and_scene_cache_for_legacy_download(tmp_path, monkeypatch):
     monkeypatch.setattr(
         sentinel, "asset_url", lambda item, name: f"https://example.test/{name}"
     )
-    assert CLIENT.post(f"/field-map/{key}/sentinel/2025-07").status_code == 422
+    assert CLIENT.post(f"/field-map/{key}/sentinel/2025-10").status_code == 422
     assert CLIENT.post(f"/field-map/{key}/sentinel/2025-05").json()[
         "cached_months"
     ] == ["2025-05"]

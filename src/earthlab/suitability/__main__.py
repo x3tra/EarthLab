@@ -1,4 +1,4 @@
-"""Print a saved October–June field comparison as JSON."""
+"""Print a saved October–September field comparison as JSON."""
 
 import argparse
 import json

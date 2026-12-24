@@ -7,14 +7,6 @@
 const $ = (id) => document.getElementById(id)
 const icon = (name) =>
   `<svg class="icon" aria-hidden="true"><use href="/static/icons.svg#${name}"/></svg>`
-fetch('/api/version')
-  .then(response => response.ok ? response.json() : null)
-  .then(version => {
-    if (version?.revision) {
-      $('appVersion').textContent = `Research preview · ${version.revision}`
-    }
-  })
-  .catch(() => {})
 document
   .querySelectorAll('[data-i]')
   .forEach((node) => (node.outerHTML = icon(node.dataset.i)))
@@ -45,7 +37,7 @@ $('sources').onclick = () =>
     !field.snapshot?.land_cover ? '<p>SoilGrids supplies modelled soil properties. The server calculates area-weighted values within your boundary. Open-Meteo provides ERA5-Land temperature and ERA5 precipitation at a representative point. Seasonal weather totals require complete coverage. Unknown values remain blank until usable data is available.</p>' :
     `
 <p>The Urgench rectangle is synthetic. Its area uses the WGS84 ellipsoid. ESA WorldCover 2021 maps the rectangle as cropland. Current boundaries and land use are unverified.</p>
-<p>SoilGrids provides modelled pH in water averaged over the polygon, 0–5 cm depth, nominal 250 m grid. Temperature and precipitation are nearby Open-Meteo reanalysis values for October 2024 through June 2025, from ERA5-Land and ERA5 respectively.</p>
+<p>SoilGrids provides modelled pH in water averaged over the polygon, 0–5 cm depth, nominal 250 m grid. Temperature and precipitation are nearby Open-Meteo reanalysis values for October 2024 through September 2025, from ERA5-Land and ERA5 respectively.</p>
 <p>Maps use Esri World Imagery or OpenStreetMap contributors. Maps are for orientation only.</p>
 <p>The screen uses mapped pH and weather. Irrigation is unknown unless entered. The economics demo is fictional.</p>`,
   )
@@ -1097,6 +1089,13 @@ $('saved').onclick = () => {
   })
 }
 
+function priceSource(row) {
+  if (!row) return 'No comparable price available'
+  const source = row.source === 'SIAT_3783' ? 'SIAT · Khorezm markets' : 'FAOSTAT · Uzbekistan producers'
+  const month = new Date(2000, Number(row.sale_month) - 1).toLocaleString('en', {month:'long'})
+  return source + ' · ' + month + ' median · ' + row.years.split('|').join(', ')
+}
+
 function scenario(index) {
   const [yieldFactor, priceFactor, description] = [
     [0.75, 0.8, 'Yield −25% · Price −20%'],
@@ -1144,7 +1143,8 @@ function scenario(index) {
     <p><span class="${c.affordable ? 'good' : 'bad'}">${c.affordable ? 'Within budget' : 'Over budget'}</span> · ${money(Math.abs(plan.budget - c.cash))} ${c.affordable ? 'remaining' : 'shortfall'}</p>
     <div class="margin">Whole-field gross margin<strong>${money(c.margin)}</strong></div>
     ${line('Marketable yield', fmt(c.tonnes) + ' t/ha')}
-    ${line('Farm-gate price', money(c.price) + '/t')}
+    ${line('Scenario price', money(c.price) + '/t')}
+    <p>${priceSource(c.price_benchmark)}</p>
     ${line('Expected field revenue', money(c.revenue))}
     ${line('Yield loss vs base', fmt(c.lostTonnes * comparison.ha) + ' t total')}
     ${line('Revenue loss vs base', money(c.lostRevenue))}
@@ -1187,7 +1187,8 @@ function updateCropCard(card, base, row, compare, water) {
     meter.value = current ?? 0
   })
   card.querySelector('.crop-demand').textContent = row.estimated_demand_mm == null ?
-    'Water score uses the seasonal reference range (complete radiation estimate unavailable).' :
+    (row.need_mm ? 'Water score uses the seasonal reference range (complete radiation estimate unavailable).' :
+      'Water demand unavailable. Daily radiation and temperature are required.') :
     `Water demand · ${row.estimated_demand_mm} mm from daily radiation, temperature and crop stage.`
   const gap = row.gap_mm && [...new Set(row.gap_mm)]
   card.querySelector('.crop-water-gap').textContent = gap ?
@@ -1313,11 +1314,11 @@ function renderAnalysis(report, input) {
       <div class="crop-economics">
         <div class="economics-heading">
           <b>Economics</b>
-          <span>Fictional · base scenario</span>
+          <span>Sample yield and costs</span>
         </div>
         <div class="economics-grid">
           <div><span>Yield</span><strong>${fmt(row.economics.tonnes_ha)} t/ha</strong></div>
-          <div><span>Sale price</span><strong>${money(row.economics.price_uzs_t)} / t</strong></div>
+          <div><span>Historical price</span><strong>${money(row.economics.price_uzs_t)} / t</strong></div>
           <div><span>Variable cost</span><strong>${money(row.economics.cost_uzs_ha)} / ha</strong></div>
           <div><span>Field cost</span><strong>${money(row.economics.cash_cost_uzs)}</strong></div>
           <div class="economics-revenue"><span>Expected revenue</span><strong>${money(row.economics.base_revenue_uzs)}</strong></div>
@@ -1325,14 +1326,14 @@ function renderAnalysis(report, input) {
           <div class="economics-loss"><span>Downside yield loss</span><strong>${fmt(row.economics.yield_loss_field)} t / field</strong></div>
           <div class="economics-loss"><span>Downside revenue loss</span><strong>${money(row.economics.revenue_loss_uzs)}</strong></div>
         </div>
-        <small>Illustrative only. Loss uses yield −25% and price −20%.</small>
-      </div>` : ''}
+        <small><a href="/prices">${priceSource(row.price_benchmark)}</a>. Loss uses yield −25% and price −20%.</small>
+      </div>` : `<p>Historical price · ${row.price_benchmark ? money(Number(row.price_benchmark.base_uzs_t)) + '/t · ' : ''}${priceSource(row.price_benchmark)} ${row.price_benchmark ? "" : '<a href="/prices">Compare other crops</a>'}</p>`}
       <p class="crop-demand"></p><p class="crop-water-gap"></p>
       <details><summary>Conditions &amp; sources</summary>
       <p>Assumed cycle · ${row.start} to ${row.end}</p>
       <p>pH · ${range(row.ph_range)}. Lowest fit across four depths.</p>
       <p>ERA5-Land · <span class="crop-temperature"></span> °C mean. Daily fit averaged over ${row.active_days} days excluding Dec–Feb. °C · ${range(row.temperature_range_c)}.</p>
-      <p>ERA5 rain · ${row.rain_mm ?? 'Unknown'} mm. Approximate seasonal need · ${row.need_mm.join('–')} mm.</p>
+      <p>ERA5 rain · ${row.rain_mm ?? 'Unknown'} mm. Approximate seasonal need · ${row.need_mm?.join('–') ?? row.estimated_demand_mm ?? 'unknown'} mm.</p>
       ${Object.entries(row.sources).map(([label,url]) => `<a href="${url}" target="_blank" rel="noopener">${label} ↗</a>`).join(' ')}
       </details>`
     const readings = row.satellite || []
@@ -1557,3 +1558,9 @@ $('downloads').onclick = () => {
 }
 dialog.addEventListener('close', () => { downloadsOpen = false })
 setInterval(refreshDownloads, 1500)
+
+const navigationPanel = new URLSearchParams(location.search).get('panel')
+if (['saved', 'downloads', 'help'].includes(navigationPanel)) {
+  history.replaceState(null, '', location.pathname)
+  $(navigationPanel).click()
+}

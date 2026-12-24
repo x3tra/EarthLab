@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EarthLab · Crop prices</title><link rel="stylesheet" href="/static/style.css?v=shared-header-1">
+</head><body><script src="/static/header.js"></script><main class="wrap prices-page">
+<div class="intro"><div><h1>Crop prices</h1>
+<p>Historical prices by sale month in nominal UZS per tonne. The base is the median of monthly averages across the listed years. Low and high values require at least three years.</p>
+</div></div><section class="card price-card"><div class="price-controls"><label>Crop<select id="crop"><option value="">All crops</option></select></label>
+<label>Sale month<select id="month"></select></label><a href="/prices/download">Download all months</a></div>
+<p id="status" role="status">Loading prices</p><div class="scroll"><table><thead><tr><th>Crop</th><th>Source and market</th><th>Years</th><th>Low</th><th>Base</th><th>High</th></tr></thead><tbody></tbody></table></div>
+<p>FAOSTAT reports national producer prices. Carrot, cucumber and onion use broader commodity groups. SIAT reports Khorezm market prices. Farm revenue depends on grade, delivery terms and selling costs.</p>
+<p><a href="https://siat.stat.uz/data/3783/?lang=en">SIAT · Khorezm</a> · <a href="https://www.fao.org/faostat/en/#data/PP">FAOSTAT · Producer prices</a></p>
+<details open><summary>Chickpeas and beans</summary>
+<p>Monthly farm prices are unavailable. For Khorezm market comparisons, see cabbage and garlic in the table. These crops have their own prices.</p>
+<p>Uzbekistan’s 2024 export value per tonne was about <a href="https://wits.worldbank.org/trade/comtrade/en/country/UZB/year/2024/tradeflow/Exports/partner/ALL/product/071320">801 USD for dried chickpeas</a> and <a href="https://wits.worldbank.org/trade/comtrade/en/country/UZB/year/2024/tradeflow/Exports/partner/ALL/product/071333">1,238 USD for dried kidney beans</a>. Export figures are excluded from farm calculations.</p></details>
+<details><summary>Wheat exchange quotes</summary><p>From 30 November to 4 December 2026, UZEX quoted wheat at 3,369,455 UZS/t for grade three, 3,294,088 for grade four and 3,093,542 for grade five.<a href="https://uzex.uz/WeeklyQuotes/Pdf?importId=121#page=22">UZEX bulletin, page 22</a></p></details>
+</section><script src="/static/prices.js"></script></main></body></html>

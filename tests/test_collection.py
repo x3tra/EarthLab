@@ -38,7 +38,7 @@ def test_remote_collection_and_retry(cache, monkeypatch):
             return (PILOT / "snapshot" / (query["COVERAGEID"][0] + ".tif")).read_bytes()
         if fail_weather:
             raise requests.Timeout
-        return (PILOT / "snapshot/weather.json").read_bytes()
+        return json.dumps(json.loads((PROJECT / "pilot/urgench-example.json").read_text())["weather"]["data"]).encode()
 
     months = []
     monkeypatch.setattr(
@@ -65,13 +65,13 @@ def test_remote_collection_and_retry(cache, monkeypatch):
     assert second["field_id"] == first["field_id"]
     report = json.loads((folder / "field-report.json").read_text())
     assert report["collection"] == {k: v for k, v in second.items() if k != "snapshot"}
-    assert report["weather"]["valid_days"]["precipitation_sum_era5"] == 273
+    assert report["weather"]["valid_days"]["precipitation_sum_era5"] == 365
     assert len(report["soil"]["layers"]) == 20
     assert "Wheat" in report["gaez"]["layers"]
     assert report["vegetation"]["complete"]
     assert report["surface"]["complete"] and report["sentinel2"]["complete"]
-    assert months[:9] == [f"2024-{i}" for i in (10, 11, 12)] + [
-        f"2025-{i:02d}" for i in range(1, 7)
+    assert months[:12] == [f"2024-{i}" for i in (10, 11, 12)] + [
+        f"2025-{i:02d}" for i in range(1, 10)
     ]
     assert "weather" not in second["issues"]
     assert len(calls) == 22
