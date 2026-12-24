@@ -2,6 +2,10 @@
 
 Updated 2026-12-21 · M4 historical screening complete · Independent field validation remains open
 
+## GitHub Pages field demo · 2026-12-24
+
+- Added the Urgench pilot and the saved test field with precomputed historical screening.
+
 ## Soil texture classification · 2026-12-24
 
 - Convert SoilGrids surface fractions from g/kg to percentages and classify them with the USDA texture triangle.

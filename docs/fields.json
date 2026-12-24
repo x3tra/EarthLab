@@ -1,0 +1,4543 @@
+{
+  "fields": [
+    {
+      "plan": {
+        "name": "Urgench pilot field",
+        "pilot_example": true,
+        "points": [
+          [
+            60.502,
+            41.558
+          ],
+          [
+            60.502,
+            41.562
+          ],
+          [
+            60.498,
+            41.562
+          ],
+          [
+            60.498,
+            41.558
+          ]
+        ],
+        "season": "2024",
+        "ha": 14.823866262030602,
+        "water": 4500,
+        "budget": 150000000,
+        "salinity": 3.5,
+        "snapshot": {
+          "ph": 7.53,
+          "temp": 15.6,
+          "rain": 76,
+          "land_cover": "Cropland"
+        }
+      },
+      "end": "2025-09-30",
+      "report": {
+        "schema": "earthlab.suitability.v1",
+        "rules_sha256": "444122e29d0ffb9974d1ab9de156d3e842b83de3d812a29c71ca35ca0cd5cc80",
+        "boundary": {
+          "type": "Feature",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  60.502,
+                  41.558
+                ],
+                [
+                  60.502,
+                  41.562
+                ],
+                [
+                  60.498,
+                  41.562
+                ],
+                [
+                  60.498,
+                  41.558
+                ],
+                [
+                  60.502,
+                  41.558
+                ]
+              ]
+            ]
+          },
+          "properties": {
+            "name": "Synthetic GIS window",
+            "verified_field": false
+          }
+        },
+        "weather_sha256": "a23f67c645bf325d015807ce63fbde68e3cf7e1341343a57b4daff2279095132",
+        "soil_layers": [
+          {
+            "depth_cm": "0-5",
+            "valid_field_fraction": 0.9999999999999999,
+            "sha256": "37cefa1adfb24ddecc7bd28f6a02376f165f83cb7c74e524ea39fd93c045b66f",
+            "url": "https://maps.isric.org/mapserv?map=/map/phh2o.map&SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=phh2o_0-5cm_mean&FORMAT=image/tiff&SUBSETTINGCRS=http://www.opengis.net/def/crs/EPSG/0/4326&SUBSET=Lat(41.44,41.71)&SUBSET=Long(60.29,60.76)&OUTPUTCRS=http://www.opengis.net/def/crs/EPSG/0/4326"
+          },
+          {
+            "depth_cm": "5-15",
+            "valid_field_fraction": 0.9999999999999999,
+            "sha256": "b2bc668e2298d5252ace67af8dec351d37638ac943db43c9456388883a7767cc",
+            "url": "https://maps.isric.org/mapserv?map=/map/phh2o.map&SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=phh2o_5-15cm_mean&FORMAT=image/tiff&SUBSETTINGCRS=http://www.opengis.net/def/crs/EPSG/0/4326&SUBSET=Lat(41.44,41.71)&SUBSET=Long(60.29,60.76)&OUTPUTCRS=http://www.opengis.net/def/crs/EPSG/0/4326"
+          },
+          {
+            "depth_cm": "15-30",
+            "valid_field_fraction": 0.9999999999999999,
+            "sha256": "9b92c1e654fe82de126b991ca16058065485d7842d7392f056739fb8784f585d",
+            "url": "https://maps.isric.org/mapserv?map=/map/phh2o.map&SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=phh2o_15-30cm_mean&FORMAT=image/tiff&SUBSETTINGCRS=http://www.opengis.net/def/crs/EPSG/0/4326&SUBSET=Lat(41.44,41.71)&SUBSET=Long(60.29,60.76)&OUTPUTCRS=http://www.opengis.net/def/crs/EPSG/0/4326"
+          },
+          {
+            "depth_cm": "30-60",
+            "valid_field_fraction": 0.9999999999999999,
+            "sha256": "51b80a7be2ae552b72d7d35c7bb6c55e3ac84c8cb7dd00396be5c4055fd11cc5",
+            "url": "https://maps.isric.org/mapserv?map=/map/phh2o.map&SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=phh2o_30-60cm_mean&FORMAT=image/tiff&SUBSETTINGCRS=http://www.opengis.net/def/crs/EPSG/0/4326&SUBSET=Lat(41.44,41.71)&SUBSET=Long(60.29,60.76)&OUTPUTCRS=http://www.opengis.net/def/crs/EPSG/0/4326"
+          }
+        ],
+        "season": "2024-10-01",
+        "area_ha": 14.823866262030602,
+        "ph_by_depth_cm": {
+          "0-5": 7.529355312959422,
+          "5-15": 7.499999999999999,
+          "15-30": 7.6000000000000005,
+          "30-60": 7.700000000000001
+        },
+        "irrigation_m3_ha": 0,
+        "crops": [
+          {
+            "crop": "Barley",
+            "status": "Water shortfall",
+            "score": 14.5,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 60.0,
+              "Temperature": 63.5,
+              "Water": 14.5,
+              "Soil texture": 100.0,
+              "Land cover": 100.0
+            },
+            "start": "2024-10-15",
+            "end": "2025-06-06",
+            "active_days": 145,
+            "mean_active_c": 15.9,
+            "rain_mm": 66.4,
+            "need_mm": [
+              450,
+              650
+            ],
+            "estimated_demand_mm": 457.4,
+            "gap_mm": [
+              391.0,
+              391.0
+            ],
+            "ph_range": [
+              6,
+              6.5,
+              7.5,
+              8
+            ],
+            "temperature_range_c": [
+              2,
+              15,
+              20,
+              40
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "loam",
+                  "clay loam",
+                  "silt loam"
+                ],
+                "percentages": {
+                  "sand": 22.420939875686546,
+                  "silt": 48.07777449732288,
+                  "clay": 29.501285626990576
+                }
+              },
+              "Land cover": {
+                "field": "Cropland"
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1232",
+              "FAO Table 5": "https://www.fao.org/4/s2022e/s2022e02.htm",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://api.ziyonet.uz/uploads/books/10000014/ikPKG4x6cWAnhru.pdf#page=143"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-05-22",
+                "value": 0.125,
+                "count": 7,
+                "previous_date": "2025-04-07",
+                "change": -0.059
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-05-22",
+                "value": 0.102,
+                "count": 7,
+                "previous_date": "2025-04-07",
+                "change": -0.032
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-05-22",
+                "value": 0.08,
+                "count": 7,
+                "previous_date": "2025-04-07",
+                "change": 0.188
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-05-22",
+                "value": 0.091,
+                "count": 7,
+                "previous_date": "2025-04-07",
+                "change": -0.035
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "NDVI",
+                "date": "2025-05-25",
+                "value": 0.405,
+                "count": 15,
+                "previous_date": "2025-05-09",
+                "change": 0.085
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "EVI",
+                "date": "2025-05-25",
+                "value": 0.247,
+                "count": 15,
+                "previous_date": "2025-05-09",
+                "change": 0.019
+              }
+            ],
+            "observation_advice": [
+              "Sentinel-2 field pixels: NDVI, EVI, SAVI decreased since the preceding valid observation for each index. Check growth stage and harvest dates for the crop actually present."
+            ]
+          },
+          {
+            "crop": "Wheat",
+            "status": "Water shortfall",
+            "score": 13.2,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 53.3,
+              "Temperature": 50.1,
+              "Water": 13.2,
+              "Land cover": 100.0
+            },
+            "start": "2024-10-05",
+            "end": "2025-06-06",
+            "active_days": 155,
+            "mean_active_c": 15.92,
+            "rain_mm": 67.2,
+            "need_mm": [
+              450,
+              650
+            ],
+            "estimated_demand_mm": 509.5,
+            "gap_mm": [
+              442.3,
+              442.3
+            ],
+            "ph_range": [
+              5.5,
+              6,
+              7,
+              8.5
+            ],
+            "temperature_range_c": [
+              5,
+              15,
+              23,
+              27
+            ],
+            "direct_factor_evidence": {
+              "Land cover": {
+                "field": "Cropland"
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=2114",
+              "FAO Table 5": "https://www.fao.org/4/s2022e/s2022e02.htm",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://api.ziyonet.uz/uploads/books/607016/5c052d2e4a839.pdf#page=41"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-05-22",
+                "value": 0.125,
+                "count": 8,
+                "previous_date": "2025-04-07",
+                "change": -0.059
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-05-22",
+                "value": 0.102,
+                "count": 8,
+                "previous_date": "2025-04-07",
+                "change": -0.032
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-05-22",
+                "value": 0.08,
+                "count": 8,
+                "previous_date": "2025-04-07",
+                "change": 0.188
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-05-22",
+                "value": 0.091,
+                "count": 8,
+                "previous_date": "2025-04-07",
+                "change": -0.035
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "NDVI",
+                "date": "2025-05-25",
+                "value": 0.405,
+                "count": 15,
+                "previous_date": "2025-05-09",
+                "change": 0.085
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "EVI",
+                "date": "2025-05-25",
+                "value": 0.247,
+                "count": 15,
+                "previous_date": "2025-05-09",
+                "change": 0.019
+              }
+            ],
+            "observation_advice": [
+              "Sentinel-2 field pixels: NDVI, EVI, SAVI decreased since the preceding valid observation for each index. Check growth stage and harvest dates for the crop actually present."
+            ]
+          },
+          {
+            "crop": "Chickpea",
+            "status": "Water shortfall",
+            "score": 8.1,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 100.0,
+              "Temperature": 89.7,
+              "Water": 8.1,
+              "Soil texture": 100.0,
+              "Land cover": 100.0
+            },
+            "start": "2025-03-15",
+            "end": "2025-06-17",
+            "active_days": 95,
+            "mean_active_c": 22.62,
+            "rain_mm": 30.7,
+            "need_mm": null,
+            "estimated_demand_mm": 377.5,
+            "gap_mm": [
+              346.8,
+              346.8
+            ],
+            "ph_range": [
+              4.7,
+              6,
+              8.5,
+              9.5
+            ],
+            "temperature_range_c": [
+              7,
+              15,
+              29,
+              35
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "sandy loam",
+                  "loam",
+                  "clay loam"
+                ],
+                "percentages": {
+                  "sand": 22.420939875686546,
+                  "silt": 48.07777449732288,
+                  "clay": 29.501285626990576
+                }
+              },
+              "Land cover": {
+                "field": "Cropland"
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=2479",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://cyberleninka.ru/article/n/agrotechnology-for-growing-spring-crops-on-rainfed-lands-of-uzbekistan/pdf"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-06-16",
+                "value": 0.28,
+                "count": 3,
+                "previous_date": "2025-05-22",
+                "change": 0.154
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-06-16",
+                "value": 0.194,
+                "count": 3,
+                "previous_date": "2025-05-22",
+                "change": 0.093
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-06-16",
+                "value": 0.248,
+                "count": 3,
+                "previous_date": "2025-05-22",
+                "change": 0.168
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-06-16",
+                "value": 0.177,
+                "count": 3,
+                "previous_date": "2025-05-22",
+                "change": 0.085
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "NDVI",
+                "date": "2025-06-10",
+                "value": 0.522,
+                "count": 6,
+                "previous_date": "2025-05-25",
+                "change": 0.117
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "EVI",
+                "date": "2025-06-10",
+                "value": 0.339,
+                "count": 6,
+                "previous_date": "2025-05-25",
+                "change": 0.092
+              }
+            ],
+            "observation_advice": [
+              "Compare the available observations with planting and harvest dates for the crop actually grown."
+            ]
+          },
+          {
+            "crop": "Potato",
+            "status": "Water shortfall",
+            "score": 7.7,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 34.8,
+              "Temperature": 62.7,
+              "Water": 7.7,
+              "Soil texture": 50.0,
+              "Land cover": 100.0
+            },
+            "start": "2025-03-01",
+            "end": "2025-06-18",
+            "active_days": 110,
+            "mean_active_c": 20.42,
+            "rain_mm": 37.2,
+            "need_mm": [
+              500,
+              700
+            ],
+            "estimated_demand_mm": 482.8,
+            "gap_mm": [
+              445.6,
+              445.6
+            ],
+            "ph_range": [
+              4.2,
+              5,
+              6.2,
+              8.5
+            ],
+            "temperature_range_c": [
+              7,
+              15,
+              25,
+              30
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "sandy loam",
+                  "loam",
+                  "well-structured light soil"
+                ],
+                "percentages": {
+                  "sand": 22.420939875686546,
+                  "silt": 48.07777449732288,
+                  "clay": 29.501285626990576
+                }
+              },
+              "Land cover": {
+                "field": "Cropland"
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1971",
+              "FAO Table 5": "https://www.fao.org/4/s2022e/s2022e02.htm",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://gov.uz/oz/uchkurgan/news/view/74161"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-06-16",
+                "value": 0.28,
+                "count": 4,
+                "previous_date": "2025-05-22",
+                "change": 0.154
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-06-16",
+                "value": 0.194,
+                "count": 4,
+                "previous_date": "2025-05-22",
+                "change": 0.093
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-06-16",
+                "value": 0.248,
+                "count": 4,
+                "previous_date": "2025-05-22",
+                "change": 0.168
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-06-16",
+                "value": 0.177,
+                "count": 4,
+                "previous_date": "2025-05-22",
+                "change": 0.085
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "NDVI",
+                "date": "2025-06-10",
+                "value": 0.522,
+                "count": 7,
+                "previous_date": "2025-05-25",
+                "change": 0.117
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "EVI",
+                "date": "2025-06-10",
+                "value": 0.339,
+                "count": 7,
+                "previous_date": "2025-05-25",
+                "change": 0.092
+              }
+            ],
+            "observation_advice": [
+              "Compare the available observations with planting and harvest dates for the crop actually grown."
+            ]
+          },
+          {
+            "crop": "Carrot",
+            "status": "Water shortfall",
+            "score": 7.3,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 52.6,
+              "Temperature": 73.1,
+              "Water": 7.3,
+              "Soil texture": 50.0,
+              "Land cover": 100.0
+            },
+            "start": "2025-03-15",
+            "end": "2025-06-12",
+            "active_days": 90,
+            "mean_active_c": 22.12,
+            "rain_mm": 30.7,
+            "need_mm": null,
+            "estimated_demand_mm": 422.7,
+            "gap_mm": [
+              392.0,
+              392.0
+            ],
+            "ph_range": [
+              4.2,
+              5.8,
+              6.8,
+              8.7
+            ],
+            "temperature_range_c": [
+              3,
+              15,
+              24,
+              30
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "deep sandy loam",
+                  "loam",
+                  "stone-free friable soil"
+                ],
+                "percentages": {
+                  "sand": 22.420939875686546,
+                  "silt": 48.07777449732288,
+                  "clay": 29.501285626990576
+                }
+              },
+              "Land cover": {
+                "field": "Cropland"
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=871",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://tdau.uz/en/carrot-cultivation-technology/"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-05-22",
+                "value": 0.125,
+                "count": 2,
+                "previous_date": "2025-04-07",
+                "change": -0.059
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-05-22",
+                "value": 0.102,
+                "count": 2,
+                "previous_date": "2025-04-07",
+                "change": -0.032
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-05-22",
+                "value": 0.08,
+                "count": 2,
+                "previous_date": "2025-04-07",
+                "change": 0.188
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-05-22",
+                "value": 0.091,
+                "count": 2,
+                "previous_date": "2025-04-07",
+                "change": -0.035
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "NDVI",
+                "date": "2025-06-10",
+                "value": 0.522,
+                "count": 6,
+                "previous_date": "2025-05-25",
+                "change": 0.117
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "EVI",
+                "date": "2025-06-10",
+                "value": 0.339,
+                "count": 6,
+                "previous_date": "2025-05-25",
+                "change": 0.092
+              }
+            ],
+            "observation_advice": [
+              "Sentinel-2 field pixels: NDVI, EVI, SAVI decreased since the preceding valid observation for each index. Check growth stage and harvest dates for the crop actually present."
+            ]
+          },
+          {
+            "crop": "Onion",
+            "status": "Water shortfall",
+            "score": 6.6,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 46.2,
+              "Temperature": 65.6,
+              "Water": 6.6,
+              "Soil texture": 50.0,
+              "Land cover": 100.0
+            },
+            "start": "2025-03-01",
+            "end": "2025-06-28",
+            "active_days": 120,
+            "mean_active_c": 21.07,
+            "rain_mm": 37.2,
+            "need_mm": [
+              350,
+              550
+            ],
+            "estimated_demand_mm": 563.9,
+            "gap_mm": [
+              526.7,
+              526.7
+            ],
+            "ph_range": [
+              4.3,
+              6,
+              7,
+              8.3
+            ],
+            "temperature_range_c": [
+              4,
+              12,
+              25,
+              30
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "loam",
+                  "sandy loam",
+                  "silt loam"
+                ],
+                "percentages": {
+                  "sand": 22.420939875686546,
+                  "silt": 48.07777449732288,
+                  "clay": 29.501285626990576
+                }
+              },
+              "Land cover": {
+                "field": "Cropland"
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=551",
+              "FAO Table 5": "https://www.fao.org/4/s2022e/s2022e02.htm",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://gov.uz/oz/agro/news/view/89614"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-06-16",
+                "value": 0.28,
+                "count": 4,
+                "previous_date": "2025-05-22",
+                "change": 0.154
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-06-16",
+                "value": 0.194,
+                "count": 4,
+                "previous_date": "2025-05-22",
+                "change": 0.093
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-06-16",
+                "value": 0.248,
+                "count": 4,
+                "previous_date": "2025-05-22",
+                "change": 0.168
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-06-16",
+                "value": 0.177,
+                "count": 4,
+                "previous_date": "2025-05-22",
+                "change": 0.085
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "NDVI",
+                "date": "2025-06-26",
+                "value": 0.657,
+                "count": 8,
+                "previous_date": "2025-06-10",
+                "change": 0.136
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "EVI",
+                "date": "2025-06-26",
+                "value": 0.476,
+                "count": 8,
+                "previous_date": "2025-06-10",
+                "change": 0.137
+              }
+            ],
+            "observation_advice": [
+              "Compare the available observations with planting and harvest dates for the crop actually grown."
+            ]
+          },
+          {
+            "crop": "Sugar beet",
+            "status": "Water shortfall",
+            "score": 3.7,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 47.1,
+              "Temperature": 51.7,
+              "Water": 3.7,
+              "Soil texture": 100.0,
+              "Land cover": 100.0
+            },
+            "start": "2025-03-20",
+            "end": "2025-08-06",
+            "active_days": 140,
+            "mean_active_c": 25.48,
+            "rain_mm": 30.7,
+            "need_mm": [
+              550,
+              750
+            ],
+            "estimated_demand_mm": 823.2,
+            "gap_mm": [
+              792.5,
+              792.5
+            ],
+            "ph_range": [
+              5.5,
+              6,
+              6.8,
+              8.5
+            ],
+            "temperature_range_c": [
+              7,
+              15,
+              25,
+              30
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "deep loam",
+                  "silt loam",
+                  "clay loam"
+                ],
+                "percentages": {
+                  "sand": 22.420939875686546,
+                  "silt": 48.07777449732288,
+                  "clay": 29.501285626990576
+                }
+              },
+              "Land cover": {
+                "field": "Cropland"
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=48742",
+              "FAO Table 5": "https://www.fao.org/4/s2022e/s2022e02.htm",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://agricultureid.com/crop-calendars/sugar-beet"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-06-16",
+                "value": 0.28,
+                "count": 3,
+                "previous_date": "2025-05-22",
+                "change": 0.154
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-06-16",
+                "value": 0.194,
+                "count": 3,
+                "previous_date": "2025-05-22",
+                "change": 0.093
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-06-16",
+                "value": 0.248,
+                "count": 3,
+                "previous_date": "2025-05-22",
+                "change": 0.168
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-06-16",
+                "value": 0.177,
+                "count": 3,
+                "previous_date": "2025-05-22",
+                "change": 0.085
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "NDVI",
+                "date": "2025-06-26",
+                "value": 0.657,
+                "count": 7,
+                "previous_date": "2025-06-10",
+                "change": 0.136
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "EVI",
+                "date": "2025-06-26",
+                "value": 0.476,
+                "count": 7,
+                "previous_date": "2025-06-10",
+                "change": 0.137
+              }
+            ],
+            "observation_advice": [
+              "Compare the available observations with planting and harvest dates for the crop actually grown."
+            ]
+          },
+          {
+            "crop": "Sunflower",
+            "status": "Water shortfall",
+            "score": 3.6,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 60.0,
+              "Temperature": 99.1,
+              "Water": 3.6,
+              "Soil texture": 50.0,
+              "Land cover": 100.0
+            },
+            "start": "2025-04-05",
+            "end": "2025-07-14",
+            "active_days": 101,
+            "mean_active_c": 26.05,
+            "rain_mm": 18.2,
+            "need_mm": [
+              600,
+              1000
+            ],
+            "estimated_demand_mm": 512.5,
+            "gap_mm": [
+              494.3,
+              494.3
+            ],
+            "ph_range": [
+              5.5,
+              6,
+              7.5,
+              8
+            ],
+            "temperature_range_c": [
+              5,
+              17,
+              34,
+              45
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "deep loam",
+                  "loam",
+                  "sandy loam"
+                ],
+                "percentages": {
+                  "sand": 22.420939875686546,
+                  "silt": 48.07777449732288,
+                  "clay": 29.501285626990576
+                }
+              },
+              "Land cover": {
+                "field": "Cropland"
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1191",
+              "FAO Table 5": "https://www.fao.org/4/s2022e/s2022e02.htm",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://repo.journalnx.com/index.php/nx/article/view/822"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-06-16",
+                "value": 0.28,
+                "count": 3,
+                "previous_date": "2025-05-22",
+                "change": 0.154
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-06-16",
+                "value": 0.194,
+                "count": 3,
+                "previous_date": "2025-05-22",
+                "change": 0.093
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-06-16",
+                "value": 0.248,
+                "count": 3,
+                "previous_date": "2025-05-22",
+                "change": 0.168
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-06-16",
+                "value": 0.177,
+                "count": 3,
+                "previous_date": "2025-05-22",
+                "change": 0.085
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "NDVI",
+                "date": "2025-06-26",
+                "value": 0.657,
+                "count": 6,
+                "previous_date": "2025-06-10",
+                "change": 0.136
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "EVI",
+                "date": "2025-06-26",
+                "value": 0.476,
+                "count": 6,
+                "previous_date": "2025-06-10",
+                "change": 0.137
+              }
+            ],
+            "observation_advice": [
+              "Compare the available observations with planting and harvest dates for the crop actually grown."
+            ]
+          },
+          {
+            "crop": "Common bean",
+            "status": "Water shortfall",
+            "score": 2.3,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 86.7,
+              "Temperature": 57.8,
+              "Water": 2.3,
+              "Soil texture": 50.0,
+              "Land cover": 100.0
+            },
+            "start": "2025-04-15",
+            "end": "2025-07-18",
+            "active_days": 95,
+            "mean_active_c": 26.86,
+            "rain_mm": 11.9,
+            "need_mm": [
+              300,
+              500
+            ],
+            "estimated_demand_mm": 515.7,
+            "gap_mm": [
+              503.8,
+              503.8
+            ],
+            "ph_range": [
+              4,
+              5.5,
+              7.5,
+              9
+            ],
+            "temperature_range_c": [
+              7,
+              16,
+              25,
+              32
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "loam",
+                  "sandy loam",
+                  "silt loam"
+                ],
+                "percentages": {
+                  "sand": 22.420939875686546,
+                  "silt": 48.07777449732288,
+                  "clay": 29.501285626990576
+                }
+              },
+              "Land cover": {
+                "field": "Cropland"
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1668",
+              "FAO Table 5": "https://www.fao.org/4/s2022e/s2022e02.htm",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://myjournal.uz/uploads/varieties-of-vegetable-beans-in-uzbekistan.pdf"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-06-16",
+                "value": 0.28,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.154
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-06-16",
+                "value": 0.194,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.093
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-06-16",
+                "value": 0.248,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.168
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-06-16",
+                "value": 0.177,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.085
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "NDVI",
+                "date": "2025-06-26",
+                "value": 0.657,
+                "count": 5,
+                "previous_date": "2025-06-10",
+                "change": 0.136
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "EVI",
+                "date": "2025-06-26",
+                "value": 0.476,
+                "count": 5,
+                "previous_date": "2025-06-10",
+                "change": 0.137
+              }
+            ],
+            "observation_advice": [
+              "Compare the available observations with planting and harvest dates for the crop actually grown."
+            ]
+          },
+          {
+            "crop": "Cucumber",
+            "status": "Water shortfall",
+            "score": 1.9,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 83.3,
+              "Temperature": 96.1,
+              "Water": 1.9,
+              "Soil texture": 50.0,
+              "Land cover": 100.0
+            },
+            "start": "2025-04-25",
+            "end": "2025-08-07",
+            "active_days": 105,
+            "mean_active_c": 28.14,
+            "rain_mm": 11.0,
+            "need_mm": null,
+            "estimated_demand_mm": 594.4,
+            "gap_mm": [
+              583.4,
+              583.4
+            ],
+            "ph_range": [
+              4.5,
+              6,
+              7.5,
+              8.7
+            ],
+            "temperature_range_c": [
+              6,
+              18,
+              32,
+              38
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "loam",
+                  "sandy loam",
+                  "silt loam"
+                ],
+                "percentages": {
+                  "sand": 22.420939875686546,
+                  "silt": 48.07777449732288,
+                  "clay": 29.501285626990576
+                }
+              },
+              "Land cover": {
+                "field": "Cropland"
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=817",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://gov.uz/oz/agro/news/view/89614"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-06-16",
+                "value": 0.28,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.154
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-06-16",
+                "value": 0.194,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.093
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-06-16",
+                "value": 0.248,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.168
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-06-16",
+                "value": 0.177,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.085
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "NDVI",
+                "date": "2025-06-26",
+                "value": 0.657,
+                "count": 4,
+                "previous_date": "2025-06-10",
+                "change": 0.136
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "EVI",
+                "date": "2025-06-26",
+                "value": 0.476,
+                "count": 4,
+                "previous_date": "2025-06-10",
+                "change": 0.137
+              }
+            ],
+            "observation_advice": [
+              "Compare the available observations with planting and harvest dates for the crop actually grown."
+            ]
+          },
+          {
+            "crop": "Soybean",
+            "status": "Water shortfall",
+            "score": 1.7,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 36.8,
+              "Temperature": 96.1,
+              "Water": 1.7,
+              "Soil texture": 100.0,
+              "Land cover": 100.0
+            },
+            "start": "2025-04-15",
+            "end": "2025-08-12",
+            "active_days": 120,
+            "mean_active_c": 27.52,
+            "rain_mm": 11.9,
+            "need_mm": [
+              450,
+              700
+            ],
+            "estimated_demand_mm": 708.1,
+            "gap_mm": [
+              696.2,
+              696.2
+            ],
+            "ph_range": [
+              4.5,
+              5.5,
+              6.5,
+              8.4
+            ],
+            "temperature_range_c": [
+              10,
+              20,
+              33,
+              38
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "loam",
+                  "silt loam",
+                  "clay loam"
+                ],
+                "percentages": {
+                  "sand": 22.420939875686546,
+                  "silt": 48.07777449732288,
+                  "clay": 29.501285626990576
+                }
+              },
+              "Land cover": {
+                "field": "Cropland"
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1150",
+              "FAO Table 5": "https://www.fao.org/4/s2022e/s2022e02.htm",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://api.scienceweb.uz/storage/publication_files/10620/28343/67a1ce1259ed2___4-%D1%81%D0%BE%D0%BD%2C%202024.pdf#page=191"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-06-16",
+                "value": 0.28,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.154
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-06-16",
+                "value": 0.194,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.093
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-06-16",
+                "value": 0.248,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.168
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-06-16",
+                "value": 0.177,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.085
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "NDVI",
+                "date": "2025-06-26",
+                "value": 0.657,
+                "count": 5,
+                "previous_date": "2025-06-10",
+                "change": 0.136
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "EVI",
+                "date": "2025-06-26",
+                "value": 0.476,
+                "count": 5,
+                "previous_date": "2025-06-10",
+                "change": 0.137
+              }
+            ],
+            "observation_advice": [
+              "Compare the available observations with planting and harvest dates for the crop actually grown."
+            ]
+          },
+          {
+            "crop": "Cotton",
+            "status": "Water shortfall",
+            "score": 1.6,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 90.0,
+              "Temperature": 93.2,
+              "Water": 1.6,
+              "Soil texture": 50.0,
+              "Land cover": 100.0
+            },
+            "start": "2025-04-15",
+            "end": "2025-09-26",
+            "active_days": 165,
+            "mean_active_c": 26.68,
+            "rain_mm": 13.5,
+            "need_mm": [
+              700,
+              1300
+            ],
+            "estimated_demand_mm": 864.9,
+            "gap_mm": [
+              851.4,
+              851.4
+            ],
+            "ph_range": [
+              5,
+              6,
+              7.5,
+              9.5
+            ],
+            "temperature_range_c": [
+              15,
+              22,
+              36,
+              42
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "deep loam",
+                  "silt loam",
+                  "alluvial loam"
+                ],
+                "percentages": {
+                  "sand": 22.420939875686546,
+                  "silt": 48.07777449732288,
+                  "clay": 29.501285626990576
+                }
+              },
+              "Land cover": {
+                "field": "Cropland"
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1160",
+              "FAO Table 5": "https://www.fao.org/4/s2022e/s2022e02.htm",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://www.cawater-info.net/bk/water_land_resources_use/english/english_ver/wb/18.pdf#page=55"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-06-16",
+                "value": 0.28,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.154
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-06-16",
+                "value": 0.194,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.093
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-06-16",
+                "value": 0.248,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.168
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-06-16",
+                "value": 0.177,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.085
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "NDVI",
+                "date": "2025-06-26",
+                "value": 0.657,
+                "count": 5,
+                "previous_date": "2025-06-10",
+                "change": 0.136
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "EVI",
+                "date": "2025-06-26",
+                "value": 0.476,
+                "count": 5,
+                "previous_date": "2025-06-10",
+                "change": 0.137
+              }
+            ],
+            "observation_advice": [
+              "Compare the available observations with planting and harvest dates for the crop actually grown."
+            ]
+          },
+          {
+            "crop": "Peanut",
+            "status": "Water shortfall",
+            "score": 1.6,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 40.0,
+              "Temperature": 96.5,
+              "Water": 1.6,
+              "Soil texture": 50.0,
+              "Land cover": 100.0
+            },
+            "start": "2025-04-25",
+            "end": "2025-09-21",
+            "active_days": 150,
+            "mean_active_c": 27.38,
+            "rain_mm": 12.6,
+            "need_mm": [
+              500,
+              700
+            ],
+            "estimated_demand_mm": 812.8,
+            "gap_mm": [
+              800.2,
+              800.2
+            ],
+            "ph_range": [
+              4.5,
+              5.5,
+              6.5,
+              8.5
+            ],
+            "temperature_range_c": [
+              10,
+              22,
+              32,
+              45
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "loamy sand",
+                  "sandy loam",
+                  "light loam"
+                ],
+                "percentages": {
+                  "sand": 22.420939875686546,
+                  "silt": 48.07777449732288,
+                  "clay": 29.501285626990576
+                }
+              },
+              "Land cover": {
+                "field": "Cropland"
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=2199",
+              "FAO Table 5": "https://www.fao.org/4/s2022e/s2022e02.htm",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://oar.icrisat.org/10033/1/Groundnut%20production%20in%20Central%20Asia%20and%20Caucases%20Countries_Outlook%20for%20the%20future.pdf#page=28"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-06-16",
+                "value": 0.28,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.154
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-06-16",
+                "value": 0.194,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.093
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-06-16",
+                "value": 0.248,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.168
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-06-16",
+                "value": 0.177,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.085
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "NDVI",
+                "date": "2025-06-26",
+                "value": 0.657,
+                "count": 4,
+                "previous_date": "2025-06-10",
+                "change": 0.136
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "EVI",
+                "date": "2025-06-26",
+                "value": 0.476,
+                "count": 4,
+                "previous_date": "2025-06-10",
+                "change": 0.137
+              }
+            ],
+            "observation_advice": [
+              "Compare the available observations with planting and harvest dates for the crop actually grown."
+            ]
+          },
+          {
+            "crop": "Maize",
+            "status": "Water shortfall",
+            "score": 1.5,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 53.3,
+              "Temperature": 98.6,
+              "Water": 1.5,
+              "Soil texture": 100.0,
+              "Land cover": 100.0
+            },
+            "start": "2025-04-20",
+            "end": "2025-08-27",
+            "active_days": 130,
+            "mean_active_c": 27.9,
+            "rain_mm": 11.1,
+            "need_mm": [
+              500,
+              800
+            ],
+            "estimated_demand_mm": 716.3,
+            "gap_mm": [
+              705.2,
+              705.2
+            ],
+            "ph_range": [
+              4.5,
+              5,
+              7,
+              8.5
+            ],
+            "temperature_range_c": [
+              10,
+              18,
+              33,
+              47
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "loam",
+                  "silt loam",
+                  "clay loam"
+                ],
+                "percentages": {
+                  "sand": 22.420939875686546,
+                  "silt": 48.07777449732288,
+                  "clay": 29.501285626990576
+                }
+              },
+              "Land cover": {
+                "field": "Cropland"
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=2175",
+              "FAO Table 5": "https://www.fao.org/4/s2022e/s2022e02.htm",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://www.cawater-info.net/bk/water_land_resources_use/english/english_ver/wb/18.pdf#page=55"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-06-16",
+                "value": 0.28,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.154
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-06-16",
+                "value": 0.194,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.093
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-06-16",
+                "value": 0.248,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.168
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-06-16",
+                "value": 0.177,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.085
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "NDVI",
+                "date": "2025-06-26",
+                "value": 0.657,
+                "count": 5,
+                "previous_date": "2025-06-10",
+                "change": 0.136
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "EVI",
+                "date": "2025-06-26",
+                "value": 0.476,
+                "count": 5,
+                "previous_date": "2025-06-10",
+                "change": 0.137
+              }
+            ],
+            "observation_advice": [
+              "Compare the available observations with planting and harvest dates for the crop actually grown."
+            ]
+          },
+          {
+            "crop": "Sesame",
+            "status": "Water shortfall",
+            "score": 1.2,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 60.0,
+              "Temperature": 93.0,
+              "Water": 1.2,
+              "Soil texture": 50.0,
+              "Land cover": 100.0
+            },
+            "start": "2025-05-15",
+            "end": "2025-09-01",
+            "active_days": 110,
+            "mean_active_c": 28.67,
+            "rain_mm": 7.3,
+            "need_mm": null,
+            "estimated_demand_mm": 587.1,
+            "gap_mm": [
+              579.8,
+              579.8
+            ],
+            "ph_range": [
+              4.5,
+              5.5,
+              7.5,
+              8
+            ],
+            "temperature_range_c": [
+              10,
+              20,
+              30,
+              40
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "sandy loam",
+                  "loam",
+                  "light loam"
+                ],
+                "percentages": {
+                  "sand": 22.420939875686546,
+                  "silt": 48.07777449732288,
+                  "clay": 29.501285626990576
+                }
+              },
+              "Land cover": {
+                "field": "Cropland"
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1937",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://agris.fao.org/search/en/records/6970e59d358c6013267e01c0"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-06-16",
+                "value": 0.28,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.154
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-06-16",
+                "value": 0.194,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.093
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-06-16",
+                "value": 0.248,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.168
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-06-16",
+                "value": 0.177,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.085
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "NDVI",
+                "date": "2025-06-26",
+                "value": 0.657,
+                "count": 3,
+                "previous_date": "2025-06-10",
+                "change": 0.136
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "EVI",
+                "date": "2025-06-26",
+                "value": 0.476,
+                "count": 3,
+                "previous_date": "2025-06-10",
+                "change": 0.137
+              }
+            ],
+            "observation_advice": [
+              "Compare the available observations with planting and harvest dates for the crop actually grown."
+            ]
+          },
+          {
+            "crop": "Rice",
+            "status": "Water shortfall",
+            "score": 0.9,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 65.0,
+              "Temperature": 87.9,
+              "Water": 0.9,
+              "Soil texture": 100.0,
+              "Land cover": 100.0
+            },
+            "start": "2025-05-20",
+            "end": "2025-08-27",
+            "active_days": 100,
+            "mean_active_c": 28.84,
+            "rain_mm": 7.1,
+            "need_mm": [
+              450,
+              700
+            ],
+            "estimated_demand_mm": 758.5,
+            "gap_mm": [
+              751.4,
+              751.4
+            ],
+            "ph_range": [
+              4.5,
+              5.5,
+              7,
+              9
+            ],
+            "temperature_range_c": [
+              10,
+              20,
+              30,
+              36
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "clay",
+                  "clay loam",
+                  "heavy loam"
+                ],
+                "percentages": {
+                  "sand": 22.420939875686546,
+                  "silt": 48.07777449732288,
+                  "clay": 29.501285626990576
+                }
+              },
+              "Land cover": {
+                "field": "Cropland"
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1574",
+              "FAO Table 5": "https://www.fao.org/4/s2022e/s2022e02.htm",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://staff.tiiame.uz/storage/users/764/articles/OKrkk2TZMYDLqOQK0cNcF4i2UXRK56q44oy2UgYp.pdf"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-06-16",
+                "value": 0.28,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.154
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-06-16",
+                "value": 0.194,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.093
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-06-16",
+                "value": 0.248,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.168
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-06-16",
+                "value": 0.177,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.085
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "NDVI",
+                "date": "2025-06-26",
+                "value": 0.657,
+                "count": 3,
+                "previous_date": "2025-06-10",
+                "change": 0.136
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "EVI",
+                "date": "2025-06-26",
+                "value": 0.476,
+                "count": 3,
+                "previous_date": "2025-06-10",
+                "change": 0.137
+              }
+            ],
+            "observation_advice": [
+              "Compare the available observations with planting and harvest dates for the crop actually grown."
+            ]
+          },
+          {
+            "crop": "Tomato",
+            "status": "Outside screening range",
+            "score": 0.0,
+            "limiting": [
+              "Soil pH"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 0.0,
+              "Temperature": 73.8,
+              "Water": 1.4,
+              "Soil texture": 50.0,
+              "Land cover": 100.0
+            },
+            "start": "2025-04-20",
+            "end": "2025-09-01",
+            "active_days": 135,
+            "mean_active_c": 27.87,
+            "rain_mm": 11.1,
+            "need_mm": [
+              400,
+              800
+            ],
+            "estimated_demand_mm": 809.2,
+            "gap_mm": [
+              798.1,
+              798.1
+            ],
+            "ph_range": [
+              5,
+              5.5,
+              6.8,
+              7.5
+            ],
+            "temperature_range_c": [
+              7,
+              20,
+              27,
+              35
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "sandy loam",
+                  "loam",
+                  "silt loam"
+                ],
+                "percentages": {
+                  "sand": 22.420939875686546,
+                  "silt": 48.07777449732288,
+                  "clay": 29.501285626990576
+                }
+              },
+              "Land cover": {
+                "field": "Cropland"
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1379",
+              "FAO Table 5": "https://www.fao.org/4/s2022e/s2022e02.htm",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://gov.uz/oz/agro/news/view/89614"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-06-16",
+                "value": 0.28,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.154
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-06-16",
+                "value": 0.194,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.093
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-06-16",
+                "value": 0.248,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.168
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-06-16",
+                "value": 0.177,
+                "count": 2,
+                "previous_date": "2025-05-22",
+                "change": 0.085
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "NDVI",
+                "date": "2025-06-26",
+                "value": 0.657,
+                "count": 5,
+                "previous_date": "2025-06-10",
+                "change": 0.136
+              },
+              {
+                "source": "MODIS 250 m point",
+                "index": "EVI",
+                "date": "2025-06-26",
+                "value": 0.476,
+                "count": 5,
+                "previous_date": "2025-06-10",
+                "change": 0.137
+              }
+            ],
+            "observation_advice": [
+              "Compare the available observations with planting and harvest dates for the crop actually grown."
+            ]
+          }
+        ],
+        "factor_context": [
+          {
+            "key": "Soil pH",
+            "influence": "direct",
+            "status": "Available",
+            "value": 7.58,
+            "unit": "pH",
+            "source": "ISRIC SoilGrids",
+            "note": null,
+            "role": "Scored when crop-specific evidence and field measurement are available"
+          },
+          {
+            "key": "Soil texture",
+            "influence": "direct",
+            "status": "Available",
+            "value": "clay loam",
+            "unit": null,
+            "source": "ISRIC SoilGrids",
+            "note": "Particle fractions: sand 224.2 g/kg, silt 480.8 g/kg, clay 295.0 g/kg",
+            "role": "Scored when crop-specific evidence and field measurement are available"
+          },
+          {
+            "key": "Soil salinity",
+            "influence": "direct",
+            "status": "Missing",
+            "value": null,
+            "unit": "dS/m",
+            "source": "Measured field record",
+            "note": "Requires saturated-paste ECe; SoilGrids pH cannot replace it.",
+            "role": "Scored when crop-specific evidence and field measurement are available"
+          },
+          {
+            "key": "NPK",
+            "influence": "direct",
+            "status": "Missing",
+            "value": null,
+            "unit": null,
+            "source": null,
+            "note": "Available soil N, P and K measurements are not collected as comparable field evidence.",
+            "role": "Context only; no calibrated crop threshold"
+          },
+          {
+            "key": "Air temperature",
+            "influence": "direct",
+            "status": "Available",
+            "value": 15.63,
+            "unit": "°C",
+            "source": "ERA5-Land",
+            "note": null,
+            "role": "Scored when crop-specific evidence and field measurement are available"
+          },
+          {
+            "key": "Precipitation",
+            "influence": "direct",
+            "status": "Available",
+            "value": 75.7,
+            "unit": "mm",
+            "source": "ERA5",
+            "note": null,
+            "role": "Scored when crop-specific evidence and field measurement are available"
+          },
+          {
+            "key": "Soil moisture",
+            "influence": "direct",
+            "status": "Available",
+            "value": 0.288,
+            "unit": "m³/m³",
+            "source": "ERA5-Land",
+            "note": null,
+            "role": "Context only; no calibrated crop threshold"
+          },
+          {
+            "key": "Water availability",
+            "influence": "direct",
+            "status": "Missing",
+            "value": null,
+            "unit": "m³/ha",
+            "source": "User irrigation record",
+            "note": "Rain-only assumption; irrigation supply is not measured.",
+            "role": "Scored when crop-specific evidence and field measurement are available"
+          },
+          {
+            "key": "Solar radiation",
+            "influence": "direct",
+            "status": "Available",
+            "value": 17.02,
+            "unit": "MJ/m²/day",
+            "source": "ERA5-Land",
+            "note": null,
+            "role": "Context only; no calibrated crop threshold"
+          },
+          {
+            "key": "Elevation",
+            "influence": "indirect",
+            "status": "Available",
+            "value": 96.0,
+            "unit": "m",
+            "source": "ERA5-Land point",
+            "note": null,
+            "role": "Context only; no calibrated crop threshold"
+          },
+          {
+            "key": "Slope",
+            "influence": "direct and indirect",
+            "status": "Missing",
+            "value": null,
+            "unit": null,
+            "source": null,
+            "note": "A field DEM and derived slope raster are not collected.",
+            "role": "Context only; no calibrated crop threshold"
+          },
+          {
+            "key": "NDVI",
+            "influence": "indirect",
+            "status": "Available",
+            "value": 0.657,
+            "unit": null,
+            "source": "MODIS 250 m point",
+            "note": "Latest observation 2025-06-26",
+            "role": "Context only; no calibrated crop threshold"
+          },
+          {
+            "key": "EVI",
+            "influence": "indirect",
+            "status": "Available",
+            "value": 0.476,
+            "unit": null,
+            "source": "MODIS 250 m point",
+            "note": "Latest observation 2025-06-26",
+            "role": "Context only; no calibrated crop threshold"
+          },
+          {
+            "key": "SAVI",
+            "influence": "indirect",
+            "status": "Available",
+            "value": 0.177,
+            "unit": null,
+            "source": "Sentinel-2 field pixels",
+            "note": "Latest observation 2025-06-16",
+            "role": "Context only; no calibrated crop threshold"
+          },
+          {
+            "key": "NDMI",
+            "influence": "indirect",
+            "status": "Available",
+            "value": 0.248,
+            "unit": null,
+            "source": "Sentinel-2 field pixels",
+            "note": "Latest observation 2025-06-16",
+            "role": "Context only; no calibrated crop threshold"
+          },
+          {
+            "key": "LST",
+            "influence": "indirect",
+            "status": "Missing",
+            "value": null,
+            "unit": "°C",
+            "source": null,
+            "note": "MOD11A2 Land Surface Temperature is not collected.",
+            "role": "Context only; no calibrated crop threshold"
+          },
+          {
+            "key": "Actual evapotranspiration",
+            "influence": "indirect",
+            "status": "Missing",
+            "value": null,
+            "unit": "mm",
+            "source": null,
+            "note": "Reference and estimated crop demand are used for water; MOD16 actual ET is not collected.",
+            "role": "Context only; no calibrated crop threshold"
+          },
+          {
+            "key": "Land cover",
+            "influence": "availability restriction",
+            "status": "Available",
+            "value": "Cropland",
+            "unit": null,
+            "source": "ESA WorldCover",
+            "note": "A cropland class is contextual and does not prove current field use.",
+            "role": "Scored when crop-specific evidence and field measurement are available"
+          }
+        ],
+        "assumed_rain_only": true,
+        "basis": "Rain-only scenario (irrigation unknown) · Soil pH, temperature and water · texture, salinity and land cover are scored when evidence and thresholds exist and gross water supply",
+        "limitations": "Historical species screen only. SoilGrids estimates and regional weather cannot establish field salinity, drainage, winter survival or usable water. Scores are neither yield forecasts nor probabilities."
+      }
+    },
+    {
+      "plan": {
+        "name": "test",
+        "points": [
+          [
+            60.62984780790863,
+            41.6709918850156
+          ],
+          [
+            60.63765991277492,
+            41.675772890779704
+          ],
+          [
+            60.642791393422314,
+            41.67074425353058
+          ],
+          [
+            60.63582177045345,
+            41.66725826307783
+          ]
+        ],
+        "ha": 51.17840919713974,
+        "season": "2024",
+        "snapshot": {
+          "ph": 7.56,
+          "temp": 15.4,
+          "rain": 73
+        }
+      },
+      "end": "2025-09-30",
+      "report": {
+        "schema": "earthlab.suitability.v1",
+        "rules_sha256": "444122e29d0ffb9974d1ab9de156d3e842b83de3d812a29c71ca35ca0cd5cc80",
+        "boundary": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                60.62984780790863,
+                41.6709918850156
+              ],
+              [
+                60.63765991277492,
+                41.675772890779704
+              ],
+              [
+                60.642791393422314,
+                41.67074425353058
+              ],
+              [
+                60.63582177045345,
+                41.66725826307783
+              ],
+              [
+                60.62984780790863,
+                41.6709918850156
+              ]
+            ]
+          ]
+        },
+        "weather_sha256": "935f14549dbcb229cf7bac3240f929da4db89c6f869ed829f1312aa6e6a09803",
+        "soil_layers": [
+          {
+            "depth_cm": "0-5",
+            "valid_field_fraction": 1.0,
+            "sha256": "c76af460b66c705fb3bae41aab3bc8391fd32df22a5e2cbeeff4866439653500",
+            "url": "https://maps.isric.org/mapserv?map=%2Fmap%2Fphh2o.map&SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=phh2o_0-5cm_mean&FORMAT=image%2Ftiff&SUBSETTINGCRS=http%3A%2F%2Fwww.opengis.net%2Fdef%2Fcrs%2FEPSG%2F0%2F4326&OUTPUTCRS=http%3A%2F%2Fwww.opengis.net%2Fdef%2Fcrs%2FEPSG%2F0%2F4326&SUBSET=Long%2860.625848%2C60.646791%29&SUBSET=Lat%2841.663258%2C41.679773%29"
+          },
+          {
+            "depth_cm": "5-15",
+            "valid_field_fraction": 1.0,
+            "sha256": "f6cb035968e2728f3fc5c3a88bbaf1f50fae97400234cf311668c9221903dd19",
+            "url": "https://maps.isric.org/mapserv?map=%2Fmap%2Fphh2o.map&SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=phh2o_5-15cm_mean&FORMAT=image%2Ftiff&SUBSETTINGCRS=http%3A%2F%2Fwww.opengis.net%2Fdef%2Fcrs%2FEPSG%2F0%2F4326&OUTPUTCRS=http%3A%2F%2Fwww.opengis.net%2Fdef%2Fcrs%2FEPSG%2F0%2F4326&SUBSET=Long%2860.625848%2C60.646791%29&SUBSET=Lat%2841.663258%2C41.679773%29"
+          },
+          {
+            "depth_cm": "15-30",
+            "valid_field_fraction": 1.0,
+            "sha256": "fe51ad439396294e3e02e352ed7bc7a9552883524d5389b6b161f4b73b84afce",
+            "url": "https://maps.isric.org/mapserv?map=%2Fmap%2Fphh2o.map&SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=phh2o_15-30cm_mean&FORMAT=image%2Ftiff&SUBSETTINGCRS=http%3A%2F%2Fwww.opengis.net%2Fdef%2Fcrs%2FEPSG%2F0%2F4326&OUTPUTCRS=http%3A%2F%2Fwww.opengis.net%2Fdef%2Fcrs%2FEPSG%2F0%2F4326&SUBSET=Long%2860.625848%2C60.646791%29&SUBSET=Lat%2841.663258%2C41.679773%29"
+          },
+          {
+            "depth_cm": "30-60",
+            "valid_field_fraction": 1.0,
+            "sha256": "b09c77847cb302844cd0624eb3fea1a17f3ea6fca48ffc313cc3d1c4a805b212",
+            "url": "https://maps.isric.org/mapserv?map=%2Fmap%2Fphh2o.map&SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=phh2o_30-60cm_mean&FORMAT=image%2Ftiff&SUBSETTINGCRS=http%3A%2F%2Fwww.opengis.net%2Fdef%2Fcrs%2FEPSG%2F0%2F4326&OUTPUTCRS=http%3A%2F%2Fwww.opengis.net%2Fdef%2Fcrs%2FEPSG%2F0%2F4326&SUBSET=Long%2860.625848%2C60.646791%29&SUBSET=Lat%2841.663258%2C41.679773%29"
+          }
+        ],
+        "season": "2024-10-01",
+        "area_ha": 51.17840919713974,
+        "ph_by_depth_cm": {
+          "0-5": 7.559561127472753,
+          "5-15": 7.5776182356257245,
+          "15-30": 7.599999999999996,
+          "30-60": 7.684883308124111
+        },
+        "irrigation_m3_ha": 0,
+        "crops": [
+          {
+            "crop": "Barley",
+            "status": "Water shortfall",
+            "score": 14.2,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 63.0,
+              "Temperature": 62.8,
+              "Water": 14.2,
+              "Soil texture": 100.0
+            },
+            "start": "2024-10-15",
+            "end": "2025-06-06",
+            "active_days": 145,
+            "mean_active_c": 15.64,
+            "rain_mm": 64.1,
+            "need_mm": [
+              450,
+              650
+            ],
+            "estimated_demand_mm": 452.8,
+            "gap_mm": [
+              388.7,
+              388.7
+            ],
+            "ph_range": [
+              6,
+              6.5,
+              7.5,
+              8
+            ],
+            "temperature_range_c": [
+              2,
+              15,
+              20,
+              40
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "loam",
+                  "clay loam",
+                  "silt loam"
+                ],
+                "percentages": {
+                  "sand": 23.3939715032993,
+                  "silt": 45.21422496439661,
+                  "clay": 31.391803532304085
+                }
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1232",
+              "FAO Table 5": "https://www.fao.org/4/s2022e/s2022e02.htm",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://api.ziyonet.uz/uploads/books/10000014/ikPKG4x6cWAnhru.pdf#page=143"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-05-02",
+                "value": 0.139,
+                "count": 7,
+                "previous_date": "2025-04-22",
+                "change": 0.038
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-05-02",
+                "value": 0.102,
+                "count": 7,
+                "previous_date": "2025-04-22",
+                "change": 0.032
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-05-02",
+                "value": -0.021,
+                "count": 7,
+                "previous_date": "2025-04-22",
+                "change": 0.034
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-05-02",
+                "value": 0.096,
+                "count": 7,
+                "previous_date": "2025-04-22",
+                "change": 0.027
+              }
+            ],
+            "observation_advice": [
+              "Compare the available observations with planting and harvest dates for the crop actually grown."
+            ]
+          },
+          {
+            "crop": "Wheat",
+            "status": "Water shortfall",
+            "score": 12.8,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 54.3,
+              "Temperature": 49.6,
+              "Water": 12.8
+            },
+            "start": "2024-10-05",
+            "end": "2025-06-06",
+            "active_days": 155,
+            "mean_active_c": 15.65,
+            "rain_mm": 64.4,
+            "need_mm": [
+              450,
+              650
+            ],
+            "estimated_demand_mm": 504.3,
+            "gap_mm": [
+              439.9,
+              439.9
+            ],
+            "ph_range": [
+              5.5,
+              6,
+              7,
+              8.5
+            ],
+            "temperature_range_c": [
+              5,
+              15,
+              23,
+              27
+            ],
+            "direct_factor_evidence": {},
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=2114",
+              "FAO Table 5": "https://www.fao.org/4/s2022e/s2022e02.htm",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://api.ziyonet.uz/uploads/books/607016/5c052d2e4a839.pdf#page=41"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-05-02",
+                "value": 0.139,
+                "count": 8,
+                "previous_date": "2025-04-22",
+                "change": 0.038
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-05-02",
+                "value": 0.102,
+                "count": 8,
+                "previous_date": "2025-04-22",
+                "change": 0.032
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-05-02",
+                "value": -0.021,
+                "count": 8,
+                "previous_date": "2025-04-22",
+                "change": 0.034
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-05-02",
+                "value": 0.096,
+                "count": 8,
+                "previous_date": "2025-04-22",
+                "change": 0.027
+              }
+            ],
+            "observation_advice": [
+              "Compare the available observations with planting and harvest dates for the crop actually grown."
+            ]
+          },
+          {
+            "crop": "Chickpea",
+            "status": "Water shortfall",
+            "score": 7.8,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 100.0,
+              "Temperature": 89.7,
+              "Water": 7.8,
+              "Soil texture": 100.0
+            },
+            "start": "2025-03-15",
+            "end": "2025-06-17",
+            "active_days": 95,
+            "mean_active_c": 22.38,
+            "rain_mm": 29.1,
+            "need_mm": null,
+            "estimated_demand_mm": 375.5,
+            "gap_mm": [
+              346.4,
+              346.4
+            ],
+            "ph_range": [
+              4.7,
+              6,
+              8.5,
+              9.5
+            ],
+            "temperature_range_c": [
+              7,
+              15,
+              29,
+              35
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "sandy loam",
+                  "loam",
+                  "clay loam"
+                ],
+                "percentages": {
+                  "sand": 23.3939715032993,
+                  "silt": 45.21422496439661,
+                  "clay": 31.391803532304085
+                }
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=2479",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://cyberleninka.ru/article/n/agrotechnology-for-growing-spring-crops-on-rainfed-lands-of-uzbekistan/pdf"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-05-02",
+                "value": 0.139,
+                "count": 2,
+                "previous_date": "2025-04-22",
+                "change": 0.038
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-05-02",
+                "value": 0.102,
+                "count": 2,
+                "previous_date": "2025-04-22",
+                "change": 0.032
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-05-02",
+                "value": -0.021,
+                "count": 2,
+                "previous_date": "2025-04-22",
+                "change": 0.034
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-05-02",
+                "value": 0.096,
+                "count": 2,
+                "previous_date": "2025-04-22",
+                "change": 0.027
+              }
+            ],
+            "observation_advice": [
+              "Compare the available observations with planting and harvest dates for the crop actually grown."
+            ]
+          },
+          {
+            "crop": "Potato",
+            "status": "Water shortfall",
+            "score": 7.5,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 35.4,
+              "Temperature": 63.0,
+              "Water": 7.5,
+              "Soil texture": 50.0
+            },
+            "start": "2025-03-01",
+            "end": "2025-06-18",
+            "active_days": 110,
+            "mean_active_c": 20.18,
+            "rain_mm": 36.0,
+            "need_mm": [
+              500,
+              700
+            ],
+            "estimated_demand_mm": 480.0,
+            "gap_mm": [
+              444.0,
+              444.0
+            ],
+            "ph_range": [
+              4.2,
+              5,
+              6.2,
+              8.5
+            ],
+            "temperature_range_c": [
+              7,
+              15,
+              25,
+              30
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "sandy loam",
+                  "loam",
+                  "well-structured light soil"
+                ],
+                "percentages": {
+                  "sand": 23.3939715032993,
+                  "silt": 45.21422496439661,
+                  "clay": 31.391803532304085
+                }
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1971",
+              "FAO Table 5": "https://www.fao.org/4/s2022e/s2022e02.htm",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://gov.uz/oz/uchkurgan/news/view/74161"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-05-02",
+                "value": 0.139,
+                "count": 3,
+                "previous_date": "2025-04-22",
+                "change": 0.038
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-05-02",
+                "value": 0.102,
+                "count": 3,
+                "previous_date": "2025-04-22",
+                "change": 0.032
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-05-02",
+                "value": -0.021,
+                "count": 3,
+                "previous_date": "2025-04-22",
+                "change": 0.034
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-05-02",
+                "value": 0.096,
+                "count": 3,
+                "previous_date": "2025-04-22",
+                "change": 0.027
+              }
+            ],
+            "observation_advice": [
+              "Compare the available observations with planting and harvest dates for the crop actually grown."
+            ]
+          },
+          {
+            "crop": "Carrot",
+            "status": "Water shortfall",
+            "score": 6.9,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 53.4,
+              "Temperature": 73.9,
+              "Water": 6.9,
+              "Soil texture": 50.0
+            },
+            "start": "2025-03-15",
+            "end": "2025-06-12",
+            "active_days": 90,
+            "mean_active_c": 21.88,
+            "rain_mm": 29.1,
+            "need_mm": null,
+            "estimated_demand_mm": 420.1,
+            "gap_mm": [
+              391.0,
+              391.0
+            ],
+            "ph_range": [
+              4.2,
+              5.8,
+              6.8,
+              8.7
+            ],
+            "temperature_range_c": [
+              3,
+              15,
+              24,
+              30
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "deep sandy loam",
+                  "loam",
+                  "stone-free friable soil"
+                ],
+                "percentages": {
+                  "sand": 23.3939715032993,
+                  "silt": 45.21422496439661,
+                  "clay": 31.391803532304085
+                }
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=871",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://tdau.uz/en/carrot-cultivation-technology/"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-05-02",
+                "value": 0.139,
+                "count": 2,
+                "previous_date": "2025-04-22",
+                "change": 0.038
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-05-02",
+                "value": 0.102,
+                "count": 2,
+                "previous_date": "2025-04-22",
+                "change": 0.032
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-05-02",
+                "value": -0.021,
+                "count": 2,
+                "previous_date": "2025-04-22",
+                "change": 0.034
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-05-02",
+                "value": 0.096,
+                "count": 2,
+                "previous_date": "2025-04-22",
+                "change": 0.027
+              }
+            ],
+            "observation_advice": [
+              "Compare the available observations with planting and harvest dates for the crop actually grown."
+            ]
+          },
+          {
+            "crop": "Onion",
+            "status": "Water shortfall",
+            "score": 6.4,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 47.3,
+              "Temperature": 66.4,
+              "Water": 6.4,
+              "Soil texture": 50.0
+            },
+            "start": "2025-03-01",
+            "end": "2025-06-28",
+            "active_days": 120,
+            "mean_active_c": 20.82,
+            "rain_mm": 36.0,
+            "need_mm": [
+              350,
+              550
+            ],
+            "estimated_demand_mm": 560.3,
+            "gap_mm": [
+              524.3,
+              524.3
+            ],
+            "ph_range": [
+              4.3,
+              6,
+              7,
+              8.3
+            ],
+            "temperature_range_c": [
+              4,
+              12,
+              25,
+              30
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "loam",
+                  "sandy loam",
+                  "silt loam"
+                ],
+                "percentages": {
+                  "sand": 23.3939715032993,
+                  "silt": 45.21422496439661,
+                  "clay": 31.391803532304085
+                }
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=551",
+              "FAO Table 5": "https://www.fao.org/4/s2022e/s2022e02.htm",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://gov.uz/oz/agro/news/view/89614"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-06-21",
+                "value": 0.612,
+                "count": 4,
+                "previous_date": "2025-05-02",
+                "change": 0.472
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-06-21",
+                "value": 0.452,
+                "count": 4,
+                "previous_date": "2025-05-02",
+                "change": 0.35
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-06-21",
+                "value": 0.277,
+                "count": 4,
+                "previous_date": "2025-05-02",
+                "change": 0.298
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-06-21",
+                "value": 0.408,
+                "count": 4,
+                "previous_date": "2025-05-02",
+                "change": 0.312
+              }
+            ],
+            "observation_advice": [
+              "Compare the available observations with planting and harvest dates for the crop actually grown."
+            ]
+          },
+          {
+            "crop": "Sugar beet",
+            "status": "Water shortfall",
+            "score": 3.6,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 47.9,
+              "Temperature": 52.9,
+              "Water": 3.6,
+              "Soil texture": 100.0
+            },
+            "start": "2025-03-20",
+            "end": "2025-08-06",
+            "active_days": 140,
+            "mean_active_c": 25.28,
+            "rain_mm": 29.2,
+            "need_mm": [
+              550,
+              750
+            ],
+            "estimated_demand_mm": 819.7,
+            "gap_mm": [
+              790.5,
+              790.5
+            ],
+            "ph_range": [
+              5.5,
+              6,
+              6.8,
+              8.5
+            ],
+            "temperature_range_c": [
+              7,
+              15,
+              25,
+              30
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "deep loam",
+                  "silt loam",
+                  "clay loam"
+                ],
+                "percentages": {
+                  "sand": 23.3939715032993,
+                  "silt": 45.21422496439661,
+                  "clay": 31.391803532304085
+                }
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=48742",
+              "FAO Table 5": "https://www.fao.org/4/s2022e/s2022e02.htm",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://agricultureid.com/crop-calendars/sugar-beet"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-07-16",
+                "value": 0.719,
+                "count": 4,
+                "previous_date": "2025-06-21",
+                "change": 0.108
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-07-16",
+                "value": 0.534,
+                "count": 4,
+                "previous_date": "2025-06-21",
+                "change": 0.082
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-07-16",
+                "value": 0.327,
+                "count": 4,
+                "previous_date": "2025-06-21",
+                "change": 0.05
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-07-16",
+                "value": 0.493,
+                "count": 4,
+                "previous_date": "2025-06-21",
+                "change": 0.085
+              }
+            ],
+            "observation_advice": [
+              "Compare the available observations with planting and harvest dates for the crop actually grown."
+            ]
+          },
+          {
+            "crop": "Sunflower",
+            "status": "Water shortfall",
+            "score": 3.4,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 63.0,
+              "Temperature": 99.1,
+              "Water": 3.4,
+              "Soil texture": 50.0
+            },
+            "start": "2025-04-05",
+            "end": "2025-07-14",
+            "active_days": 101,
+            "mean_active_c": 25.85,
+            "rain_mm": 17.5,
+            "need_mm": [
+              600,
+              1000
+            ],
+            "estimated_demand_mm": 510.7,
+            "gap_mm": [
+              493.2,
+              493.2
+            ],
+            "ph_range": [
+              5.5,
+              6,
+              7.5,
+              8
+            ],
+            "temperature_range_c": [
+              5,
+              17,
+              34,
+              45
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "deep loam",
+                  "loam",
+                  "sandy loam"
+                ],
+                "percentages": {
+                  "sand": 23.3939715032993,
+                  "silt": 45.21422496439661,
+                  "clay": 31.391803532304085
+                }
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1191",
+              "FAO Table 5": "https://www.fao.org/4/s2022e/s2022e02.htm",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://repo.journalnx.com/index.php/nx/article/view/822"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-06-21",
+                "value": 0.612,
+                "count": 3,
+                "previous_date": "2025-05-02",
+                "change": 0.472
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-06-21",
+                "value": 0.452,
+                "count": 3,
+                "previous_date": "2025-05-02",
+                "change": 0.35
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-06-21",
+                "value": 0.277,
+                "count": 3,
+                "previous_date": "2025-05-02",
+                "change": 0.298
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-06-21",
+                "value": 0.408,
+                "count": 3,
+                "previous_date": "2025-05-02",
+                "change": 0.312
+              }
+            ],
+            "observation_advice": [
+              "Compare the available observations with planting and harvest dates for the crop actually grown."
+            ]
+          },
+          {
+            "crop": "Common bean",
+            "status": "Water shortfall",
+            "score": 2.4,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 87.7,
+              "Temperature": 59.4,
+              "Water": 2.4,
+              "Soil texture": 50.0
+            },
+            "start": "2025-04-15",
+            "end": "2025-07-18",
+            "active_days": 95,
+            "mean_active_c": 26.65,
+            "rain_mm": 12.4,
+            "need_mm": [
+              300,
+              500
+            ],
+            "estimated_demand_mm": 513.9,
+            "gap_mm": [
+              501.5,
+              501.5
+            ],
+            "ph_range": [
+              4,
+              5.5,
+              7.5,
+              9
+            ],
+            "temperature_range_c": [
+              7,
+              16,
+              25,
+              32
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "loam",
+                  "sandy loam",
+                  "silt loam"
+                ],
+                "percentages": {
+                  "sand": 23.3939715032993,
+                  "silt": 45.21422496439661,
+                  "clay": 31.391803532304085
+                }
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1668",
+              "FAO Table 5": "https://www.fao.org/4/s2022e/s2022e02.htm",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://myjournal.uz/uploads/varieties-of-vegetable-beans-in-uzbekistan.pdf"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-07-16",
+                "value": 0.719,
+                "count": 4,
+                "previous_date": "2025-06-21",
+                "change": 0.108
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-07-16",
+                "value": 0.534,
+                "count": 4,
+                "previous_date": "2025-06-21",
+                "change": 0.082
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-07-16",
+                "value": 0.327,
+                "count": 4,
+                "previous_date": "2025-06-21",
+                "change": 0.05
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-07-16",
+                "value": 0.493,
+                "count": 4,
+                "previous_date": "2025-06-21",
+                "change": 0.085
+              }
+            ],
+            "observation_advice": [
+              "Compare the available observations with planting and harvest dates for the crop actually grown."
+            ]
+          },
+          {
+            "crop": "Cucumber",
+            "status": "Water shortfall",
+            "score": 2.0,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 84.6,
+              "Temperature": 96.5,
+              "Water": 2.0,
+              "Soil texture": 50.0
+            },
+            "start": "2025-04-25",
+            "end": "2025-08-07",
+            "active_days": 105,
+            "mean_active_c": 27.95,
+            "rain_mm": 11.7,
+            "need_mm": null,
+            "estimated_demand_mm": 591.9,
+            "gap_mm": [
+              580.2,
+              580.2
+            ],
+            "ph_range": [
+              4.5,
+              6,
+              7.5,
+              8.7
+            ],
+            "temperature_range_c": [
+              6,
+              18,
+              32,
+              38
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "loam",
+                  "sandy loam",
+                  "silt loam"
+                ],
+                "percentages": {
+                  "sand": 23.3939715032993,
+                  "silt": 45.21422496439661,
+                  "clay": 31.391803532304085
+                }
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=817",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://gov.uz/oz/agro/news/view/89614"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-07-16",
+                "value": 0.719,
+                "count": 3,
+                "previous_date": "2025-06-21",
+                "change": 0.108
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-07-16",
+                "value": 0.534,
+                "count": 3,
+                "previous_date": "2025-06-21",
+                "change": 0.082
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-07-16",
+                "value": 0.327,
+                "count": 3,
+                "previous_date": "2025-06-21",
+                "change": 0.05
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-07-16",
+                "value": 0.493,
+                "count": 3,
+                "previous_date": "2025-06-21",
+                "change": 0.085
+              }
+            ],
+            "observation_advice": [
+              "Compare the available observations with planting and harvest dates for the crop actually grown."
+            ]
+          },
+          {
+            "crop": "Soybean",
+            "status": "Water shortfall",
+            "score": 1.8,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 37.6,
+              "Temperature": 96.3,
+              "Water": 1.8,
+              "Soil texture": 100.0
+            },
+            "start": "2025-04-15",
+            "end": "2025-08-12",
+            "active_days": 120,
+            "mean_active_c": 27.32,
+            "rain_mm": 12.4,
+            "need_mm": [
+              450,
+              700
+            ],
+            "estimated_demand_mm": 705.5,
+            "gap_mm": [
+              693.1,
+              693.1
+            ],
+            "ph_range": [
+              4.5,
+              5.5,
+              6.5,
+              8.4
+            ],
+            "temperature_range_c": [
+              10,
+              20,
+              33,
+              38
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "loam",
+                  "silt loam",
+                  "clay loam"
+                ],
+                "percentages": {
+                  "sand": 23.3939715032993,
+                  "silt": 45.21422496439661,
+                  "clay": 31.391803532304085
+                }
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1150",
+              "FAO Table 5": "https://www.fao.org/4/s2022e/s2022e02.htm",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://api.scienceweb.uz/storage/publication_files/10620/28343/67a1ce1259ed2___4-%D1%81%D0%BE%D0%BD%2C%202024.pdf#page=191"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-07-16",
+                "value": 0.719,
+                "count": 4,
+                "previous_date": "2025-06-21",
+                "change": 0.108
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-07-16",
+                "value": 0.534,
+                "count": 4,
+                "previous_date": "2025-06-21",
+                "change": 0.082
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-07-16",
+                "value": 0.327,
+                "count": 4,
+                "previous_date": "2025-06-21",
+                "change": 0.05
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-07-16",
+                "value": 0.493,
+                "count": 4,
+                "previous_date": "2025-06-21",
+                "change": 0.085
+              }
+            ],
+            "observation_advice": [
+              "Compare the available observations with planting and harvest dates for the crop actually grown."
+            ]
+          },
+          {
+            "crop": "Maize",
+            "status": "Water shortfall",
+            "score": 1.7,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 54.3,
+              "Temperature": 98.7,
+              "Water": 1.7,
+              "Soil texture": 100.0
+            },
+            "start": "2025-04-20",
+            "end": "2025-08-27",
+            "active_days": 130,
+            "mean_active_c": 27.71,
+            "rain_mm": 11.8,
+            "need_mm": [
+              500,
+              800
+            ],
+            "estimated_demand_mm": 713.0,
+            "gap_mm": [
+              701.2,
+              701.2
+            ],
+            "ph_range": [
+              4.5,
+              5,
+              7,
+              8.5
+            ],
+            "temperature_range_c": [
+              10,
+              18,
+              33,
+              47
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "loam",
+                  "silt loam",
+                  "clay loam"
+                ],
+                "percentages": {
+                  "sand": 23.3939715032993,
+                  "silt": 45.21422496439661,
+                  "clay": 31.391803532304085
+                }
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=2175",
+              "FAO Table 5": "https://www.fao.org/4/s2022e/s2022e02.htm",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://www.cawater-info.net/bk/water_land_resources_use/english/english_ver/wb/18.pdf#page=55"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-08-25",
+                "value": 0.672,
+                "count": 5,
+                "previous_date": "2025-07-16",
+                "change": -0.047
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-08-25",
+                "value": 0.553,
+                "count": 5,
+                "previous_date": "2025-07-16",
+                "change": 0.019
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-08-25",
+                "value": 0.337,
+                "count": 5,
+                "previous_date": "2025-07-16",
+                "change": 0.01
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-08-25",
+                "value": 0.501,
+                "count": 5,
+                "previous_date": "2025-07-16",
+                "change": 0.009
+              }
+            ],
+            "observation_advice": [
+              "Sentinel-2 field pixels: NDVI decreased since the preceding valid observation for each index. Check growth stage and harvest dates for the crop actually present."
+            ]
+          },
+          {
+            "crop": "Peanut",
+            "status": "Water shortfall",
+            "score": 1.6,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 40.8,
+              "Temperature": 96.5,
+              "Water": 1.6,
+              "Soil texture": 50.0
+            },
+            "start": "2025-04-25",
+            "end": "2025-09-21",
+            "active_days": 150,
+            "mean_active_c": 27.21,
+            "rain_mm": 12.6,
+            "need_mm": [
+              500,
+              700
+            ],
+            "estimated_demand_mm": 808.4,
+            "gap_mm": [
+              795.8,
+              795.8
+            ],
+            "ph_range": [
+              4.5,
+              5.5,
+              6.5,
+              8.5
+            ],
+            "temperature_range_c": [
+              10,
+              22,
+              32,
+              45
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "loamy sand",
+                  "sandy loam",
+                  "light loam"
+                ],
+                "percentages": {
+                  "sand": 23.3939715032993,
+                  "silt": 45.21422496439661,
+                  "clay": 31.391803532304085
+                }
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=2199",
+              "FAO Table 5": "https://www.fao.org/4/s2022e/s2022e02.htm",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://oar.icrisat.org/10033/1/Groundnut%20production%20in%20Central%20Asia%20and%20Caucases%20Countries_Outlook%20for%20the%20future.pdf#page=28"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-09-01",
+                "value": 0.631,
+                "count": 5,
+                "previous_date": "2025-08-25",
+                "change": -0.041
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-09-01",
+                "value": 0.48,
+                "count": 5,
+                "previous_date": "2025-08-25",
+                "change": -0.073
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-09-01",
+                "value": 0.314,
+                "count": 5,
+                "previous_date": "2025-08-25",
+                "change": -0.023
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-09-01",
+                "value": 0.466,
+                "count": 5,
+                "previous_date": "2025-08-25",
+                "change": -0.035
+              }
+            ],
+            "observation_advice": [
+              "Sentinel-2 field pixels: NDVI, EVI, SAVI decreased since the preceding valid observation for each index. Check growth stage and harvest dates for the crop actually present.",
+              "Sentinel-2 field pixels: NDMI decreased. Compare these dates with crop stage and irrigation records before interpreting moisture conditions."
+            ]
+          },
+          {
+            "crop": "Cotton",
+            "status": "Water shortfall",
+            "score": 1.5,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 90.8,
+              "Temperature": 92.7,
+              "Water": 1.5,
+              "Soil texture": 50.0
+            },
+            "start": "2025-04-15",
+            "end": "2025-09-26",
+            "active_days": 165,
+            "mean_active_c": 26.5,
+            "rain_mm": 13.3,
+            "need_mm": [
+              700,
+              1300
+            ],
+            "estimated_demand_mm": 860.7,
+            "gap_mm": [
+              847.4,
+              847.4
+            ],
+            "ph_range": [
+              5,
+              6,
+              7.5,
+              9.5
+            ],
+            "temperature_range_c": [
+              15,
+              22,
+              36,
+              42
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "deep loam",
+                  "silt loam",
+                  "alluvial loam"
+                ],
+                "percentages": {
+                  "sand": 23.3939715032993,
+                  "silt": 45.21422496439661,
+                  "clay": 31.391803532304085
+                }
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1160",
+              "FAO Table 5": "https://www.fao.org/4/s2022e/s2022e02.htm",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://www.cawater-info.net/bk/water_land_resources_use/english/english_ver/wb/18.pdf#page=55"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-09-01",
+                "value": 0.631,
+                "count": 6,
+                "previous_date": "2025-08-25",
+                "change": -0.041
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-09-01",
+                "value": 0.48,
+                "count": 6,
+                "previous_date": "2025-08-25",
+                "change": -0.073
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-09-01",
+                "value": 0.314,
+                "count": 6,
+                "previous_date": "2025-08-25",
+                "change": -0.023
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-09-01",
+                "value": 0.466,
+                "count": 6,
+                "previous_date": "2025-08-25",
+                "change": -0.035
+              }
+            ],
+            "observation_advice": [
+              "Sentinel-2 field pixels: NDVI, EVI, SAVI decreased since the preceding valid observation for each index. Check growth stage and harvest dates for the crop actually present.",
+              "Sentinel-2 field pixels: NDMI decreased. Compare these dates with crop stage and irrigation records before interpreting moisture conditions."
+            ]
+          },
+          {
+            "crop": "Sesame",
+            "status": "Water shortfall",
+            "score": 1.4,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 63.0,
+              "Temperature": 93.6,
+              "Water": 1.4,
+              "Soil texture": 50.0
+            },
+            "start": "2025-05-15",
+            "end": "2025-09-01",
+            "active_days": 110,
+            "mean_active_c": 28.5,
+            "rain_mm": 8.0,
+            "need_mm": null,
+            "estimated_demand_mm": 584.5,
+            "gap_mm": [
+              576.5,
+              576.5
+            ],
+            "ph_range": [
+              4.5,
+              5.5,
+              7.5,
+              8
+            ],
+            "temperature_range_c": [
+              10,
+              20,
+              30,
+              40
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "sandy loam",
+                  "loam",
+                  "light loam"
+                ],
+                "percentages": {
+                  "sand": 23.3939715032993,
+                  "silt": 45.21422496439661,
+                  "clay": 31.391803532304085
+                }
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1937",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://agris.fao.org/search/en/records/6970e59d358c6013267e01c0"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-09-01",
+                "value": 0.631,
+                "count": 4,
+                "previous_date": "2025-08-25",
+                "change": -0.041
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-09-01",
+                "value": 0.48,
+                "count": 4,
+                "previous_date": "2025-08-25",
+                "change": -0.073
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-09-01",
+                "value": 0.314,
+                "count": 4,
+                "previous_date": "2025-08-25",
+                "change": -0.023
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-09-01",
+                "value": 0.466,
+                "count": 4,
+                "previous_date": "2025-08-25",
+                "change": -0.035
+              }
+            ],
+            "observation_advice": [
+              "Sentinel-2 field pixels: NDVI, EVI, SAVI decreased since the preceding valid observation for each index. Check growth stage and harvest dates for the crop actually present.",
+              "Sentinel-2 field pixels: NDMI decreased. Compare these dates with crop stage and irrigation records before interpreting moisture conditions."
+            ]
+          },
+          {
+            "crop": "Rice",
+            "status": "Water shortfall",
+            "score": 1.0,
+            "limiting": [
+              "Water"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 65.8,
+              "Temperature": 88.9,
+              "Water": 1.0,
+              "Soil texture": 100.0
+            },
+            "start": "2025-05-20",
+            "end": "2025-08-27",
+            "active_days": 100,
+            "mean_active_c": 28.66,
+            "rain_mm": 7.9,
+            "need_mm": [
+              450,
+              700
+            ],
+            "estimated_demand_mm": 755.4,
+            "gap_mm": [
+              747.5,
+              747.5
+            ],
+            "ph_range": [
+              4.5,
+              5.5,
+              7,
+              9
+            ],
+            "temperature_range_c": [
+              10,
+              20,
+              30,
+              36
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "clay",
+                  "clay loam",
+                  "heavy loam"
+                ],
+                "percentages": {
+                  "sand": 23.3939715032993,
+                  "silt": 45.21422496439661,
+                  "clay": 31.391803532304085
+                }
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1574",
+              "FAO Table 5": "https://www.fao.org/4/s2022e/s2022e02.htm",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://staff.tiiame.uz/storage/users/764/articles/OKrkk2TZMYDLqOQK0cNcF4i2UXRK56q44oy2UgYp.pdf"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-08-25",
+                "value": 0.672,
+                "count": 3,
+                "previous_date": "2025-07-16",
+                "change": -0.047
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-08-25",
+                "value": 0.553,
+                "count": 3,
+                "previous_date": "2025-07-16",
+                "change": 0.019
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-08-25",
+                "value": 0.337,
+                "count": 3,
+                "previous_date": "2025-07-16",
+                "change": 0.01
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-08-25",
+                "value": 0.501,
+                "count": 3,
+                "previous_date": "2025-07-16",
+                "change": 0.009
+              }
+            ],
+            "observation_advice": [
+              "Sentinel-2 field pixels: NDVI decreased since the preceding valid observation for each index. Check growth stage and harvest dates for the crop actually present."
+            ]
+          },
+          {
+            "crop": "Tomato",
+            "status": "Outside screening range",
+            "score": 0.0,
+            "limiting": [
+              "Soil pH"
+            ],
+            "missing": [],
+            "factors": {
+              "Soil pH": 0.0,
+              "Temperature": 74.9,
+              "Water": 1.5,
+              "Soil texture": 50.0
+            },
+            "start": "2025-04-20",
+            "end": "2025-09-01",
+            "active_days": 135,
+            "mean_active_c": 27.69,
+            "rain_mm": 11.8,
+            "need_mm": [
+              400,
+              800
+            ],
+            "estimated_demand_mm": 805.2,
+            "gap_mm": [
+              793.4,
+              793.4
+            ],
+            "ph_range": [
+              5,
+              5.5,
+              6.8,
+              7.5
+            ],
+            "temperature_range_c": [
+              7,
+              20,
+              27,
+              35
+            ],
+            "direct_factor_evidence": {
+              "Soil texture": {
+                "field": "clay loam",
+                "preferred": [
+                  "sandy loam",
+                  "loam",
+                  "silt loam"
+                ],
+                "percentages": {
+                  "sand": 23.3939715032993,
+                  "silt": 45.21422496439661,
+                  "clay": 31.391803532304085
+                }
+              }
+            },
+            "sources": {
+              "FAO EcoCrop": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1379",
+              "FAO Table 5": "https://www.fao.org/4/s2022e/s2022e02.htm",
+              "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+              "Radiation ETo equation": "https://doi.org/10.3390/su10114277",
+              "Planting reference": "https://gov.uz/oz/agro/news/view/89614"
+            },
+            "satellite": [
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDVI",
+                "date": "2025-09-01",
+                "value": 0.631,
+                "count": 6,
+                "previous_date": "2025-08-25",
+                "change": -0.041
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "EVI",
+                "date": "2025-09-01",
+                "value": 0.48,
+                "count": 6,
+                "previous_date": "2025-08-25",
+                "change": -0.073
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "NDMI",
+                "date": "2025-09-01",
+                "value": 0.314,
+                "count": 6,
+                "previous_date": "2025-08-25",
+                "change": -0.023
+              },
+              {
+                "source": "Sentinel-2 field pixels",
+                "index": "SAVI",
+                "date": "2025-09-01",
+                "value": 0.466,
+                "count": 6,
+                "previous_date": "2025-08-25",
+                "change": -0.035
+              }
+            ],
+            "observation_advice": [
+              "Sentinel-2 field pixels: NDVI, EVI, SAVI decreased since the preceding valid observation for each index. Check growth stage and harvest dates for the crop actually present.",
+              "Sentinel-2 field pixels: NDMI decreased. Compare these dates with crop stage and irrigation records before interpreting moisture conditions."
+            ]
+          }
+        ],
+        "factor_context": [
+          {
+            "key": "Soil pH",
+            "influence": "direct",
+            "status": "Available",
+            "value": 7.61,
+            "unit": "pH",
+            "source": "ISRIC SoilGrids",
+            "note": null,
+            "role": "Scored when crop-specific evidence and field measurement are available"
+          },
+          {
+            "key": "Soil texture",
+            "influence": "direct",
+            "status": "Available",
+            "value": "clay loam",
+            "unit": null,
+            "source": "ISRIC SoilGrids",
+            "note": "Particle fractions: sand 233.9 g/kg, silt 452.0 g/kg, clay 313.8 g/kg",
+            "role": "Scored when crop-specific evidence and field measurement are available"
+          },
+          {
+            "key": "Soil salinity",
+            "influence": "direct",
+            "status": "Missing",
+            "value": null,
+            "unit": "dS/m",
+            "source": "Measured field record",
+            "note": "Requires saturated-paste ECe; SoilGrids pH cannot replace it.",
+            "role": "Scored when crop-specific evidence and field measurement are available"
+          },
+          {
+            "key": "NPK",
+            "influence": "direct",
+            "status": "Missing",
+            "value": null,
+            "unit": null,
+            "source": null,
+            "note": "Available soil N, P and K measurements are not collected as comparable field evidence.",
+            "role": "Context only; no calibrated crop threshold"
+          },
+          {
+            "key": "Air temperature",
+            "influence": "direct",
+            "status": "Available",
+            "value": 15.42,
+            "unit": "°C",
+            "source": "ERA5-Land",
+            "note": null,
+            "role": "Scored when crop-specific evidence and field measurement are available"
+          },
+          {
+            "key": "Precipitation",
+            "influence": "direct",
+            "status": "Available",
+            "value": 73.0,
+            "unit": "mm",
+            "source": "ERA5",
+            "note": null,
+            "role": "Scored when crop-specific evidence and field measurement are available"
+          },
+          {
+            "key": "Soil moisture",
+            "influence": "direct",
+            "status": "Available",
+            "value": 0.164,
+            "unit": "m³/m³",
+            "source": "ERA5-Land",
+            "note": null,
+            "role": "Context only; no calibrated crop threshold"
+          },
+          {
+            "key": "Water availability",
+            "influence": "direct",
+            "status": "Missing",
+            "value": null,
+            "unit": "m³/ha",
+            "source": "User irrigation record",
+            "note": "Rain-only assumption; irrigation supply is not measured.",
+            "role": "Scored when crop-specific evidence and field measurement are available"
+          },
+          {
+            "key": "Solar radiation",
+            "influence": "direct",
+            "status": "Available",
+            "value": 16.95,
+            "unit": "MJ/m²/day",
+            "source": "ERA5-Land",
+            "note": null,
+            "role": "Context only; no calibrated crop threshold"
+          },
+          {
+            "key": "Elevation",
+            "influence": "indirect",
+            "status": "Available",
+            "value": 96.0,
+            "unit": "m",
+            "source": "ERA5-Land point",
+            "note": null,
+            "role": "Context only; no calibrated crop threshold"
+          },
+          {
+            "key": "Slope",
+            "influence": "direct and indirect",
+            "status": "Missing",
+            "value": null,
+            "unit": null,
+            "source": null,
+            "note": "A field DEM and derived slope raster are not collected.",
+            "role": "Context only; no calibrated crop threshold"
+          },
+          {
+            "key": "NDVI",
+            "influence": "indirect",
+            "status": "Available",
+            "value": 0.631,
+            "unit": null,
+            "source": "Sentinel-2 field pixels",
+            "note": "Latest observation 2025-09-01",
+            "role": "Context only; no calibrated crop threshold"
+          },
+          {
+            "key": "EVI",
+            "influence": "indirect",
+            "status": "Available",
+            "value": 0.48,
+            "unit": null,
+            "source": "Sentinel-2 field pixels",
+            "note": "Latest observation 2025-09-01",
+            "role": "Context only; no calibrated crop threshold"
+          },
+          {
+            "key": "SAVI",
+            "influence": "indirect",
+            "status": "Available",
+            "value": 0.466,
+            "unit": null,
+            "source": "Sentinel-2 field pixels",
+            "note": "Latest observation 2025-09-01",
+            "role": "Context only; no calibrated crop threshold"
+          },
+          {
+            "key": "NDMI",
+            "influence": "indirect",
+            "status": "Available",
+            "value": 0.314,
+            "unit": null,
+            "source": "Sentinel-2 field pixels",
+            "note": "Latest observation 2025-09-01",
+            "role": "Context only; no calibrated crop threshold"
+          },
+          {
+            "key": "LST",
+            "influence": "indirect",
+            "status": "Missing",
+            "value": null,
+            "unit": "°C",
+            "source": null,
+            "note": "MOD11A2 Land Surface Temperature is not collected.",
+            "role": "Context only; no calibrated crop threshold"
+          },
+          {
+            "key": "Actual evapotranspiration",
+            "influence": "indirect",
+            "status": "Missing",
+            "value": null,
+            "unit": "mm",
+            "source": null,
+            "note": "Reference and estimated crop demand are used for water; MOD16 actual ET is not collected.",
+            "role": "Context only; no calibrated crop threshold"
+          },
+          {
+            "key": "Land cover",
+            "influence": "availability restriction",
+            "status": "Missing",
+            "value": null,
+            "unit": null,
+            "source": null,
+            "note": "A cropland class is contextual and does not prove current field use.",
+            "role": "Scored when crop-specific evidence and field measurement are available"
+          }
+        ],
+        "assumed_rain_only": true,
+        "basis": "Rain-only scenario (irrigation unknown) · Soil pH, temperature and water · texture, salinity and land cover are scored when evidence and thresholds exist and gross water supply",
+        "limitations": "Historical species screen only. SoilGrids estimates and regional weather cannot establish field salinity, drainage, winter survival or usable water. Scores are neither yield forecasts nor probabilities."
+      }
+    }
+  ],
+  "options": [
+    {
+      "crop": "Barley",
+      "variety": "Dobrinya 3",
+      "ready": true,
+      "missing": []
+    },
+    {
+      "crop": "Carrot",
+      "variety": "Mirzoi qizil-228",
+      "ready": true,
+      "missing": []
+    },
+    {
+      "crop": "Chickpea",
+      "variety": "Iroda 96",
+      "ready": true,
+      "missing": []
+    },
+    {
+      "crop": "Common bean",
+      "variety": "Zvezda Vostoka",
+      "ready": true,
+      "missing": []
+    },
+    {
+      "crop": "Cotton",
+      "variety": "Buxoro-102",
+      "ready": true,
+      "missing": []
+    },
+    {
+      "crop": "Cucumber",
+      "variety": "Zilol",
+      "ready": true,
+      "missing": []
+    },
+    {
+      "crop": "Maize",
+      "variety": "O‘zbekiston 601 YESV",
+      "ready": true,
+      "missing": []
+    },
+    {
+      "crop": "Onion",
+      "variety": "Peshpaz",
+      "ready": true,
+      "missing": []
+    },
+    {
+      "crop": "Peanut",
+      "variety": "Salomat",
+      "ready": true,
+      "missing": []
+    },
+    {
+      "crop": "Potato",
+      "variety": "Arizona",
+      "ready": true,
+      "missing": []
+    },
+    {
+      "crop": "Rice",
+      "variety": "Guliston",
+      "ready": true,
+      "missing": []
+    },
+    {
+      "crop": "Sesame",
+      "variety": "Tashkentskiy 122",
+      "ready": true,
+      "missing": []
+    },
+    {
+      "crop": "Soybean",
+      "variety": "Nafis",
+      "ready": true,
+      "missing": []
+    },
+    {
+      "crop": "Sugar beet",
+      "variety": "Ariana",
+      "ready": true,
+      "missing": []
+    },
+    {
+      "crop": "Sunflower",
+      "variety": "KK-60",
+      "ready": true,
+      "missing": []
+    },
+    {
+      "crop": "Tomato",
+      "variety": "Bohodir",
+      "ready": true,
+      "missing": []
+    },
+    {
+      "crop": "Wheat",
+      "variety": "Chillaki",
+      "ready": true,
+      "missing": []
+    }
+  ]
+}
