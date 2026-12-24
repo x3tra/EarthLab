@@ -97,9 +97,23 @@ def test_pilot_no_sample_leakage():
             client.post(
                 "/suitability", json=plan | {"selected_crops": selected}
             ).status_code
+
             == 422
         )
 
+
+def test_temperature_scenario_changes_crop_order():
+    plan = client.get("/demo").json() | {
+        "selected_crops": ["Barley", "Wheat", "Potato", "Onion"],
+        "scenario": {"factor": "temperature", "value": -2},
+    }
+    response = client.post("/suitability", json=plan)
+    response.raise_for_status()
+    report = response.json()
+    assert report["crops"][0]["crop"] == "Wheat"
+    assert [row["crop"] for row in report["scenario"]["crops"]] == [
+        "Barley", "Wheat", "Onion", "Potato"
+    ]
 
 def test_zero_and_exact_irrigation(pilot):
     dry = analyze(pilot, ["Barley"], 0)["crops"][0]
