@@ -308,7 +308,9 @@ def exercise(page, width):
     page.wait_for_function("() => map.getZoom() === 17")
     page.click("#center")
     assert page.evaluate("document.documentElement.scrollWidth") <= width
+    map_height = loc("#map").evaluate("(element) => element.clientHeight")
     page.click("#selection > summary")
+    assert loc("#map").evaluate("(element) => element.clientHeight") == map_height
     page.wait_for_function("""() => {
         const container = map.getContainer()
         const size = map.getSize()

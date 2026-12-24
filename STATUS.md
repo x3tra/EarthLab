@@ -4,7 +4,7 @@ Updated 2026-12-21 · M4 historical screening complete · Independent field vali
 
 ## Planner map resizing · 2026-12-24
 
-- Kept Leaflet synchronized with the map container when expanding and collapsing the crop list.
+- Decoupled map height from the crop list and kept Leaflet synchronized with the map container.
 
 ## Annual screening and price benchmarks · 2026-12-24
 

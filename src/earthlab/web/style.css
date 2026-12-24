@@ -196,6 +196,7 @@ nav .current {
   min-width: 0;
 }
 .field {
+  align-self: start;
   display: flex;
   flex-direction: column;
 }
@@ -240,12 +241,12 @@ h2 .icon {
 #mapShell {
   position: relative;
   isolation: isolate;
-  flex: 1;
-  min-height: 375px;
+  height: clamp(375px, 60vh, 650px);
   background: #e3eadf;
 }
 #mapShell.big {
   position: fixed;
+  height: auto;
   inset: 0;
   z-index: 20;
 }
@@ -722,7 +723,7 @@ dialog::backdrop {
     grid-template-columns: 1fr;
   }
   #mapShell {
-    min-height: clamp(310px, 64vw, 410px);
+    height: clamp(310px, 64vw, 410px);
   }
   .fieldHead {
     gap: 5px;
