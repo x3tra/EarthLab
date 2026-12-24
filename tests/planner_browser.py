@@ -311,6 +311,11 @@ def exercise(page, width):
     map_height = loc("#map").evaluate("(element) => element.clientHeight")
     page.click("#selection > summary")
     assert loc("#map").evaluate("(element) => element.clientHeight") == map_height
+    crop_scroll = page.get_by_role("region", name="Crop choices")
+    assert crop_scroll.evaluate("(element) => element.scrollHeight > element.clientHeight")
+    crop_scroll.focus()
+    page.keyboard.press("End")
+    page.wait_for_function("document.querySelector('.crop-scroll').scrollTop > 0")
     page.wait_for_function("""() => {
         const container = map.getContainer()
         const size = map.getSize()
