@@ -1,0 +1,121 @@
+{
+  "budgets": {
+    "Cotton": {
+      "tonnes_ha": 3.3,
+      "cost_uzs_ha": 3265000,
+      "revenue_uzs_ha": 4273000,
+      "source": "World Bank · Andijan private farms · 2017 project model, Table 5",
+      "url": "https://www.gtai.de/resource/blob/42728/99fba2c055c49b4081aebae664823cdd/pro201707075005-data.pdf#page=101"
+    },
+    "Wheat": {
+      "tonnes_ha": 6.1,
+      "cost_uzs_ha": 2950000,
+      "revenue_uzs_ha": 5717000,
+      "source": "World Bank · Andijan private farms · 2017 project model, Table 5",
+      "url": "https://www.gtai.de/resource/blob/42728/99fba2c055c49b4081aebae664823cdd/pro201707075005-data.pdf#page=101"
+    },
+    "Barley": {
+      "tonnes_ha": 5,
+      "cost_uzs_ha": 2985000,
+      "revenue_uzs_ha": 6237000,
+      "source": "World Bank · Andijan private farms · 2017 project model, Table 5",
+      "url": "https://www.gtai.de/resource/blob/42728/99fba2c055c49b4081aebae664823cdd/pro201707075005-data.pdf#page=101"
+    },
+    "Rice": {
+      "tonnes_ha": 4.2,
+      "cost_uzs_ha": 3123000,
+      "revenue_uzs_ha": 13277000,
+      "source": "World Bank · Andijan private farms · 2017 project model, Table 5",
+      "url": "https://www.gtai.de/resource/blob/42728/99fba2c055c49b4081aebae664823cdd/pro201707075005-data.pdf#page=101"
+    },
+    "Maize": {
+      "tonnes_ha": 4.1,
+      "cost_uzs_ha": 1615000,
+      "revenue_uzs_ha": 6167000,
+      "source": "World Bank · Andijan private farms · 2017 project model, Table 5",
+      "url": "https://www.gtai.de/resource/blob/42728/99fba2c055c49b4081aebae664823cdd/pro201707075005-data.pdf#page=101"
+    },
+    "Potato": {
+      "tonnes_ha": 21.2,
+      "cost_uzs_ha": 3991000,
+      "revenue_uzs_ha": 25489000,
+      "source": "World Bank · Andijan private farms · 2017 project model, Table 5",
+      "url": "https://www.gtai.de/resource/blob/42728/99fba2c055c49b4081aebae664823cdd/pro201707075005-data.pdf#page=101"
+    },
+    "Carrot": {
+      "tonnes_ha": 25,
+      "cost_uzs_ha": 13750000,
+      "revenue_uzs_ha": 17500000,
+      "source": "Ibragimov et al. · Tashkent farm accounting · 2024 publication, Table 2",
+      "url": "https://iris.unirc.it/retrieve/7a551f66-457f-4569-b112-e3d657c549ba/Pansera_2024_IJST_Prime%20Cost_editor.pdf#page=5"
+    },
+    "Onion": {
+      "tonnes_ha": 30,
+      "cost_uzs_ha": 22800000,
+      "revenue_uzs_ha": 30000000,
+      "source": "Ibragimov et al. · Tashkent farm accounting · 2024 publication, Table 2",
+      "url": "https://iris.unirc.it/retrieve/7a551f66-457f-4569-b112-e3d657c549ba/Pansera_2024_IJST_Prime%20Cost_editor.pdf#page=5"
+    },
+    "Tomato": {
+      "tonnes_ha": 25,
+      "cost_uzs_ha": 25000000,
+      "revenue_uzs_ha": 84800000,
+      "source": "Ibragimov et al. · Tashkent farm accounting · 2024 publication, Table 3, export and domestic combined",
+      "url": "https://iris.unirc.it/retrieve/7a551f66-457f-4569-b112-e3d657c549ba/Pansera_2024_IJST_Prime%20Cost_editor.pdf#page=5"
+    },
+    "Soybean": {
+      "tonnes_ha": 3.01,
+      "cost_uzs_ha": 11364600,
+      "revenue_uzs_ha": 21070000,
+      "source": "Shokhabboos Kizi · Southern Uzbekistan trial · 2022–2024, Madad N60P45K30 without suspension",
+      "url": "https://mail.scienceboxuz.uz/index.php/AJBB/article/download/2639/2250/4584#page=7"
+    },
+    "Sunflower": {
+      "tonnes_ha": 3.38,
+      "cost_uzs_ha": 12114000,
+      "revenue_uzs_ha": 27040000,
+      "source": "Turakulov and Amonqulov · Ilm sunflower trial · 2024–2025, Table 2, 70×30 cm",
+      "url": "https://qxjurnal.uz/index.php/qx/article/download/1079/1114/1876#page=3"
+    }
+  },
+  "market_quotes": {
+    "Chickpea": [
+      {
+        "low_uzs_t": 15000000,
+        "high_uzs_t": 25000000,
+        "source": "Kuylyuk wholesale · Tashkent · 22 Dec 2026 · AgroSoft",
+        "url": "https://agrosoft.uz/en/narxlar/noxat"
+      },
+      {
+        "low_uzs_t": 21274000,
+        "high_uzs_t": 21274000,
+        "source": "NarxStat dehkan market average · Uzbekistan · 16 Dec 2026 · UzObmen",
+        "url": "https://uzobmen.com/en/prices/chickpeas/"
+      }
+    ],
+    "Common bean": [
+      {
+        "low_uzs_t": 29990000,
+        "high_uzs_t": 29990000,
+        "source": "Green pods · Korzinka retail, Tashkent · 29 Sep 2026 · NarxBozor",
+        "url": "https://narxbozor.uz/sku/korzinka/11002/"
+      }
+    ]
+  },
+  "yield_trials": {
+    "Chickpea": {
+      "tonnes_ha": 0.76,
+      "source": "Iroda-96 · Gallaorol variety trial · 2020–2022"
+    },
+    "Sesame": {
+      "tonnes_ha": 1.23,
+      "source": "Tashkent-122 · Kashkadarya variety trial · 2018–2020, 15 May sowing",
+      "url": "https://doi.org/10.1051/e3sconf/202456303013"
+    },
+    "Cucumber": {
+      "tonnes_ha": 28.2,
+      "source": "Saturn F1 · marketable yield, Karakalpakstan trial · 2024–2026, mid-May sowing",
+      "url": "https://agrokarantin.uz/articles/2954/"
+    }
+  }
+}

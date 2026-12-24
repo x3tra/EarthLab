@@ -13,6 +13,12 @@ from datetime import UTC, datetime
 from threading import Condition, Thread
 
 from earthlab.collection import collect, write_json
+from earthlab.prices import (
+    PRICE_SNAPSHOT,
+    REFERENCE_TABLE,
+    price_rows,
+    reference_economics,
+)
 
 
 class Cancelled(Exception):
@@ -70,6 +76,9 @@ def start(root, key, record, name=None):
 
         def run():
             try:
+                job.checkpoint()
+                write_json(folder / PRICE_SNAPSHOT, price_rows())
+                write_json(folder / REFERENCE_TABLE.name, reference_economics())
                 result = collect(record, root, checkpoint=job.checkpoint)
                 with job.condition:
                     job.checkpoint()

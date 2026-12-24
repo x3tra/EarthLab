@@ -29,7 +29,7 @@ def export():
             crop = row["crop"]
             series[crop, "SIAT_3783", crop][month][year] = Decimal(row["market_uzs_kg"]) * 1000
     with (ROOT / "crop-price-ranges.csv").open("w", newline="") as dest:
-        writer = csv.writer(dest)
+        writer = csv.writer(dest, lineterminator="\n")
         writer.writerow(["crop", "source", "item", "sale_month", "years", "n",
                          "low_uzs_t", "base_uzs_t", "high_uzs_t"])
         crops = {Path(entry["path"]).parent.name for entry in catalog}

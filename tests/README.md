@@ -15,3 +15,7 @@ The map checks cover per-cell crop pH fit, transparent clipping, legacy
 point-only vegetation records, cache reuse, month validation and all three
 Sentinel-2 bands. The browser check opens a download task, switches crop and
 vegetation layers and verifies that a season change clears the previous map.
+
+Run `uv run --with playwright python tests/preferences_browser.py` with the
+same server to check language and theme switching, persistence across planner
+and prices, and the header at phone, tablet and desktop widths.

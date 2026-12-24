@@ -835,9 +835,22 @@ dialog::backdrop {
 }
 
 /* Download manager keeps source filenames and JSON within the dialog. */
+dialog:has(.download-item) { --download-link: #146044; background:#fff }
+:root[data-theme="dark"] :is(dialog:has(.download-item)) {
+    color-scheme:dark;
+    --ink:#e9f2ed;
+    --gray:#bed0c5;
+    --line:#4a6557;
+    --green:#a4e1c1;
+    --download-link:var(--green);
+    background:#202623;
+  }
+:root[data-theme="dark"] :is(dialog:has(.download-item) button:hover) { background:#304339 }
 .download-item { border-top: 1px solid var(--line); padding: 16px 0; }
 .download-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .download-file { margin: 8px 0; overflow-wrap: anywhere; }
+.download-file a:is(:link, :visited, :hover, :focus-visible, :active),
+.download-file button { color:var(--download-link); transition:none; }
 .download-file button { margin-left: 8px; }
 .download-file pre { max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
 
@@ -889,27 +902,37 @@ dialog::backdrop {
 }
 .crop-score-delta[data-direction="1"] { color: var(--green) }
 .crop-score-delta[data-direction="-1"] { color: #a32942 }
-@media (prefers-color-scheme: dark) {
-  .crop-score-delta[data-direction="-1"] { color: #c5536d }
-}
+:root[data-theme="dark"] :is(.crop-score-delta[data-direction="-1"]) { color: #c5536d }
 .match details { margin-top:14px; padding-top:8px; border-top:1px solid var(--line) }
 .match a { display:inline-block; color:var(--green); font-size:14px; margin:12px 12px 0 0 }
 .factors { display:grid; grid-template-columns:repeat(auto-fit,minmax(112px,1fr)); gap:14px; margin:20px 0; font-size:13px }
 .factors b { display:block; margin-top:4px }
 .factors meter { display:block; width:100%; height:14px; accent-color:var(--green) }
-.crop-economics { margin:18px 0 8px; padding:14px 16px; border:1px solid #94a3b8; border-radius:10px; background:#f8fafc; color:#0f172a }
-.economics-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px }
+.crop-economics { container-type:inline-size; margin:18px 0 8px; padding:14px 16px; border:1px solid #94a3b8; border-radius:10px; background:#f8fafc; color:#0f172a }
+.economics-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px }
 .economics-heading b { color:#0f172a; font-size:15px }
 .economics-heading span { color:#713f12; background:#fef3c7; border:1px solid #d97706; border-radius:999px; padding:4px 8px; font-size:12px }
 .economics-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px }
-.economics-grid > div { min-width:0; min-height:58px; padding:8px 10px; border:1px solid #d7dee8; border-radius:7px; background:#fff }
+.economics-grid > :is(div, label) { min-width:0; min-height:58px; padding:8px 10px; border:1px solid #d7dee8; border-radius:7px; background:#fff }
+.economics-grid > label { display:flex; flex-direction:column; justify-content:space-between; gap:4px }
+.economics-grid input { box-sizing:border-box; display:block; inline-size:100%; min-inline-size:0; padding:6px; font-size:14px; color:FieldText; background:Field; border:1px solid #94a3b8; border-radius:5px; appearance:textfield }
+.economics-grid input::-webkit-inner-spin-button { appearance:none }
+.economics-grid input:focus-visible { outline:2px solid currentColor; outline-offset:2px }
 .economics-grid span { display:block; color:#475569; font-size:12px; margin-bottom:5px }
 .economics-grid strong { display:block; color:#0f172a; font-size:13px; line-height:1.25; overflow-wrap:anywhere }
 .economics-grid .economics-revenue strong { color:#1d4ed8 }
 .economics-grid .economics-good strong { color:#166534 }
 .economics-grid .economics-loss strong { color:#b42318 }
 .crop-economics small { display:block; margin-top:8px; color:#475569 }
-@media (max-width:700px) { .economics-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+@container (max-width:470px) { .economics-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+:root[data-theme="dark"] :is(.crop-economics) { color-scheme:dark; background:#252c30; color:#edf3fa; border-color:#657587 }
+:root[data-theme="dark"] :is(.economics-heading b, .economics-grid strong) { color:#edf3fa }
+:root[data-theme="dark"] :is(.economics-heading span) { color:#ffe2a7; background:#47361e; border-color:#ad8549 }
+:root[data-theme="dark"] :is(.economics-grid > :is(div, label)) { background:#1f2529; border-color:#485460 }
+:root[data-theme="dark"] :is(.economics-grid span, .crop-economics small) { color:#c4d0dd }
+:root[data-theme="dark"] :is(.economics-grid .economics-revenue strong) { color:#9dbbff }
+:root[data-theme="dark"] :is(.economics-grid .economics-good strong) { color:#a6e9bf }
+:root[data-theme="dark"] :is(.economics-grid .economics-loss strong) { color:#ffaaa4 }
 
 .field-map-bar {
   padding: 8px 16px;
@@ -935,9 +958,8 @@ dialog::backdrop {
   --scenario-value: #e3f2e8;
   --scenario-error: #9c2940;
 }
-@media (prefers-color-scheme: dark) {
-  #fieldMap,
-  .what-if {
+:root[data-theme="dark"] :is(#fieldMap,
+  .what-if) {
     color-scheme: dark;
     --scenario-surface: #222f29;
     --scenario-control: #18241e;
@@ -948,7 +970,6 @@ dialog::backdrop {
     --scenario-value: #314d3d;
     --scenario-error: #ffacb6;
   }
-}
 .field-map-options {
   display: flex;
   flex-wrap: wrap;
@@ -1171,4 +1192,54 @@ dialog::backdrop {
 @media (max-width: 900px) {
   .bar { column-gap: 12px; }
   .bar nav { overflow-x: auto; gap: 14px; }
+}
+
+/* Appearance shared by the planner and historical prices. */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #edf5ef;
+  --gray: #bdcec4;
+  --green: #a4e1c1;
+  --line: #40574b;
+  --pale: #253e32;
+}
+:root[data-theme="dark"] body { background: #141d18; }
+:root[data-theme="dark"] :is(header, .card, dialog, #layers, #modes .active, .tools) {
+  background: #202d25;
+}
+:root[data-theme="dark"] :is(.evidence, #modes, .price-card thead, .control:has(:disabled)) {
+  background: var(--pale);
+  border-color: var(--line);
+}
+:root[data-theme="dark"] :is(#analysis p, #help, .brand) { color: var(--ink); }
+:root[data-theme="dark"] :is(button, .bar nav a):hover { background: #314a3c; }
+:root[data-theme="dark"] .primary { background: #a4e1c1; color: #132c20; }
+:root[data-theme="dark"] .primary:hover { background: #c5efda; }
+:root[data-theme="dark"] :is(.float, #map) { background: #29382e; }
+
+.bar { gap: clamp(8px, 2vw, 24px); }
+.bar .end { gap: 6px; }
+.bar .end select {
+  margin: 0;
+  max-width: 100%;
+  background: Canvas;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px;
+  font-size: 13px;
+}
+.bar:has(#languagePreference) .badge { display: none; }
+@media (max-width: 760px) {
+  .bar { height: auto; flex-wrap: wrap; padding-block: 8px; }
+  .bar nav { order: 3; width: 100%; min-height: 36px; }
+  .bar .end { flex-wrap: wrap; }
+}
+:root[data-theme="dark"] :is(.tools button, #drawing, .streets .leaflet-control-scale-line) {
+  background: #202d25;
+}
+:root[data-theme="dark"] .outline { border-color: var(--line); }
+@media (max-width: 480px) {
+  .fieldHead .outline { white-space: normal; }
+  .intro:has(#reset) { align-items: flex-start; flex-wrap: wrap; gap: 12px; }
 }

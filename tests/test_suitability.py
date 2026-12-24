@@ -81,11 +81,11 @@ def test_pilot_no_sample_leakage():
     barley = next(row for row in result["crops"] if row["crop"] == "Barley")
     assert barley["rain_mm"] == 66.4 and barley["gap_mm"] == [391.0, 391.0]
     assert barley["limiting"] == ["Soil pH"]
-    assert barley["economics"]["fictional"]
-    assert barley["economics"]["tonnes_ha"] == 4
+    assert barley["economics"]["fictional"] is False
+    assert barley["economics"]["tonnes_ha"] == 5
     assert barley["price_benchmark"]["source"] == "SIAT_3783"
-    assert barley["economics"]["price_uzs_t"] == 4420000
-    assert barley["economics"]["cost_uzs_ha"] == 8000000
+    assert barley["economics"]["price_uzs_t"] == 1247400
+    assert barley["economics"]["cost_uzs_ha"] == 2985000
     assert barley["economics"]["yield_loss_field"] > 0
     assert barley["economics"]["revenue_loss_uzs"] > 0
     for selected in [[], ["Wheat", "Wheat"], ["Unknown"]]:
