@@ -157,3 +157,24 @@ def test_crop_selection(demo):
             client.post("/compare", json=demo | {"selected_crops": invalid}).status_code
             == 422
         )
+
+
+def test_screening_shows_published_budgets_and_separate_market_quotes(demo):
+    selection = ["Maize", "Soybean", "Chickpea", "Common bean"]
+    response = client.post("/suitability", json=demo | {"selected_crops": selection})
+    assert response.status_code == 200
+    rows = {row["crop"]: row for row in response.json()["crops"]}
+    for crop, tonnes, cost in [("Maize", 4.1, 1615000), ("Soybean", 3.01, 11364600)]:
+        row = rows[crop]
+        budget = row["economics"]
+        assert row["price_benchmark"]["source"] == ("SIAT_3783" if crop == "Maize" else "FAOSTAT")
+        assert budget["fictional"] is False
+        assert budget["tonnes_ha"] == tonnes
+        assert budget["cost_uzs_ha"] == cost
+        assert budget["base_gross_margin_uzs"] == (
+            budget["base_revenue_uzs"] - budget["cash_cost_uzs"]
+        )
+    assert rows["Chickpea"]["yield_trial"]["tonnes_ha"] == 0.76
+    assert rows["Chickpea"]["market_quotes"][0]["low_uzs_t"] == 15000000
+    assert rows["Common bean"]["market_quotes"][0]["low_uzs_t"] == 29990000
+    assert all(rows[crop]["price_benchmark"] is None for crop in selection[2:])

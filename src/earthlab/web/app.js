@@ -80,6 +80,14 @@ const map = L.map('map', {
   ],
   attributionControl: true,
 })
+// Expanding planner sections can resize the map without resizing the window.
+const mapResizeObserver = new ResizeObserver(() => {
+  const container = map.getContainer()
+  if (container.clientWidth && container.clientHeight) {
+    map.invalidateSize({ debounceMoveend: true })
+  }
+})
+mapResizeObserver.observe(map.getContainer())
 map.attributionControl.setPrefix(false)
 L.control.scale({ imperial: false }).addTo(map)
 const tiles = L.tileLayer(
@@ -1061,7 +1069,7 @@ $('saved').onclick = () => {
     const row = document.createElement('div')
     row.className = 'row'
     row.innerHTML =
-      '<button class="outline">' + icon('bookmark') + '<span></span></button>'
+      '<button class="outline">' + icon('bookmark') + '<span class="saved-name"></span></button>'
     row.querySelector('span').textContent =
       item.name +
       ' · ' +
@@ -1314,28 +1322,51 @@ function renderAnalysis(report, input) {
       <div class="crop-economics">
         <div class="economics-heading">
           <b>Economics</b>
-          <span>Sample yield and costs</span>
+          <span>${row.economics.fictional ? "Sample yield and costs" : "Historical case"}</span>
         </div>
         <div class="economics-grid">
           <div><span>Yield</span><strong>${fmt(row.economics.tonnes_ha)} t/ha</strong></div>
-          <div><span>Historical price</span><strong>${money(row.economics.price_uzs_t)} / t</strong></div>
-          <div><span>Variable cost</span><strong>${money(row.economics.cost_uzs_ha)} / ha</strong></div>
+          <div><span>Case price</span><strong>${money(row.economics.price_uzs_t)} / t</strong></div>
+          <div><span>Production cost</span><strong>${money(row.economics.cost_uzs_ha)} / ha</strong></div>
           <div><span>Field cost</span><strong>${money(row.economics.cash_cost_uzs)}</strong></div>
           <div class="economics-revenue"><span>Expected revenue</span><strong>${money(row.economics.base_revenue_uzs)}</strong></div>
-          <div class="${row.economics.base_gross_margin_uzs >= 0 ? 'economics-good' : 'economics-loss'}"><span>Gross margin</span><strong>${money(row.economics.base_gross_margin_uzs)}</strong></div>
+          <div class="${row.economics.base_gross_margin_uzs >= 0 ? 'economics-good' : 'economics-loss'}"><span>${row.economics.fictional ? "Gross margin" : "Revenue less costs"}</span><strong>${money(row.economics.base_gross_margin_uzs)}</strong></div>
           <div class="economics-loss"><span>Downside yield loss</span><strong>${fmt(row.economics.yield_loss_field)} t / field</strong></div>
           <div class="economics-loss"><span>Downside revenue loss</span><strong>${money(row.economics.revenue_loss_uzs)}</strong></div>
         </div>
+        <small><a href="${row.economics.url || '/prices'}">${row.economics.source || priceSource(row.price_benchmark)}</a>. Loss uses yield −25% and price −20%.</small>
+        ${row.price_benchmark && !row.economics.fictional ? `<small>Harvest-month benchmark · ${money(Number(row.price_benchmark.base_uzs_t))}/t · <a href="/prices">${priceSource(row.price_benchmark)}</a></small>` : ''}
+      </div>` : `
+      <div class="crop-economics">
+        <div class="economics-heading"><b>Economics</b><span>Scenario inputs</span></div>
+        <div class="economics-grid">
+          <label><span>Yield (t/ha)</span><input data-economic="yield" type="number" min="0" step="any" required value="${row.yield_trial?.tonnes_ha ?? ''}"></label>
+          <label><span>Sale price (UZS/t)</span><input data-economic="price" type="number" min="0" step="any" required value="${row.price_benchmark ? Number(row.price_benchmark.base_uzs_t) : ''}"></label>
+          <label><span>Variable cost (UZS/ha)</span><input data-economic="cost" type="number" min="0" step="any" required></label>
+          <div><span>Field cost</span><strong data-result="cost">—</strong></div>
+          <div class="economics-revenue"><span>Expected revenue</span><strong data-result="revenue">—</strong></div>
+          <div><span>Gross margin</span><strong data-result="margin">—</strong></div>
+          <div class="economics-loss"><span>Downside yield loss</span><strong data-result="yieldLoss">—</strong></div>
+          <div class="economics-loss"><span>Downside revenue loss</span><strong data-result="revenueLoss">—</strong></div>
+        </div>
         <small><a href="/prices">${priceSource(row.price_benchmark)}</a>. Loss uses yield −25% and price −20%.</small>
-      </div>` : `<p>Historical price · ${row.price_benchmark ? money(Number(row.price_benchmark.base_uzs_t)) + '/t · ' : ''}${priceSource(row.price_benchmark)} ${row.price_benchmark ? "" : '<a href="/prices">Compare other crops</a>'}</p>`}
+      </div>`}
       <p class="crop-demand"></p><p class="crop-water-gap"></p>
-      <details><summary>Conditions &amp; sources</summary>
+      <details class="crop-sources"><summary>Conditions &amp; sources</summary>
       <p>Assumed cycle · ${row.start} to ${row.end}</p>
       <p>pH · ${range(row.ph_range)}. Lowest fit across four depths.</p>
       <p>ERA5-Land · <span class="crop-temperature"></span> °C mean. Daily fit averaged over ${row.active_days} days excluding Dec–Feb. °C · ${range(row.temperature_range_c)}.</p>
       <p>ERA5 rain · ${row.rain_mm ?? 'Unknown'} mm. Approximate seasonal need · ${row.need_mm?.join('–') ?? row.estimated_demand_mm ?? 'unknown'} mm.</p>
       ${Object.entries(row.sources).map(([label,url]) => `<a href="${url}" target="_blank" rel="noopener">${label} ↗</a>`).join(' ')}
       </details>`
+    const texture = row.direct_factor_evidence?.['Soil texture']
+    if (texture?.percentages) {
+      const detail = document.createElement('p')
+      const fractions = Object.entries(texture.percentages)
+        .map(([name, value]) => `${value.toFixed(1)}% ${name}`).join(', ')
+      detail.textContent = `Soil texture · ${texture.field} (${fractions}). SoilGrids estimate for 0–5 cm. Crop preferences: ${texture.preferred.join(', ')}.`
+      card.querySelector('.crop-sources').append(detail)
+    }
     const readings = row.satellite || []
     const evidence = document.createElement('details')
     const heading = document.createElement('summary')
@@ -1358,6 +1389,54 @@ function renderAnalysis(report, input) {
     scenario.className = 'scenario-result'
     scenario.hidden = true
     card.append(scenario)
+    const economicsPanel = card.querySelector('.crop-economics')
+    if (row.yield_trial && !row.economics) {
+      const trial = document.createElement('small')
+      if (row.yield_trial.url) {
+        const link = document.createElement('a')
+        link.href = row.yield_trial.url
+        link.textContent = row.yield_trial.source
+        trial.append(link)
+      } else {
+        trial.textContent = row.yield_trial.source
+      }
+      economicsPanel.append(trial)
+    }
+    for (const quote of row.market_quotes || []) {
+      const note = document.createElement('small')
+      const link = document.createElement('a')
+      link.href = quote.url
+      link.textContent = quote.source
+      const price = quote.low_uzs_t === quote.high_uzs_t
+        ? money(quote.low_uzs_t)
+        : fmt(quote.low_uzs_t) + '–' + money(quote.high_uzs_t)
+      note.append(price + '/t · ', link)
+      economicsPanel.append(note)
+    }
+    const economicInputs = [...card.querySelectorAll('[data-economic]')]
+    if (economicInputs.length) {
+      const updateEconomics = () => {
+        const [yieldInput, priceInput, costInput] = economicInputs
+        const values = economicInputs.map(input => input.valueAsNumber)
+        const [tonnes, price, cost] = values
+        const ha = report.area_ha
+        const fieldCost = Math.round(ha * cost)
+        const revenue = Math.round(ha * tonnes * price)
+        const downside = Math.round(ha * tonnes * 0.75 * price * 0.8)
+        const results = {
+          cost: costInput.validity.valid ? money(fieldCost) : '—',
+          revenue: yieldInput.validity.valid && priceInput.validity.valid ? money(revenue) : '—',
+          margin: economicInputs.every(input => input.validity.valid) ? money(revenue - fieldCost) : '—',
+          yieldLoss: yieldInput.validity.valid ? fmt(ha * tonnes * 0.25) + ' t / field' : '—',
+          revenueLoss: yieldInput.validity.valid && priceInput.validity.valid ? money(revenue - downside) : '—',
+        }
+        for (const [key, value] of Object.entries(results)) {
+          card.querySelector(`[data-result="${key}"]`).textContent = value
+        }
+      }
+      economicsPanel.addEventListener('input', updateEconomics)
+      updateEconomics()
+    }
     $('ranking').append(card)
   }
   showAnalysisScenario(report)

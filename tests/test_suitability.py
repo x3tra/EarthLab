@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 from earthlab import prototype
 from earthlab.collection import field_key
-from earthlab.suitability import RULES, analyze, fit, gaps, window
+from earthlab.suitability import RULES, analyze, fit, gaps, soil_texture, texture_class, window
 
 client = TestClient(prototype.app)
 
@@ -73,19 +73,19 @@ def test_pilot_no_sample_leakage():
     result = client.post("/suitability", json=plan).json()
     assert result["irrigation_m3_ha"] is None
     assert [(r["crop"], r["score"]) for r in result["crops"]] == [
+        ("Barley", 60),
         ("Wheat", 50.1),
-        ("Barley", 50),
         ("Onion", 46.2),
         ("Potato", 34.8),
     ]
     barley = next(row for row in result["crops"] if row["crop"] == "Barley")
     assert barley["rain_mm"] == 66.4 and barley["gap_mm"] == [391.0, 391.0]
-    assert barley["limiting"] == ["Soil texture"]
-    assert barley["economics"]["fictional"]
-    assert barley["economics"]["tonnes_ha"] == 4
+    assert barley["limiting"] == ["Soil pH"]
+    assert barley["economics"]["fictional"] is False
+    assert barley["economics"]["tonnes_ha"] == 5
     assert barley["price_benchmark"]["source"] == "SIAT_3783"
-    assert barley["economics"]["price_uzs_t"] == 4420000
-    assert barley["economics"]["cost_uzs_ha"] == 8000000
+    assert barley["economics"]["price_uzs_t"] == 1247400
+    assert barley["economics"]["cost_uzs_ha"] == 2985000
     assert barley["economics"]["yield_loss_field"] > 0
     assert barley["economics"]["revenue_loss_uzs"] > 0
     for selected in [[], ["Wheat", "Wheat"], ["Unknown"]]:
@@ -101,14 +101,14 @@ def test_pilot_no_sample_leakage():
 def test_temperature_scenario_changes_crop_order():
     plan = client.get("/demo").json() | {
         "selected_crops": ["Barley", "Wheat", "Potato", "Onion"],
-        "scenario": {"factor": "temperature", "value": -2},
+        "scenario": {"factor": "temperature", "value": -8},
     }
     response = client.post("/suitability", json=plan)
     response.raise_for_status()
     report = response.json()
-    assert report["crops"][0]["crop"] == "Wheat"
+    assert report["crops"][0]["crop"] == "Barley"
     assert [row["crop"] for row in report["scenario"]["crops"]] == [
-        "Barley", "Wheat", "Onion", "Potato"
+        "Onion", "Barley", "Wheat", "Potato"
     ]
 
 def test_zero_and_exact_irrigation(pilot):
@@ -127,12 +127,12 @@ def test_what_if_combines_factors_and_rejects_duplicates():
     result = client.post("/suitability", json=plan | {"scenario": scenario})
     assert result.status_code == 200
     row = result.json()["scenario"]["crops"][0]
-    assert row["score"] == 50
-    assert row["score_delta"] == 0
+    assert row["score"] == 66
+    assert row["score_delta"] == 6
     assert row["factors"] == {
         "Soil pH": 100,
         "Temperature": 66,
-        "Soil texture": 50,
+        "Soil texture": 100,
         "Land cover": 100,
     }
     assert row["satellite"] and all("scenario_value" in item for item in row["satellite"])
@@ -167,8 +167,8 @@ def test_what_if_compares_against_unchanged_baseline():
                 baseline["crops"][0]["mean_active_c"] - 5
             )
         elif factor == "irrigation":
-            assert row["limiting"] == ["Soil texture"]
-            assert row["score_delta"] == 35.5
+            assert row["limiting"] == ["Soil pH"]
+            assert row["score_delta"] == 45.5
         else:
             assert row["score_delta"] == 0
             assert row["satellite"]
@@ -255,7 +255,6 @@ def test_satellite_advice_respects_sensor_cycle_and_missing_values(pilot):
 
 
 def test_environmental_factor_context_lists_all_available_and_missing_inputs(pilot):
-    row = analyze(pilot, ["Barley"], 0)["crops"][0]
     report = analyze(pilot, ["Barley"], 0)
     factors = {item["key"]: item for item in report["factor_context"]}
     assert set(factors) >= {
@@ -280,9 +279,7 @@ def test_environmental_factor_context_lists_all_available_and_missing_inputs(pil
     }
     assert factors["Soil pH"]["status"] == "Available"
     assert factors["Soil texture"]["status"] == "Available"
-    assert factors["Soil texture"]["value"] in {"clay", "clay loam", "loam", "loamy sand",
-                                               "sandy clay", "sandy clay loam", "sandy loam",
-                                               "silt", "silt loam"}
+    assert factors["Soil texture"]["value"] == "clay loam"
     assert factors["Soil salinity"]["status"] == "Missing"
     assert factors["NPK"]["status"] == "Missing"
     assert factors["Water availability"]["status"] == "Available"
@@ -290,11 +287,45 @@ def test_environmental_factor_context_lists_all_available_and_missing_inputs(pil
     assert factors["LST"]["status"] == "Missing"
 
 
+@pytest.mark.parametrize(("fractions", "expected"), [
+    ((100, 0, 0), "sand"),
+    ((85, 15, 0), "loamy sand"),
+    ((70, 30, 0), "sandy loam"),
+    ((52, 28, 20), "loam"),
+    ((30, 50, 20), "silt loam"),
+    ((10, 80, 10), "silt"),
+    ((55, 25, 20), "sandy clay loam"),
+    ((25, 45, 30), "clay loam"),
+    ((20, 50, 30), "silty clay loam"),
+    ((55, 10, 35), "sandy clay"),
+    ((20, 40, 40), "silty clay"),
+    ((45, 15, 40), "clay"),
+])
+def test_usda_texture_triangle(fractions, expected):
+    assert texture_class(*fractions) == expected
+
+
+def test_soil_texture_converts_grams_per_kg_and_rejects_invalid_totals():
+    layers = [
+        {"property": key, "depth_cm": "0-5", "mean": value}
+        for key, value in {"sand": 449, "silt": 350, "clay": 200}.items()
+    ]
+    report = {"soil": {"layers": layers}}
+    texture = soil_texture(report)
+    assert texture["class"] == "loam"
+    assert texture["percentages"]["clay"] == pytest.approx(20.02, abs=0.001)
+    layers[-1]["mean"] = 20
+    assert soil_texture(report) is None
+
+
 def test_texture_salinity_and_land_cover_affect_the_index(pilot):
     pilot["land_cover"] = "Cropland"
-    row = analyze(pilot, ["Barley"], 0)["crops"][0]
-    assert row["direct_factor_evidence"]["Soil texture"]["field"]
-    assert row["factors"]["Soil texture"] in {50, 100}
+    row, carrot = analyze(pilot, ["Barley", "Carrot"], 0)["crops"]
+    evidence = row["direct_factor_evidence"]["Soil texture"]
+    assert evidence["field"] == "clay loam"
+    assert evidence["percentages"]["clay"] == pytest.approx(29.5, abs=0.01)
+    assert row["factors"]["Soil texture"] == 100
+    assert carrot["factors"]["Soil texture"] == 50
     assert row["factors"]["Land cover"] == 100
 
     pilot["salinity_ece_ds_m"] = 8

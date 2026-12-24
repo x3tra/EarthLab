@@ -115,3 +115,15 @@ def test_surface_preserves_missing_days_and_model_units(monkeypatch):
     raw["daily_units"]["shortwave_radiation_sum_era5"] = "W/m²"
     with pytest.raises(ValueError, match="units"):
         collection.acquire_surface(*args)
+
+
+def test_download_read_timeout_can_be_extended(monkeypatch):
+    from unittest.mock import Mock
+
+    get = Mock()
+    monkeypatch.setattr(collection.requests, "get", get)
+    collection.download("https://example.test")
+    get.assert_called_once_with("https://example.test", timeout=(5, 30))
+    get.reset_mock()
+    collection.download("https://example.test", read_timeout=90)
+    get.assert_called_once_with("https://example.test", timeout=(5, 90))

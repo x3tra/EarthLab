@@ -10,10 +10,12 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>EarthLab · Field planner</title>
     <link rel="stylesheet" href="/static/leaflet.css" />
-    <link rel="stylesheet" href="/static/style.css?v=shared-header-1" />
+    <link rel="stylesheet" href="/static/style.css?v=appearance-1" />
     <script defer src="/static/leaflet.js"></script>
-    <script defer src="/static/app.js?v=shared-header-1"></script>
-  </head>
+    <script defer src="/static/app.js?v=crop-economics-2"></script>
+  <script src="/static/preferences.js"></script>
+<script defer src="/static/localization.js"></script>
+</head>
   <body>
 <script src="/static/header.js"></script>
     <main class="wrap">
@@ -170,7 +172,9 @@
             <button id="downloadReport" class="outline" type="button" disabled>Download field report</button>
             <details id="selection"><summary>Available crops <span id="count"></span></summary>
               <button type="button" id="selectReady">Select all ready</button>
-              <fieldset id="cropChoices"><legend>Species-level screening</legend></fieldset>
+              <div class="crop-scroll" tabindex="0" role="region" aria-label="Crop choices">
+                <fieldset id="cropChoices"><legend>Species-level screening</legend></fieldset>
+              </div>
             </details>
             <button id="collect" class="outline" type="button" disabled>Download field data</button>
             <small id="collectionStatus" role="status">Select Download field data to start collection.</small>

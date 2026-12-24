@@ -38,9 +38,9 @@ def write_json(path, value):
     os.replace(tmp.name, path)
 
 
-def download(url):
+def download(url, *, read_timeout=30):
     checkpoint()
-    response = requests.get(url, timeout=(5, 30))
+    response = requests.get(url, timeout=(5, read_timeout))
     response.raise_for_status()
     return response.content
 
@@ -284,7 +284,7 @@ def _collect(record, root, checkpoint):
                         field.representative_point(),
                         date.fromisoformat(record["season_start"]),
                         date.fromisoformat(record["season_end"]),
-                        download,
+                        lambda url: download(url, read_timeout=90),
                     )
                     if not result["complete"]:
                         errors[source] = "The vegetation series has missing composites."

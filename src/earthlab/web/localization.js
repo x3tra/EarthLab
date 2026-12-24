@@ -1,0 +1,283 @@
+// UI phrases for the shared header, planner and price table.
+(() => {
+  const phrases = `
+Language|Язык|Til
+Theme|Тема|Mavzu
+System theme|Системная тема|Tizim mavzusi
+Light|Светлая|Yorugʻ
+Dark|Тёмная|Qorongʻi
+EarthLab home|Главная EarthLab|EarthLab bosh sahifasi
+Main navigation|Главное меню|Asosiy menyu
+Field planner|Планировщик поля|Dala rejalashtirgichi
+Crop prices|Цены на культуры|Ekin narxlari
+Downloads|Загрузки|Yuklamalar
+Saved fields|Сохранённые поля|Saqlangan dalalar
+How it works|Как это работает|Bu qanday ishlaydi
+Draw a field and download its data, or open the pilot for an instant analysis.|Нарисуйте границы поля и загрузите данные или откройте готовый пример анализа.|Dala chegarasini chizing va maʼlumotlarni yuklab oling yoki tayyor tahlil namunasini oching.
+Open pilot example|Открыть пример|Namunani ochish
+Draw field|Нарисовать поле|Dalani chizish
+Draw your field|Нарисуйте своё поле|Dalangizni chizing
+Uzbekistan|Узбекистан|Oʻzbekiston
+Field quality map|Карта пригодности поля|Dalaning yaroqlilik xaritasi
+Field boundary map|Карта границ поля|Dala chegarasi xaritasi
+Map layer|Слой карты|Xarita qatlami
+Image month|Месяц съёмки|Tasvir oyi
+Download Sentinel-2|Загрузить снимки Sentinel-2|Sentinel-2 tasvirlarini yuklash
+Scenario map|Карта сценария|Ssenariy xaritasi
+Change from baseline|Изменение относительно исходных значений|Boshlangʻich qiymatdan farq
+Scenario values|Значения сценария|Ssenariy qiymatlari
+Unchanged|Без изменений|Oʻzgarishsiz
+Satellite|Спутник|Sunʼiy yoʻldosh
+Satellite · Esri|Спутник · Esri|Sunʼiy yoʻldosh · Esri
+Expand map|Развернуть карту|Xaritani kengaytirish
+Center field|Показать поле по центру|Dalani markazga olish
+Zoom in|Приблизить|Kattalashtirish
+Zoom out|Отдалить|Kichraytirish
+Cancel|Отмена|Bekor qilish
+Undo corner|Удалить последнюю точку|Oxirgi nuqtani olib tashlash
+Finish field|Завершить контур|Chegarani yakunlash
+Save|Сохранить|Saqlash
+Planting inputs|Параметры посева|Ekish parametrlari
+Pilot|Пример|Namuna
+Historical season|Исторический сезон|Tarixiy mavsum
+Irrigation for this crop cycle (optional)|Полив за цикл выращивания (необязательно)|Yetishtirish davridagi sugʻorish (ixtiyoriy)
+Unknown|Неизвестно|Nomaʼlum
+Unavailable|Недоступно|Mavjud emas
+Rank a rain-only scenario when irrigation is unknown|Если объём полива неизвестен, сравнить культуры без полива|Sugʻorish hajmi nomaʼlum boʻlsa, ekinlarni sugʻorishsiz taqqoslash
+Optional records & sample economics|Дополнительные параметры и пример расчёта|Qoʻshimcha parametrlar va hisob-kitob namunasi
+Budget and salinity are saved for reference. They do not affect screening.|Бюджет и засолённость сохраняются для справки и не влияют на оценку.|Byudjet va shoʻrlanish maʼlumot uchun saqlanadi va baholashga taʼsir qilmaydi.
+Cash budget|Доступный бюджет|Mavjud byudjet
+Soil salinity (ECe)|Засолённость почвы (ECe)|Tuproq shoʻrlanishi (ECe)
+About soil salinity|О засолённости почвы|Tuproq shoʻrlanishi haqida
+Salinity test method|Метод измерения засолённости|Shoʻrlanishni oʻlchash usuli
+Saturated paste extract (ECe)|Вытяжка из насыщенной пасты (ECe)|Toʻyingan pasta ekstrakti (ECe)
+Fictional economics demo|Пример расчёта с условными данными|Shartli maʼlumotlar bilan hisoblash namunasi
+Download field report|Скачать отчёт по полю|Dala hisobotini yuklab olish
+Available crops|Доступные культуры|Mavjud ekinlar
+Select all ready|Выбрать все доступные|Barcha mavjudlarini tanlash
+Crop choices|Выбор культур|Ekinlarni tanlash
+Species-level screening|Оценка на уровне вида|Tur darajasida baholash
+Download field data|Загрузить данные поля|Dala maʼlumotlarini yuklash
+Select Download field data to start collection.|Нажмите «Загрузить данные поля», чтобы начать сбор.|Yigʻishni boshlash uchun «Dala maʼlumotlarini yuklash» tugmasini bosing.
+Select Download field data to collect this season.|Нажмите «Загрузить данные поля», чтобы собрать данные за сезон.|Mavsum maʼlumotlarini yigʻish uchun «Dala maʼlumotlarini yuklash» tugmasini bosing.
+Analyze field|Анализировать поле|Dalani tahlil qilish
+Field snapshot|Сводка по полю|Dala haqida qisqacha
+Data sources|Источники данных|Maʼlumot manbalari
+← Edit field|← Редактировать поле|← Dalani tahrirlash
+Crop suitability|Пригодность для культур|Ekinlar uchun yaroqlilik
+Download analysis|Скачать анализ|Tahlilni yuklab olish
+All suitability factors|Все факторы пригодности|Yaroqlilikning barcha omillari
+Edit inputs|Изменить параметры|Parametrlarni oʻzgartirish
+Illustrative crop comparison|Пример сравнения культур|Ekinlarni taqqoslash namunasi
+Yield & price scenario|Сценарий урожайности и цены|Hosildorlik va narx ssenariysi
+Downside|Неблагоприятный|Salbiy
+Base case|Базовый|Asosiy
+Upside|Благоприятный|Ijobiy
+Research preview · Field conditions need local verification.|Исследовательская версия · Условия поля нужно уточнять на месте.|Tadqiqot versiyasi · Dala sharoitlarini joyida aniqlash kerak.
+What if?|Что если?|Agar shunday boʻlsa-chi?
+Add factor|Добавить фактор|Omil qoʻshish
+Reset scenario|Сбросить сценарий|Ssenariyni tiklash
+Factor|Фактор|Omil
+Remove factor|Убрать фактор|Omilni olib tashlash
+Close|Закрыть|Yopish
+Soil salinity|Засолённость почвы|Tuproq shoʻrlanishi
+Check your plan|Проверьте параметры|Parametrlarni tekshiring
+Save field|Сохранить поле|Dalani saqlash
+Field name|Название поля|Dala nomi
+This browser will keep the boundary and planting inputs. Avoid sensitive information on shared devices.|Границы и параметры посева сохраняются в этом браузере. На общих устройствах не вводите конфиденциальные данные.|Chegara va ekish parametrlari shu brauzerda saqlanadi. Umumiy qurilmalarda maxfiy maʼlumotlarni kiritmang.
+Open a plan saved in this browser.|Откройте план, сохранённый в этом браузере.|Bu brauzerda saqlangan rejani oching.
+Start with the saved Urgench example or select Draw field, tap at least three corners, finish and name the field. Select Download field data to start collection. Drag or zoom to move around Uzbekistan.|Откройте готовый пример из Ургенча или нажмите «Нарисовать поле», отметьте минимум три точки, завершите контур и назовите поле. Для сбора данных нажмите «Загрузить данные поля». Карту можно перемещать и масштабировать.|Urganch namunasini oching yoki «Dalani chizish» tugmasini bosib, kamida uchta nuqtani belgilang, chegarani yakunlang va dalaga nom bering. Yigʻishni boshlash uchun «Dala maʼlumotlarini yuklash» tugmasini bosing. Xaritani siljitish va masshtabini oʻzgartirish mumkin.
+Choose a completed season and select Analyze field. Irrigation is optional. Save keeps a copy in this browser.|Выберите завершённый сезон и нажмите «Анализировать поле». Объём полива можно оставить пустым. Кнопка «Сохранить» оставляет копию в этом браузере.|Tugagan mavsumni tanlab «Dalani tahlil qilish» tugmasini bosing. Sugʻorish hajmini kiritish ixtiyoriy. «Saqlash» tugmasi nusxani shu brauzerda saqlaydi.
+Only crops with reviewed data and a planting scenario are selectable. Open unavailable crops to see missing evidence. The separate economics demo uses fictional values.|Выбрать можно культуры с проверенными данными и сценарием посева. Откройте недоступную культуру, чтобы узнать, каких данных не хватает. В примере экономического расчёта используются условные значения.|Tekshirilgan maʼlumot va ekish ssenariysi bor ekinlarni tanlash mumkin. Qaysi maʼlumotlar yetishmasligini koʻrish uchun mavjud boʻlmagan ekinni oching. Iqtisodiy misolda shartli qiymatlar ishlatilgan.
+Use the layer menu to switch between satellite imagery and OpenStreetMap streets. Live maps request the visible area from the selected provider.|В меню слоёв можно переключаться между спутниковыми снимками и картой OpenStreetMap. Видимая область загружается у выбранного поставщика.|Qatlamlar menyusida sunʼiy yoʻldosh tasviri va OpenStreetMap xaritasi oʻrtasida almashing. Koʻrinib turgan hudud tanlangan provayderdan yuklanadi.
+No downloads yet. Draw and name a field, then select Download field data.|Загрузок пока нет. Нарисуйте и назовите поле, затем нажмите «Загрузить данные поля».|Hali yuklamalar yoʻq. Dalani chizing, nom bering va «Dala maʼlumotlarini yuklash» tugmasini bosing.
+Field opened from Downloads.|Поле открыто из загрузок.|Dala yuklamalardan ochildi.
+Collecting field data… Manage it in Downloads.|Идёт сбор данных поля. Управление в разделе «Загрузки».|Dala maʼlumotlari yigʻilmoqda. «Yuklamalar» boʻlimida boshqaring.
+Field data saved on the server.|Данные поля сохранены на сервере.|Dala maʼlumotlari serverda saqlandi.
+Collection paused. Continue in Downloads.|Сбор приостановлен. Продолжить можно в разделе «Загрузки».|Yigʻish toʻxtatildi. «Yuklamalar» boʻlimida davom ettiring.
+Collection failed. Retry in Downloads.|Не удалось собрать данные. Повторите в разделе «Загрузки».|Maʼlumotlarni yigʻib boʻlmadi. «Yuklamalar» boʻlimida qayta urinib koʻring.
+Crop|Культура|Ekin
+All crops|Все культуры|Barcha ekinlar
+Sale month|Месяц продажи|Sotuv oyi
+Download all months|Скачать данные за все месяцы|Barcha oylar maʼlumotlarini yuklab olish
+Loading prices|Загрузка цен|Narxlar yuklanmoqda
+Source and market|Источник и рынок|Manba va bozor
+Years|Годы|Yillar
+Low|Низкая|Past
+Base|Базовая|Asosiy
+High|Высокая|Yuqori
+Chickpeas and beans|Нут и фасоль|Noʻxat va loviya
+Wheat exchange quotes|Биржевые котировки пшеницы|Bugʻdoyning birja kotirovkalari
+Historical prices by sale month in nominal UZS per tonne. The base is the median of monthly averages across the listed years. Low and high values require at least three years.|Исторические цены по месяцам продажи в номинальных сумах за тонну. Базовая цена — медиана среднемесячных цен за указанные годы. Для низкой и высокой оценки нужны данные минимум за три года.|Sotuv oyi boʻyicha tarixiy narxlar, tonnasiga nominal soʻmda. Asosiy narx — koʻrsatilgan yillardagi oylik oʻrtacha narxlarning medianasi. Past va yuqori baho uchun kamida uch yillik maʼlumot kerak.
+FAOSTAT reports national producer prices. Carrot, cucumber and onion use broader commodity groups. SIAT reports Khorezm market prices. Farm revenue depends on grade, delivery terms and selling costs.|FAOSTAT публикует национальные цены производителей. Морковь, огурцы и лук представлены более широкими товарными группами. SIAT публикует рыночные цены Хорезма. Выручка зависит от качества продукции, условий поставки и затрат на продажу.|FAOSTAT mamlakat boʻyicha ishlab chiqaruvchi narxlarini eʼlon qiladi. Sabzi, bodring va piyoz kengroq tovar guruhlari tarkibida berilgan. SIAT Xorazm bozor narxlarini eʼlon qiladi. Tushum mahsulot sifati, yetkazib berish shartlari va sotish xarajatlariga bogʻliq.
+Monthly farm prices are unavailable. For Khorezm market comparisons, see cabbage and garlic in the table. These crops have their own prices.|Помесячные цены хозяйств недоступны. Для сравнения рыночных цен Хорезма в таблице приведены капуста и чеснок. Для них указаны собственные цены.|Xoʻjaliklarning oylik narxlari mavjud emas. Xorazm bozori bilan taqqoslash uchun jadvaldagi karam va sarimsoq narxlariga qarang. Bu ekinlar uchun oʻz narxlari berilgan.
+SIAT · Khorezm|SIAT · Хорезм|SIAT · Xorazm
+FAOSTAT · Producer prices|FAOSTAT · Цены производителей|FAOSTAT · Ishlab chiqaruvchi narxlari
+FAOSTAT · Uzbekistan producers|FAOSTAT · Производители Узбекистана|FAOSTAT · Oʻzbekiston ishlab chiqaruvchilari
+SIAT · Khorezm markets|SIAT · Рынки Хорезма|SIAT · Xorazm bozorlari
+No comparable prices|Нет сопоставимых цен|Taqqoslanadigan narxlar yoʻq
+Could not load prices. Reload the page.|Не удалось загрузить цены. Обновите страницу.|Narxlarni yuklab boʻlmadi. Sahifani yangilang.
+Economics|Экономика|Iqtisodiy hisob
+Sample yield and costs|Пример урожайности и затрат|Hosildorlik va xarajat namunasi
+Historical case|Исторический пример|Tarixiy misol
+Scenario inputs|Параметры сценария|Ssenariy parametrlari
+Yield|Урожайность|Hosildorlik
+Case price|Цена в примере|Misoldagi narx
+Production cost|Производственные затраты|Ishlab chiqarish xarajati
+Field cost|Затраты на поле|Dala boʻyicha xarajat
+Expected revenue|Ожидаемая выручка|Kutilayotgan tushum
+Gross margin|Валовая маржа|Yalpi marja
+Revenue less costs|Выручка за вычетом затрат|Tushumdan xarajatlar ayirmasi
+Downside yield loss|Потери урожая в неблагоприятном сценарии|Salbiy ssenariyda hosil yoʻqotilishi
+Downside revenue loss|Потери выручки в неблагоприятном сценарии|Salbiy ssenariyda tushum yoʻqotilishi
+Yield (t/ha)|Урожайность (т/га)|Hosildorlik (t/ga)
+Sale price (UZS/t)|Цена продажи (сум/т)|Sotuv narxi (soʻm/t)
+Variable cost (UZS/ha)|Переменные затраты (сум/га)|Oʻzgaruvchan xarajat (soʻm/ga)
+Conditions & sources|Условия и источники|Sharoitlar va manbalar
+Insufficient field data|Недостаточно данных о поле|Dala maʼlumotlari yetarli emas
+Calculating scenario…|Расчёт сценария…|Ssenariy hisoblanmoqda…
+Loading map layer…|Загрузка слоя карты…|Xarita qatlami yuklanmoqda…
+Updating map…|Обновление карты…|Xarita yangilanmoqda…
+Collection deleted.|Загрузка удалена.|Yuklama oʻchirildi.
+Starting collection…|Начинается сбор данных…|Maʼlumot yigʻish boshlanmoqda…
+View field map|Открыть карту поля|Dala xaritasini ochish
+View downloaded data|Просмотреть загруженные данные|Yuklangan maʼlumotlarni koʻrish
+View|Просмотр|Koʻrish
+Pause|Приостановить|Toʻxtatib turish
+Continue|Продолжить|Davom ettirish
+Delete|Удалить|Oʻchirish
+wheat|Пшеница|Bugʻdoy
+barley|Ячмень|Arpa
+rice|Рис|Sholi
+maize|Кукуруза|Makkajoʻxori
+cotton|Хлопчатник|Gʻoʻza
+sesame|Кунжут|Kunjut
+tomato|Томат|Pomidor
+potato|Картофель|Kartoshka
+carrot|Морковь|Sabzi
+onion|Лук|Piyoz
+cabbage|Капуста|Karam
+garlic|Чеснок|Sarimsoq
+cucumber|Огурец|Bodring
+chickpea|Нут|Noʻxat
+common bean|Фасоль|Loviya
+soybean|Соя|Soya
+sunflower|Подсолнечник|Kungaboqar
+groundnut|Арахис|Yeryongʻoq
+sugar beet|Сахарная свёкла|Qand lavlagi
+Land cover|Наземный покров|Yer qoplami
+Topsoil pH|pH верхнего слоя почвы|Tuproq ustki qatlamining pH qiymati
+Mean temp.|Средняя температура|Oʻrtacha harorat
+Precipitation|Осадки|Yogʻin
+temperature|температура|harorat
+water|вода|suv
+texture|механический состав|mexanik tarkib
+salinity|засолённость|shoʻrlanish
+Not ready|Нет данных для оценки|Baholash uchun maʼlumot yoʻq
+Missing|Недостающие данные|Yetishmayotgan maʼlumotlar
+Limiting factor|Ограничивающий фактор|Cheklovchi omil
+Highest model fit|Наивысшая пригодность по модели|Model boʻyicha eng yuqori yaroqlilik
+Highest scenario fit|Наивысшая пригодность в сценарии|Ssenariyda eng yuqori yaroqlilik
+No match in the screening range|Нет подходящих культур по расчёту|Hisob boʻyicha mos ekin topilmadi
+Rain-only gap|Дефицит воды без полива|Sugʻorishsiz suv tanqisligi
+Gross water gap|Общий дефицит воды|Umumiy suv tanqisligi
+Water gap unavailable|Дефицит воды не рассчитан|Suv tanqisligi hisoblanmagan
+Water demand unavailable. Daily radiation and temperature are required.|Потребность в воде не рассчитана. Нужны суточные данные о солнечной радиации и температуре.|Suvga talab hisoblanmagan. Kunlik quyosh radiatsiyasi va harorat maʼlumotlari kerak.
+Water score uses the seasonal reference range (complete radiation estimate unavailable).|Оценка воды опирается на справочный диапазон за сезон. Данных для полного расчёта по радиации нет.|Suv bahosi mavsumiy maʼlumotnoma oraligʻiga asoslanadi. Radiatsiya boʻyicha toʻliq hisob uchun maʼlumot yetarli emas.
+Download field data or choose a completed season. Missing observations are listed below.|Загрузите данные поля или выберите завершённый сезон. Ниже перечислены недостающие наблюдения.|Dala maʼlumotlarini yuklang yoki tugagan mavsumni tanlang. Yetishmayotgan kuzatuvlar quyida keltirilgan.
+SoilGrids pH in water|pH в воде по SoilGrids|SoilGrids boʻyicha suvdagi pH
+Oct|Окт.|Okt.
+Sep|Сен.|Sen.
+Alternative|Альтернатива|Muqobil
+suitable|Пригодно|Yaroqli
+unsuitable|Непригодно|Yaroqsiz
+insufficient evidence|Недостаточно данных|Maʼlumot yetarli emas
+`
+  const dictionary = new Map(phrases.trim().split('\n').map(line => {
+    const [english, russian, uzbek] = line.split('|')
+    return [english, {ru: russian, uz: uzbek}]
+  }))
+  for (let month = 0; month < 12; month++) {
+    const date = new Date(2000, month, 1)
+    const name = locale => date.toLocaleString(locale, {month: 'long'})
+    dictionary.set(name('en-GB'), {ru: name('ru'), uz: name('uz-Latn')})
+  }
+
+  const translate = (text, language) => {
+    if (language === 'en') return text
+    const key = text.trim()
+    const phrase = dictionary.get(key) ?? dictionary.get(key.toLowerCase().replaceAll('_', ' '))
+    if (phrase?.[language]) return text.replace(key, () => phrase[language])
+    const count = /^(\d+) of (\d+) ready · (\d+) selected$/.exec(key)
+    if (count && language === 'ru') return `Доступно: ${count[1]} из ${count[2]} · Выбрано: ${count[3]}`
+    if (count && language === 'uz') return `Mavjud: ${count[1]} / ${count[2]} · Tanlangan: ${count[3]}`
+    const rows = /^Rows shown: (\d+)$/.exec(key)
+    if (rows && language === 'ru') return `Строк в таблице: ${rows[1]}`
+    if (rows && language === 'uz') return `Jadvaldagi qatorlar: ${rows[1]}`
+    if (key.includes(' · ') || key.includes(': ') || key.includes(' & ')) {
+      return text.split(/( · |: | & )/).map((part, index) => index % 2 ? part : translate(part, language)).join('')
+    }
+    const unavailableCrop = /^(.*?) \(Not ready\)$/.exec(key)
+    if (unavailableCrop) {
+      return text.replace(key, () => `${translate(unavailableCrop[1], language)} (${translate('Not ready', language)})`)
+    }
+    const season = /^Oct (\d{4}) – Sep (\d{4})$/.exec(key)
+    if (season) return `${translate('Oct', language)} ${season[1]} – ${translate('Sep', language)} ${season[2]}`
+    return text
+  }
+
+  // Keep the original UI copy so changing language preserves the open view and form.
+  const originals = new WeakMap()
+  const attributes = ['aria-label', 'placeholder', 'title']
+  const ignored = 'script, style, svg, pre, code, #name, #fieldSummary, .download-file, .saved-name'
+
+  function localize(node) {
+    const element = node.nodeType === Node.TEXT_NODE ? node.parentElement : node
+    if (!element || element.closest?.(ignored)) return
+    const language = document.documentElement.lang
+    if (node.nodeType === Node.TEXT_NODE) {
+      const previous = originals.get(node)
+      const source = previous?.result === node.data ? previous.source : node.data
+      const result = translate(source, language)
+      if (result !== source || previous) originals.set(node, {source, result})
+      if (node.data !== result) node.data = result
+    } else if (node.nodeType === Node.ELEMENT_NODE) {
+      const previous = originals.get(node) || {}
+      for (const attribute of attributes) {
+        const current = node.getAttribute(attribute)
+        if (current === null) continue
+        const source = previous[attribute]?.result === current ? previous[attribute].source : current
+        const result = translate(source, language)
+        if (result !== source || previous[attribute]) previous[attribute] = {source, result}
+        if (current !== result) node.setAttribute(attribute, result)
+      }
+      if (Object.keys(previous).length) originals.set(node, previous)
+      for (const child of node.childNodes) localize(child)
+    }
+  }
+
+  const observer = new MutationObserver(records => {
+    for (const record of records) {
+      if (record.type === 'childList') {
+        for (const node of record.addedNodes) localize(node)
+      } else {
+        localize(record.target)
+      }
+    }
+  })
+  function refresh() {
+    localize(document.body)
+    document.title = 'EarthLab · ' + translate(
+      location.pathname === '/prices' ? 'Crop prices' : 'Field planner',
+      document.documentElement.lang,
+    )
+  }
+  document.addEventListener('earthlab-language', event => {
+    document.documentElement.lang = event.detail
+    refresh()
+  })
+  refresh()
+  observer.observe(document.body, {
+    subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: attributes,
+  })
+})()

@@ -10,7 +10,6 @@ salinity and budget inputs. Crop thresholds and financial inputs are fictional
 examples and must not be used as agricultural recommendations.
 """
 
-import csv
 import json
 import os
 import subprocess
@@ -26,7 +25,15 @@ from shapely.geometry import Polygon
 
 from earthlab.collection import collect, field_key
 from earthlab.field_report import area_hectares, field_record
-from earthlab.suitability import RULES, analyze, climate_factors, gaps, weather_data, window
+from earthlab.prices import PRICE_TABLE, price_rows, reference_economics
+from earthlab.suitability import (
+    RULES,
+    analyze,
+    climate_factors,
+    gaps,
+    weather_data,
+    window,
+)
 from earthlab.suitability.demand import radiation_days
 from earthlab.suitability.scenario import (
     Scenario,
@@ -45,9 +52,6 @@ Longitude = Annotated[float, Field(ge=55, le=74)]
 Latitude = Annotated[float, Field(ge=37, le=46)]
 
 
-PRICE_TABLE = PROJECT / "data/economics/crop-price-ranges.csv"
-
-
 @app.get("/prices")
 def price_page():
     return FileResponse(WEB / "prices.html")
@@ -55,8 +59,7 @@ def price_page():
 
 @app.get("/prices/data")
 def price_data():
-    with PRICE_TABLE.open(newline="") as source:
-        return list(csv.DictReader(source))
+    return price_rows()
 
 
 @app.get("/prices/download")
@@ -215,12 +218,12 @@ ECONOMICS = {
 }
 
 
-def harvest_prices(plan):
+def harvest_prices(plan, folder=None):
     """Select harvest-month benchmarks for the pilot or the national market."""
     pilot = json.loads(EXAMPLE.read_text()) if EXAMPLE.is_file() else {}
     boundary = pilot.get("boundary", {}).get("geometry", {}).get("coordinates", [[]])[0]
     local = [list(point) for point in plan.points] == boundary[:-1]
-    observations = price_data()
+    observations = price_rows(folder)
     result = {}
     for crop in plan.selected_crops:
         calendar = RULES.get(crop, {}).get("calendar")
@@ -237,25 +240,35 @@ def harvest_prices(plan):
     return result
 
 
-def with_demo_economics(report, plan):
-    """Attach explicitly fictional M5 figures to ready crop cards."""
+def with_reference_economics(report, plan, folder=None):
+    """Attach historical case budgets, price benchmarks and market quotes."""
     ha = area(plan)["ha"]
-    benchmarks = harvest_prices(plan)
+    benchmarks = harvest_prices(plan, folder)
+    references = reference_economics(folder)
     for row in report.get("crops", []):
-        economics = ECONOMICS.get(row["crop"])
-        benchmark = benchmarks.get(row["crop"])
+        crop = row["crop"]
+        benchmark = benchmarks.get(crop)
         row["price_benchmark"] = benchmark
-        if economics is None or benchmark is None:
+        row["market_quotes"] = references["market_quotes"].get(crop, [])
+        row["yield_trial"] = references.get("yield_trials", {}).get(crop)
+        budget = references["budgets"].get(crop)
+        if budget:
+            tonnes = budget["tonnes_ha"]
+            cost = budget["cost_uzs_ha"]
+            price = budget["revenue_uzs_ha"] / tonnes
+        elif crop in ECONOMICS and benchmark is not None:
+            tonnes, cost = ECONOMICS[crop]
+            price = float(benchmark["base_uzs_t"])
+        else:
             continue
-        tonnes, cost = economics
-        price = float(benchmark["base_uzs_t"])
         cash = round(ha * cost)
         revenue = round(ha * tonnes * price)
-        downside_tonnes = round(tonnes * 0.75, 2)
-        downside_price = round(price * 0.8)
-        downside_revenue = round(ha * downside_tonnes * downside_price)
+        downside_tonnes = tonnes * 0.75
+        downside_revenue = round(ha * downside_tonnes * price * 0.8)
         row["economics"] = {
-            "fictional": True,
+            "fictional": budget is None,
+            "source": budget["source"] if budget else None,
+            "url": budget["url"] if budget else None,
             "tonnes_ha": tonnes,
             "price_uzs_t": price,
             "cost_uzs_ha": cost,
@@ -453,7 +466,7 @@ def suitability(plan: ScreeningPlan):
                 pilot, plan.selected_crops, plan.irrigation_m3_ha,
                 plan.scenario, rain_only=plan.rain_only
             )
-            return with_demo_economics(report, plan)
+            return with_reference_economics(report, plan)
     folder = cache_root() / field_key(record)
     for source in ("soil", "weather", "vegetation", "surface"):
         record[source] = stored_source(plan, source)
@@ -464,7 +477,7 @@ def suitability(plan: ScreeningPlan):
         record, plan.selected_crops, plan.irrigation_m3_ha,
         plan.scenario, rain_only=plan.rain_only
     )
-    return with_demo_economics(report, plan)
+    return with_reference_economics(report, plan, folder)
 
 
 @app.post("/field-data")

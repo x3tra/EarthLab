@@ -64,3 +64,35 @@ The December column expresses December observations in December 2025 purchasing 
 Для [нута](https://wits.worldbank.org/trade/comtrade/en/country/UZB/year/2024/tradeflow/Exports/partner/ALL/product/071320)
 1 705 880 USD делятся на 2 128,38 т, для [фасоли](https://wits.worldbank.org/trade/comtrade/en/country/UZB/year/2024/tradeflow/Exports/partner/ALL/product/071333)
 31 468 080 USD на 25 417 т. Эти величины исключены из расчёта маржи.
+
+## Field downloads
+
+The website saves a copy of the benchmark table as `crop-prices.json` in each
+field download. Field screening uses that copy to look up the expected harvest
+month. Older downloads fall back to the bundled table. Starting the download
+again saves the current bundled table. Source refreshes run separately from
+field downloads so the same public series need only be downloaded once.
+The economics card identifies missing evidence when a crop lacks a benchmark
+or sample yield and variable costs.
+
+For crops without sample budgets, the economics grid accepts marketable yield,
+sale price and variable costs. Historical benchmarks prefill the sale price
+where available. The grid recalculates field totals as values are entered.
+These scenario inputs belong to the displayed analysis and are not persisted.
+
+## Published case budgets and market quotes
+
+`reference-economics.json` is bundled and copied into new website downloads.
+The card scales the source yield, production cost and revenue to the field
+area. Case price is the source revenue divided by its yield. The downside
+scenario applies 75% of yield and 80% of price while retaining the case costs.
+The crops with published cases use nominal amounts from a single case rather
+than applying a modern price to historical expenditure. The separate harvest
+month benchmark continues to use FAOSTAT or SIAT. Case yields and production
+costs describe the cited farm, study or project model.
+
+Dated wholesale, dehkan-market and retail quotes are displayed with their
+channels and excluded from the automatic case calculations. The fresh green
+bean quote refers to pods. Sources for quotes and budgets are recorded in the
+file. The chickpea yield is from crop catalogue source SRC045. These archived
+observations can be updated by reviewing the linked publications.

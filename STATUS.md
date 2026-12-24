@@ -2,6 +2,16 @@
 
 Updated 2026-12-21 · M4 historical screening complete · Independent field validation remains open
 
+## Soil texture classification · 2026-12-24
+
+- Convert SoilGrids surface fractions from g/kg to percentages and classify them with the USDA texture triangle.
+- Show the estimated class, percentages, depth and crop preferences in the planner.
+
+## Planner map resizing · 2026-12-24
+
+- Made the crop choices scroll within the expanded panel.
+- Decoupled map height from the crop list and kept Leaflet synchronized with the map container.
+
 ## Annual screening and price benchmarks · 2026-12-24
 
 - Extended the Urgench archive through September and added crop water-demand coverage.
@@ -249,3 +259,28 @@ elevation, slope, LST and actual evapotranspiration in addition to pH,
 temperature, irrigation and the four vegetation indices. Only field factors
 with a reviewed or explicit sensitivity model enter recalculated scoring.
 2026-12-22 — Annual pilot screening covers 17 species. Added Khorezm cabbage and garlic price comparisons. Monthly producer prices for chickpea and common bean remain unresolved.
+
+### Field download price benchmarks
+
+Field downloads now include the historical price table used during screening.
+Crop cards show an economics section even when a gross margin is unavailable.
+Chickpea still lacks a comparable producer-price series in the bundled sources.
+
+The economics grid now supports on-card scenario inputs for crops without a
+sample budget, with automatic calculation of field revenue, margin and losses.
+
+The planner now attaches sourced historical budgets for eleven crops and
+dated market quotes for chickpea and fresh green beans. The economics grid
+adapts to each card width and supports dark mode.
+
+Download file links and preview buttons use the same high-contrast color
+regardless of visit history, with a dark palette for the download dialog.
+
+MODIS vegetation requests now allow a 90-second read timeout per request.
+
+## Planner languages and appearance · 2026-12-24
+
+The planner and prices page share browser-local language and appearance
+preferences. Russian and Uzbek (Latin script) cover the main workflow,
+with English available and used for untranslated technical details.
+Light and dark palettes can be selected independently of the system setting.

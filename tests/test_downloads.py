@@ -124,6 +124,15 @@ def test_named_download_validation_persistence_and_identity(tmp_path, monkeypatc
     assert key == field_key(record_for(CollectionInput(**plan)))
     wait_for(lambda: downloads.JOBS[root, key].state == "collected")
     assert client.get("/downloads").json()[0]["name"] == "South field"
+    response = client.get(f"/downloads/{key}/file", params={"name": "crop-prices.json"})
+    assert response.status_code == 200
+    prices = response.json()
+    assert any(row["crop"] == "rice" and row["base_uzs_t"] for row in prices)
+    assert all(not row["base_uzs_t"] for row in prices if row["crop"] == "chickpea")
+    evidence = client.get(
+        f"/downloads/{key}/file", params={"name": "reference-economics.json"}
+    ).json()
+    assert evidence["budgets"]["Soybean"]["tonnes_ha"] == 3.01
     downloads.JOBS.pop((root, key))
     assert client.get("/downloads").json()[0]["name"] == "South field"
     response = client.post("/downloads", json={**plan, "name": "Renamed field"})

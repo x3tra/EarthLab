@@ -110,3 +110,11 @@ Hover over a colored zone, or tap it on a touchscreen, to read the crop
 score or vegetation index at that location. Transparent cells have no value.
 Valid map cells use solid palette colors at every zoom. Transparent cells
 allow the basemap to show through where data is missing.
+
+## Language and appearance
+
+Use the header controls to choose English, Russian or Uzbek (Latin script)
+and light, dark or system appearance. Preferences are shared across the planner
+and crop prices page and stored in this browser. UI translations are maintained
+in `localization.js`. Source records, downloaded results and untranslated
+technical details retain their original text.

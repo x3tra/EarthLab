@@ -26,6 +26,16 @@
           ><a id="pricesNav" href="/prices"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#chart-no-axes-column"/></svg>Crop prices</a><button id="downloads" type="button">Downloads</button><button id="saved"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#bookmark"/></svg>Saved fields</button>
         </nav>
         <div class="end">
+          <select id="languagePreference" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru">Русский</option>
+            <option value="uz">Oʻzbekcha</option>
+          </select>
+          <select id="themePreference" aria-label="Theme">
+            <option value="">System theme</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
           <span class="badge" id="appVersion"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#flask-conical"/></svg>Research preview</span
           ><button id="help" aria-label="How it works" title="How it works">
             <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#circle-question-mark"/></svg>
@@ -33,6 +43,13 @@
         </div>
       </div>
     </header>`)
+  const language = document.getElementById('languagePreference')
+  language.value = preferences.language
+  language.onchange = () => preferences.setLanguage(language.value)
+  const theme = document.getElementById('themePreference')
+  theme.value = preferences.theme
+  theme.onchange = () => preferences.setTheme(theme.value)
+
   const prices = location.pathname.includes('prices')
   const active = document.getElementById(prices ? 'pricesNav' : 'plannerNav')
   active.classList.add('current')
