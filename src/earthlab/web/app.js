@@ -80,6 +80,14 @@ const map = L.map('map', {
   ],
   attributionControl: true,
 })
+// Expanding planner sections can resize the map without resizing the window.
+const mapResizeObserver = new ResizeObserver(() => {
+  const container = map.getContainer()
+  if (container.clientWidth && container.clientHeight) {
+    map.invalidateSize({ debounceMoveend: true })
+  }
+})
+mapResizeObserver.observe(map.getContainer())
 map.attributionControl.setPrefix(false)
 L.control.scale({ imperial: false }).addTo(map)
 const tiles = L.tileLayer(
@@ -1329,13 +1337,21 @@ function renderAnalysis(report, input) {
         <small><a href="/prices">${priceSource(row.price_benchmark)}</a>. Loss uses yield −25% and price −20%.</small>
       </div>` : `<p>Historical price · ${row.price_benchmark ? money(Number(row.price_benchmark.base_uzs_t)) + '/t · ' : ''}${priceSource(row.price_benchmark)} ${row.price_benchmark ? "" : '<a href="/prices">Compare other crops</a>'}</p>`}
       <p class="crop-demand"></p><p class="crop-water-gap"></p>
-      <details><summary>Conditions &amp; sources</summary>
+      <details class="crop-sources"><summary>Conditions &amp; sources</summary>
       <p>Assumed cycle · ${row.start} to ${row.end}</p>
       <p>pH · ${range(row.ph_range)}. Lowest fit across four depths.</p>
       <p>ERA5-Land · <span class="crop-temperature"></span> °C mean. Daily fit averaged over ${row.active_days} days excluding Dec–Feb. °C · ${range(row.temperature_range_c)}.</p>
       <p>ERA5 rain · ${row.rain_mm ?? 'Unknown'} mm. Approximate seasonal need · ${row.need_mm?.join('–') ?? row.estimated_demand_mm ?? 'unknown'} mm.</p>
       ${Object.entries(row.sources).map(([label,url]) => `<a href="${url}" target="_blank" rel="noopener">${label} ↗</a>`).join(' ')}
       </details>`
+    const texture = row.direct_factor_evidence?.['Soil texture']
+    if (texture?.percentages) {
+      const detail = document.createElement('p')
+      const fractions = Object.entries(texture.percentages)
+        .map(([name, value]) => `${value.toFixed(1)}% ${name}`).join(', ')
+      detail.textContent = `Soil texture · ${texture.field} (${fractions}). SoilGrids estimate for 0–5 cm. Crop preferences: ${texture.preferred.join(', ')}.`
+      card.querySelector('.crop-sources').append(detail)
+    }
     const readings = row.satellite || []
     const evidence = document.createElement('details')
     const heading = document.createElement('summary')

@@ -2,6 +2,16 @@
 
 Updated 2026-12-21 · M4 historical screening complete · Independent field validation remains open
 
+## Soil texture classification · 2026-12-24
+
+- Convert SoilGrids surface fractions from g/kg to percentages and classify them with the USDA texture triangle.
+- Show the estimated class, percentages, depth and crop preferences in the planner.
+
+## Planner map resizing · 2026-12-24
+
+- Made the crop choices scroll within the expanded panel.
+- Decoupled map height from the crop list and kept Leaflet synchronized with the map container.
+
 ## Annual screening and price benchmarks · 2026-12-24
 
 - Extended the Urgench archive through September and added crop water-demand coverage.

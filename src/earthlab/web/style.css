@@ -196,6 +196,7 @@ nav .current {
   min-width: 0;
 }
 .field {
+  align-self: start;
   display: flex;
   flex-direction: column;
 }
@@ -240,12 +241,12 @@ h2 .icon {
 #mapShell {
   position: relative;
   isolation: isolate;
-  flex: 1;
-  min-height: 375px;
+  height: clamp(375px, 60vh, 650px);
   background: #e3eadf;
 }
 #mapShell.big {
   position: fixed;
+  height: auto;
   inset: 0;
   z-index: 20;
 }
@@ -722,7 +723,7 @@ dialog::backdrop {
     grid-template-columns: 1fr;
   }
   #mapShell {
-    min-height: clamp(310px, 64vw, 410px);
+    height: clamp(310px, 64vw, 410px);
   }
   .fieldHead {
     gap: 5px;
@@ -849,6 +850,10 @@ dialog::backdrop {
 }
 #count { display:block; font-size:13px; color:var(--gray); margin-top:4px }
 #selectReady { text-decoration: underline; padding: 8px 0 }
+.crop-scroll {
+  max-height: min(18rem, 45vh);
+  overflow-y: auto;
+}
 #cropChoices { padding: 12px; border: 1px solid var(--line); border-radius:12px; min-width:0 }
 #cropChoices label, #cropChoices summary { padding:6px 0; font-size:14px; cursor:pointer }
 #cropChoices summary { color:var(--gray); font-weight:500 }
