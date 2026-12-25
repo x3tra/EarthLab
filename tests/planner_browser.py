@@ -212,7 +212,7 @@ def exercise(page, width):
             download_items.remove(item)
             state = "deleted"
         else:
-            state = "paused" if action == "pause" else "running"
+            state = "pausing" if action == "pause" else "running"
             item["state"] = state
         route.fulfill(json={"state": state})
 
@@ -276,7 +276,7 @@ def exercise(page, width):
     page.get_by_role("button", name="View", exact=True).click()
     expect(page.locator("#content pre")).to_contain_text('"layers"')
     page.get_by_role("button", name="Pause", exact=True).click()
-    expect(page.locator("#content")).to_contain_text("paused")
+    expect(page.locator("#content")).to_contain_text("pausing")
     page.get_by_role("button", name="Continue", exact=True).click()
     expect(page.locator("#content")).to_contain_text("running")
     page.get_by_role("button", name="Delete", exact=True).click()

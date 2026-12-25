@@ -8,6 +8,8 @@ Updated 2026-12-25 · Historical screening prototype · Independent field valida
   or cancellation before retrying.
 - Show when the full season can first be requested from the weather archive,
   including for previously saved partial downloads.
+- Let users continue a download while the current request is still finishing
+  after a pause was requested.
 - Verified a clean locked installation, 151 Python tests and the download flow
   in five Chrome viewport and theme combinations with mocked provider data.
 

@@ -1616,7 +1616,7 @@ async function refreshDownloads() {
       const active = ['running', 'pausing', 'paused'].includes(job.state)
       const choices = job.state === 'deleting' ? [] : [
         ...(job.state === 'running' ? [['pause', 'Pause']] : []),
-        ...(!['running', 'pausing', 'collected'].includes(job.state) ? [['resume', active ? 'Continue' : 'Retry / continue']] : []),
+        ...(!['running', 'collected'].includes(job.state) ? [['resume', active ? 'Continue' : 'Retry / continue']] : []),
         ['delete', 'Delete'],
       ]
       for (const [action, label] of choices) {
