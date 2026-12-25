@@ -131,17 +131,18 @@ def control(root, key, action):
             return start(
                 root, key, json.loads((folder / "field.json").read_text())
             ).state
-        if job and job.state in {"running", "pausing", "paused", "deleting"}:
+        if job:
             with job.condition:
-                if job.state == "deleting":
+                if job.state == "deleting" or (job.state == "paused" and action == "pause"):
                     return job.state
-                job.state = {
-                    "pause": "pausing",
-                    "resume": "running",
-                    "delete": "deleting",
-                }[action]
-                job.condition.notify_all()
-                return job.state
+                if job.state in {"running", "pausing", "paused"}:
+                    job.state = {
+                        "pause": "pausing",
+                        "resume": "running",
+                        "delete": "deleting",
+                    }[action]
+                    job.condition.notify_all()
+                    return job.state
         if action == "delete":
             shutil.rmtree(folder)
             if job:

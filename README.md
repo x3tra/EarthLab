@@ -1,11 +1,12 @@
 # EarthLab
 
-### About the project
-This project is mainly made for the USEF. In the project, we want to make recomendations for the farmers what to grow on their territories using GIS.
+EarthLab is a research prototype for comparing crops on fields in Uzbekistan.
+The planner screens historical soil and weather records against crop profiles
+and displays price benchmarks. The bundled Urgench field supports an offline
+demonstration. Independent field validation is still open.
 
-In the [methodology](methodology.md) there is info about crops we use and how we got results.
-
-In the [crops](crops/README.md) every crop requrinments are specified.
+The [crop profiles](crops/README.md) describe the catalogue used by the planner.
+The [methodology notes](methodology.md) document the original research plan.
 
 ### Installation
 
@@ -21,6 +22,8 @@ uv run --locked earthlab
 
 Open the [field planner](http://127.0.0.1:8000/) in your browser. Select
 **Open pilot example**, then **Analyze field** to try the bundled Urgench dataset.
+Run the planner from this checkout. It reads crop profiles, reference prices
+and the example field from directories alongside the Python package.
 Map tiles and downloads for your own field require an internet connection.
 Press `Ctrl+C` in the terminal to stop the server.
 

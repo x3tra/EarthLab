@@ -178,3 +178,18 @@ def test_screening_shows_published_budgets_and_separate_market_quotes(demo):
     assert rows["Chickpea"]["market_quotes"][0]["low_uzs_t"] == 15000000
     assert rows["Common bean"]["market_quotes"][0]["low_uzs_t"] == 29990000
     assert all(rows[crop]["price_benchmark"] is None for crop in selection[2:])
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_same_pilot_footprint_keeps_data_and_prices(demo, reverse):
+    points = demo["points"][1:] + demo["points"][:1]
+    plan = demo | {"points": points[::-1] if reverse else points}
+    for endpoint in ["/field-export", "/compare", "/suitability", "/field-map/task"]:
+        expected = client.post(endpoint, json=demo)
+        actual = client.post(endpoint, json=plan)
+        assert actual.status_code == expected.status_code == 200
+        if endpoint == "/field-export":
+            assert actual.json()["soil"] == expected.json()["soil"]
+            assert actual.json()["input_scope"] == "illustrative pilot"
+        else:
+            assert actual.json() == expected.json()
