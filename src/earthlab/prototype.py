@@ -14,6 +14,7 @@ import json
 import os
 import subprocess
 from datetime import date
+from importlib.metadata import version
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -117,7 +118,7 @@ def crop_options():
 
 @app.get("/api/version")
 def api_version():
-    return {"revision": site_version()}
+    return {"version": version("earthlab"), "revision": site_version()}
 
 
 class CropSelection(Boundary):

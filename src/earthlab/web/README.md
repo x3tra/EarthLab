@@ -118,3 +118,9 @@ and light, dark or system appearance. Preferences are shared across the planner
 and crop prices page and stored in this browser. UI translations are maintained
 in `localization.js`. Source records, downloaded results and untranslated
 technical details retain their original text.
+
+## Site version
+
+The planner and crop prices show the installed EarthLab release and the short
+Git revision in their shared header. The `-dirty` suffix indicates local changes.
+When Git metadata is unavailable, the header shows the release alone.

@@ -11,6 +11,13 @@ def exercise(page):
     """Switch preferences without losing inputs, then navigate and reload."""
     page.route("https://**/*", lambda route: route.abort())
     page.goto(URL)
+    info = page.request.get(f"{URL}/api/version").json()
+    version_label = page.locator("#appVersion")
+    expected_version = f"v{info['version']}"
+    if info["revision"] != "unknown":
+        expected_version += f" · {info['revision']}"
+    expect(version_label).to_be_visible()
+    expect(version_label).to_have_text(expected_version)
     root = page.locator("html")
     language = page.locator("#languagePreference")
     theme = page.locator("#themePreference")
@@ -30,6 +37,8 @@ def exercise(page):
     expect(page.locator("#analysis h1")).to_have_text("Ekinlar uchun yaroqlilik")
 
     page.locator("#pricesNav").click()
+    expect(version_label).to_be_visible()
+    expect(version_label).to_have_text(expected_version)
     expect(root).to_have_attribute("lang", "uz")
     expect(root).to_have_attribute("data-theme", "light")
     expect(page.locator("h1")).to_have_text("Ekin narxlari")
