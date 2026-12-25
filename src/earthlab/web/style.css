@@ -1229,7 +1229,11 @@ dialog:has(.download-item) { --download-link: #146044; background:#fff }
   padding: 6px;
   font-size: 13px;
 }
-.bar:has(#languagePreference) .badge { display: none; }
+.site-version {
+  color: var(--gray);
+  font-size: 13px;
+  padding-bottom: 8px;
+}
 @media (max-width: 760px) {
   .bar { height: auto; flex-wrap: wrap; padding-block: 8px; }
   .bar nav { order: 3; width: 100%; min-height: 36px; }

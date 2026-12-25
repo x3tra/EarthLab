@@ -2,13 +2,22 @@
 
 import json
 from datetime import date
+from importlib.metadata import version
 
 import pytest
 from fastapi.testclient import TestClient
 
 from earthlab import prototype
 from earthlab.collection import field_key
-from earthlab.suitability import RULES, analyze, fit, gaps, soil_texture, texture_class, window
+from earthlab.suitability import (
+    RULES,
+    analyze,
+    fit,
+    gaps,
+    soil_texture,
+    texture_class,
+    window,
+)
 
 client = TestClient(prototype.app)
 
@@ -21,7 +30,10 @@ def pilot():
 def test_api_reports_served_revision():
     response = client.get("/api/version")
     assert response.status_code == 200
-    assert response.json()["revision"]
+    assert response.json() == {
+        "version": version("earthlab"),
+        "revision": prototype.site_version(),
+    }
 
 
 def test_catalog_completeness():
