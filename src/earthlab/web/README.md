@@ -127,3 +127,17 @@ technical details retain their original text.
 The planner and crop prices show the installed EarthLab release and the short
 Git revision in their shared header. The `-dirty` suffix indicates local changes.
 When Git metadata is unavailable, the header shows the release alone.
+
+
+### Crop budget comparison
+
+After analyzing a field, enter expected yield, sale price and variable costs per
+hectare in the crop cards. Enter a whole-field budget in the comparison panel
+and set the downside yield and price reductions independently. The comparison
+lists complete estimates in descending order of base gross margin.
+
+Both scenarios apply the same variable costs to the entire area. The cash
+requirement assumes all variable costs are paid before the first sale. Break-even
+price divides variable cost per hectare by expected yield and is unavailable
+when yield is zero. The comparison assumes all harvest is sold and excludes fixed
+costs. Budget estimates reset when a new field analysis is run.
