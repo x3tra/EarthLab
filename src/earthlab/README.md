@@ -13,8 +13,15 @@ POST /field-data collects or reuses soil and weather for the submitted polygon a
 
 ## Background collection API
 
-The planner starts collections with `POST /downloads` (points, season and a required name of 1–48 characters) and
-polls `GET /downloads`. `POST /downloads/{field_id}/pause`, `/resume`, and
+The planner sends points and a required name of 1–48 characters to
+`POST /downloads`. Omitting `season` starts one collection per supported season
+and returns each season's field ID and state, keyed by October start year.
+Existing callers can pass `season` to start one collection and receive its field
+ID and state directly. Active and completed jobs are reused, including completed
+jobs saved by a previous server process. Partial collections can be retried.
+`POST /downloads/status` checks the saved and active states for a boundary given
+its points. `GET /downloads` lists the individual collections.
+`POST /downloads/{field_id}/pause`, `/resume`, and
 `/delete` control a collection. Deletion waits for the active provider request
 to finish, then removes cached files. `GET /downloads/{field_id}/file?name=...`
 serves saved sources; JSON can be previewed in the planner. Path traversal

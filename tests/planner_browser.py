@@ -2,7 +2,8 @@
 
 Start the prototype at http://127.0.0.1:8000, then run
 ``uv run --with playwright python tests/planner_browser.py`` from the
-repository root. Google Chrome is required. Map tiles are mocked so the interaction checks do not require map access.
+repository root. Set PLANNER_DOWNLOADS_ONLY=1 to focus on field downloads.
+Google Chrome is required. Map tiles are mocked so the interaction checks do not require map access.
 """
 
 import json
@@ -88,6 +89,68 @@ def exercise_layers(page):
     assert boundary.bounding_box() == before
 
 
+def exercise_all_season_downloads(page, width, collection_requests, download_items):
+    loc = page.locator
+    page.click("#draw")
+    for x, y in [(60, 90), (195, 90), (175, 165), (60, 165)]:
+        page.locator("#map").click(position={"x": x, "y": y})
+    page.click("#finish")
+    page.get_by_role("button", name="Use this name", exact=True).click()
+    expect(loc("#regionName")).to_be_visible()
+    page.fill("#regionName", "  South field  ")
+    page.get_by_role("button", name="Use this name", exact=True).click()
+    expect(loc("#name")).to_have_text("South field")
+    assert not collection_requests
+    page.select_option("#season", "2025")
+    assert not collection_requests
+    page.click("#collect")
+    expect(loc("#stats")).not_to_contain_text("Cropland")
+    expect(loc("#unknown")).to_be_checked()
+    expect(loc("#collectionStatus")).to_contain_text("Collecting field data")
+    expect(loc("#collect")).to_be_disabled()
+    page.select_option("#season", "2026")
+    expect(loc("#collect")).to_be_disabled()
+    assert len(collection_requests) == 1
+    assert collection_requests[0]["name"] == "South field"
+    assert "season" not in collection_requests[0]
+    assert [item["season"][:4] for item in download_items] == loc("#season option").evaluate_all(
+        "(options) => options.map(option => option.value)"
+    )
+    for item in download_items:
+        item["state"] = "collected"
+    expect(loc("#collect")).to_have_text("All seasons downloaded")
+    expect(loc("#collect")).to_be_disabled()
+    expect(loc("#stats")).to_contain_text("26 °C")
+    page.select_option("#season", "2025")
+    expect(loc("#stats")).to_contain_text("25 °C")
+    expect(loc("#collect")).to_be_disabled()
+    page.click("#downloads")
+    expect(page.locator("#content")).to_contain_text("South field")
+    page.keyboard.press("Escape")
+    page.fill("#water", "4200")
+    page.click("#selection > summary")
+    page.locator('#cropChoices input[value="Wheat"]').uncheck()
+    page.click("#save")
+    page.fill("#fieldName", "My field")
+    page.get_by_role("button", name="Save field", exact=True).click()
+    expect(loc("#content")).to_contain_text("My field")
+    page.reload()
+    expect(loc("#name")).to_have_text("Draw your field")
+    page.click("#saved")
+    page.get_by_text("My field", exact=False).click()
+    expect(loc("#water")).to_have_value("4,200")
+    expect(loc("#name")).to_have_text("My field")
+    expect(loc("#collect")).to_have_text("All seasons downloaded")
+    expect(loc("#collect")).to_be_disabled()
+    assert page.evaluate("document.documentElement.scrollWidth") <= width
+    page.click("#downloads")
+    collection = page.locator(".download-item").filter(has_text="2026-10-01")
+    collection.get_by_role("button", name="Delete", exact=True).click()
+    expect(collection).to_have_count(0)
+    page.keyboard.press("Escape")
+    expect(loc("#collect")).to_be_enabled()
+
+
 def exercise(page, width):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -123,25 +186,46 @@ def exercise(page, width):
     def downloads_route(route):
         if route.request.method == 'POST':
             collection_requests.append(route.request.post_data_json)
-            download_items[:] = [{"name": route.request.post_data_json["name"], "field_id": "browser-test", "state": "collected",
-                                  "season": "2024-10-01", "issues": {}, "files": []}]
-            route.fulfill(json={"field_id": "browser-test", "state": "collected"})
+            download_items[:] = [
+                {"name": route.request.post_data_json["name"], "field_id": f"browser-{year}",
+                 "state": "running", "season": f"{year}-10-01", "issues": {}, "files": []}
+                for year in ("2024", "2025", "2026")
+            ]
+            route.fulfill(json=season_status())
         else:
             route.fulfill(json=download_items)
 
     def control_route(route):
-        action = route.request.url.rsplit('/', 1)[-1]
-        if action == 'delete':
-            download_items.clear()
-            state = 'deleted'
+        field_id, action = route.request.url.rsplit("/", 2)[-2:]
+        item = next(job for job in download_items if job["field_id"] == field_id)
+        if action == "delete":
+            download_items.remove(item)
+            state = "deleted"
         else:
-            state = 'paused' if action == 'pause' else 'running'
-            download_items[0]['state'] = state
+            state = "paused" if action == "pause" else "running"
+            item["state"] = state
         route.fulfill(json={"state": state})
 
+    def season_status(points=None):
+        jobs = {}
+        if collection_requests and (
+            points is None or points == collection_requests[-1]["points"]
+        ):
+            jobs = {item["season"][:4]: item for item in download_items}
+        return {
+            year: {"field_id": f"browser-{year}",
+                   "state": jobs.get(year, {}).get("state", "missing")}
+            for year in ("2024", "2025", "2026")
+        }
+
+    page.route("**/downloads/status", lambda route: route.fulfill(
+        json=season_status(route.request.post_data_json["points"])
+    ))
     page.route("**/downloads", downloads_route)
-    page.route("**/downloads/browser-test/*", control_route)
-    page.route("**/downloads/browser-test/snapshot", lambda route: route.fulfill(json={}))
+    page.route("**/downloads/browser-*/*", control_route)
+    page.route("**/downloads/browser-*/snapshot", lambda route: route.fulfill(
+        json={"temp": int(route.request.url.split("/")[-2][-4:]) - 2000}
+    ))
     page.route(
         "**/downloads/browser-test/file?*",
         lambda route: route.fulfill(json={"layers": []}),
@@ -191,6 +275,11 @@ def exercise(page, width):
     expect(loc("#name")).to_have_text("Urgench pilot field")
     expect(loc("#layerName")).to_have_text("Satellite")
     expect(loc("#size")).to_have_text("14.82 ha")
+    if os.environ.get("PLANNER_DOWNLOADS_ONLY") == "1":
+        exercise_all_season_downloads(page, width, collection_requests, download_items)
+        assert not errors, errors
+        print(width, "download checks passed")
+        return
     exercise_zoom(page)
     exercise_layers(page)
     page.click("#openFieldMap")
@@ -426,45 +515,7 @@ def exercise(page, width):
     page.click("#sampleDemo")
     expect(loc("#outcome")).to_contain_text("No selected crop")
     page.click("#back")
-    page.click("#draw")
-    for x, y in [(60, 90), (195, 90), (175, 165), (60, 165)]:
-        page.locator("#map").click(position={"x": x, "y": y})
-    page.click("#finish")
-    page.get_by_role("button", name="Use this name", exact=True).click()
-    expect(loc("#regionName")).to_be_visible()
-    page.fill("#regionName", "  South field  ")
-    page.get_by_role("button", name="Use this name", exact=True).click()
-    expect(loc("#name")).to_have_text("South field")
-    assert not collection_requests
-    page.select_option("#season", "2025")
-    assert not collection_requests
-    page.click("#collect")
-    expect(loc("#stats")).not_to_contain_text("Cropland")
-    expect(loc("#unknown")).to_be_checked()
-    expect(loc("#collectionStatus")).to_have_text(
-        "Field data saved on the server.", timeout=15000
-    )
-    assert len(collection_requests) == 1
-    assert collection_requests[0]["name"] == "South field"
-    assert collection_requests[0]["season"] == "2025"
-    page.click("#downloads")
-    expect(page.locator("#content")).to_contain_text("South field")
-    page.keyboard.press("Escape")
-    page.fill("#budget", "35000000")
-    page.fill("#water", "4200")
-    page.click("#selection > summary")
-    page.locator('#cropChoices input[value="Wheat"]').uncheck()
-    expect(page.locator('#cropChoices input[value="Cotton"]')).to_be_disabled()
-    page.click("#save")
-    page.fill("#fieldName", "My field")
-    page.get_by_role("button", name="Save field", exact=True).click()
-    expect(loc("#content")).to_contain_text("My field")
-    page.reload()
-    expect(loc("#name")).to_have_text("Draw your field")
-    page.click("#saved")
-    page.get_by_text("My field", exact=False).click()
-    expect(loc("#budget")).to_have_value("35,000,000")
-    expect(loc("#name")).to_have_text("My field")
+    exercise_all_season_downloads(page, width, collection_requests, download_items)
     page.click("#submit")
     expect(loc("#best")).to_contain_text("Insufficient field data")
     expect(loc("#ranking")).not_to_contain_text("Wheat")

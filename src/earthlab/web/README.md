@@ -6,9 +6,12 @@
 
 1. Select **Draw field**, place corners on the map and select **Finish field**.
    Enter a required field name. Select **Download field data** when ready to
-   collect data for that polygon and season. Drawing, naming and changing the
-   season do not start collection. The snapshot shows topsoil pH and seasonal
-   weather when sufficient data is available.
+   collect data for that polygon across every season in the selector. Drawing,
+   naming and changing the season do not start collection. Completed seasons
+   are skipped, and the button is disabled once all seasons are complete.
+   You can retry partial seasons as more observations become available. The
+   snapshot shows topsoil pH and weather for the selected season when sufficient
+   data is available.
 2. Open **Available crops** to change the selection. Expand a disabled
    **(Not ready)** row to see missing evidence. Enter a water supply in m³/ha
    if known. Leave it blank to see rain-only gaps without scoring water.

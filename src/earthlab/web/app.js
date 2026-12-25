@@ -21,7 +21,7 @@ $('help').onclick = () =>
   modal(
     'How it works',
     `
-<p>Start with the saved Urgench example or select Draw field, tap at least three corners, finish and name the field. Select Download field data to start collection. Drag or zoom to move around Uzbekistan.</p>
+<p>Start with the saved Urgench example or select Draw field, tap at least three corners, finish and name the field. Select Download field data to collect all listed seasons. Drag or zoom to move around Uzbekistan.</p>
 <p>Choose a completed season and select Analyze field. Irrigation is optional. Save keeps a copy in this browser.</p>
 <p>Only crops with reviewed data and a planting scenario are selectable. Open unavailable crops to see missing evidence. The separate economics demo uses fictional values.</p>
 <p>Use the layer menu to switch between satellite imagery and OpenStreetMap streets. Live maps request the visible area from the selected provider.</p>`,
@@ -739,7 +739,8 @@ function draw(active) {
   $('drawing').hidden = !active
   $('map').style.cursor = active ? 'crosshair' : ''
   $('draw').disabled = active
-  for (const id of ['submit', 'save', 'collect', 'downloadReport', 'sampleDemo', 'openFieldMap']) $(id).disabled = active || !field.points.length
+  for (const id of ['submit', 'save', 'downloadReport', 'sampleDemo', 'openFieldMap']) $(id).disabled = active || !field.points.length
+  renderCollection()
   paint()
 }
 $('draw').onclick = () => draw(true)
@@ -798,11 +799,13 @@ $('finish').onclick = async () => {
 }
 
 function snapshot() {
-  const data = field.snapshot
-  const season = $('season').value === (field.snapshotSeason ?? field.season)
+  const selected = $('season').value
+  const downloaded = collection.snapshots[selected]?.data
+  const data = downloaded ?? field.snapshot
+  const season = downloaded != null || selected === (field.snapshotSeason ?? field.season)
   const stats = [
-    ['layers', 'Land cover', data?.land_cover ?? 'Unknown'],
-    ['sprout', 'Topsoil pH', data?.ph ?? 'Unknown'],
+    ['layers', 'Land cover', data?.land_cover ?? field.snapshot?.land_cover ?? 'Unknown'],
+    ['sprout', 'Topsoil pH', data?.ph ?? field.snapshot?.ph ?? 'Unknown'],
     [
       'thermometer',
       'Mean temp.',
@@ -826,8 +829,8 @@ $('season').onchange = () => {
   paint()
   collectionVersion++
   snapshot()
-  $('collect').disabled = drawing || !field.points.length
-  $('collectionStatus').textContent = 'Select Download field data to collect this season.'
+  renderCollection()
+  refreshCollectionSnapshot()
 }
 function saltState() {
   $('salt').disabled = $('unknown').checked
@@ -846,9 +849,8 @@ function edit() {
 function load(saved) {
   closeFieldMap()
   collectionVersion++
-  $('collectionStatus').textContent = saved.pilot_example && saved.season === '2024'
-    ? 'Pilot data is included. Select Analyze field.'
-    : 'Select Download field data to collect missing sources.'
+  clearTimeout(collection.timer)
+  collection = {jobs: null, snapshots: {}}
   // Legacy saved pilots may contain fictional inputs.
   if (saved.pilot_example && !saved.screeningVersion) saved = {...saved, water:null, budget:null, salinity:null}
   field = {...saved, screeningVersion:1}
@@ -875,6 +877,7 @@ function load(saved) {
   saltState()
   snapshot()
   draw(false)
+  refreshCollection()
   center()
 }
 $('reset').onclick = async () => {
@@ -979,51 +982,110 @@ function downloadJSON(report, filename) {
 }
 
 let collectionVersion = 0
+let collection = {jobs: null, snapshots: {}}
+const collectionActive = new Set(['running', 'pausing', 'paused', 'deleting'])
+
+function renderCollection() {
+  const seasons = [...$('season').options].map(option => option.value)
+  const states = seasons.map(season => collection.jobs?.[season]?.state)
+  const complete = states.every(state => state === 'collected')
+  const active = states.some(state => collectionActive.has(state))
+  const button = $('collect')
+  button.disabled = drawing || !field.points.length || collection.starting ||
+    (!collection.jobs && !collection.error) || complete || active
+  button.textContent = complete ? 'All seasons downloaded' : 'Download field data'
+  if (!field.points.length) return
+
+  let status = 'Select Download field data to collect all listed seasons.'
+  if (collection.starting) status = 'Starting collection…'
+  else if (collection.error) status = 'Could not confirm collection. Check Downloads or retry.'
+  else if (!collection.jobs) status = 'Checking downloaded seasons…'
+  else if (complete) status = 'Field data for all seasons is saved on the server.'
+  else if (states.includes('running')) status = 'Collecting field data… Manage it in Downloads.'
+  else if (states.includes('pausing')) status = 'Pausing after the current request…'
+  else if (states.includes('deleting')) status = 'Deleting field data…'
+  else if (states.includes('paused')) status = 'Collection paused. Continue in Downloads.'
+  else if (states.includes('partial')) status = 'Some seasonal data is unavailable. You can retry collection.'
+  else if (states.includes('failed')) status = 'Collection failed. You can retry collection.'
+  else if (states.includes('interrupted')) status = 'Collection interrupted. You can retry collection.'
+  else if (field.pilot_example && $('season').value === '2024') status = 'Pilot data is included. Select Analyze field.'
+  $('collectionStatus').textContent = status
+}
+
+async function refreshCollectionSnapshot() {
+  const current = collection
+  const season = $('season').value
+  const job = current.jobs?.[season]
+  if (!['collected', 'partial'].includes(job?.state)) return
+  const existing = current.snapshots[season]
+  if (existing?.job === job) return
+  const entry = {job, data: existing?.data}
+  current.snapshots[season] = entry
+  try {
+    entry.data = await request(`/downloads/${job.field_id}/snapshot`)
+    if (current === collection && current.snapshots[season] === entry) snapshot()
+  } catch {
+    if (current.snapshots[season] === entry) delete current.snapshots[season]
+  }
+}
+
+function updateCollection(jobs) {
+  for (const [season, job] of Object.entries(jobs)) {
+    const prior = collection.jobs?.[season]
+    if (prior?.state === job.state && prior.field_id === job.field_id) jobs[season] = prior
+    if (['missing', 'deleting'].includes(job.state)) delete collection.snapshots[season]
+  }
+  collection.jobs = jobs
+  collection.error = false
+  renderCollection()
+  snapshot()
+  refreshCollectionSnapshot()
+  if (Object.values(jobs).some(job => collectionActive.has(job.state))) {
+    collection.timer = setTimeout(refreshCollection, 1000)
+  }
+}
+
+async function refreshCollection() {
+  if (!field.points.length || collection.starting) return
+  const current = collection
+  clearTimeout(current.timer)
+  const check = current.check = {}
+  try {
+    const jobs = await request('/downloads/status', {points: field.points})
+    if (current === collection && current.check === check) updateCollection(jobs)
+  } catch {
+    if (current !== collection || current.check !== check) return
+    current.error = true
+    renderCollection()
+    if (Object.values(current.jobs ?? {}).some(job => collectionActive.has(job.state))) {
+      current.timer = setTimeout(refreshCollection, 1000)
+    }
+  }
+}
+
 async function collectField() {
+  if ($('collect').disabled) return
+  const current = collection
   if (!field.name?.trim()) {
     const name = await askFieldName()
-    if (!name) return
+    if (!name || current !== collection) return
     field.name = name
     $('name').textContent = name
   }
-  const version = ++collectionVersion
-  const season = $('season').value
-  $('collect').disabled = true
-  $('collectionStatus').textContent = 'Starting collection…'
+  current.starting = true
+  current.check = null
+  clearTimeout(current.timer)
+  renderCollection()
   try {
-    const job = await request('/downloads', {points: field.points, season, name: field.name})
-    field.field_id = job.field_id
-    while (version === collectionVersion) {
-      const jobs = await request('/downloads')
-      const current = jobs.find(item => item.field_id === job.field_id)
-      if (!current || ['deleted', 'deleting'].includes(current.state)) {
-        $('collectionStatus').textContent = 'Collection deleted.'
-        break
-      }
-      $('collectionStatus').textContent = {
-        running: 'Collecting field data… Manage it in Downloads.',
-        pausing: 'Pausing after the current request…',
-        paused: 'Collection paused. Continue in Downloads.',
-        collected: 'Field data saved on the server.',
-        partial: 'Some data is unavailable. Review or retry in Downloads.',
-        failed: 'Collection failed. Retry in Downloads.',
-        interrupted: 'Collection interrupted. Continue in Downloads.',
-      }[current.state] || current.state
-      if (['collected', 'partial'].includes(current.state)) {
-        const data = await request(`/downloads/${job.field_id}/snapshot`)
-        if (version !== collectionVersion) return
-        field.snapshot = data
-        field.snapshotSeason = season
-        snapshot()
-        break
-      }
-      if (['failed', 'interrupted'].includes(current.state)) break
-      await new Promise(resolve => setTimeout(resolve, 1000))
-    }
-  } catch (e) {
-    if (version === collectionVersion) $('collectionStatus').textContent = 'Could not confirm collection. Check Downloads or retry.'
-  } finally {
-    if (version === collectionVersion) $('collect').disabled = drawing
+    const jobs = await request('/downloads', {points: field.points, name: field.name})
+    if (current !== collection) return
+    current.starting = false
+    updateCollection(jobs)
+  } catch {
+    if (current !== collection) return
+    current.starting = false
+    current.error = true
+    renderCollection()
   }
 }
 $('collect').onclick = collectField
@@ -1557,14 +1619,7 @@ async function refreshDownloads() {
               closeFieldMap()
               paint()
             }
-            if (action === 'delete' && field.field_id === job.field_id) {
-              collectionVersion++
-              delete field.snapshot
-              delete field.field_id
-              snapshot()
-              $('collect').disabled = drawing || !field.points.length
-              $('collectionStatus').textContent = 'Collection deleted.'
-            }
+            refreshCollection()
             downloadsSignature = ''
             await refreshDownloads()
           } catch (e) { error(e) }
@@ -1582,8 +1637,7 @@ async function refreshDownloads() {
             if (!downloadsOpen || !dialog.open) return
             dialog.close()
             load({name: job.name, points: task.points, ha: task.area_ha,
-                  season: task.season, field_id: job.field_id})
-            $('collectionStatus').textContent = 'Field opened from Downloads.'
+                  season: task.season})
             showFieldMap(task)
           } catch (e) {
             if (downloadsOpen && dialog.open) $('content').textContent = e.message
