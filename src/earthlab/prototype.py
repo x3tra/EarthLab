@@ -80,12 +80,15 @@ def site_version():
         ).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         revision = "unknown"
-    dirty = subprocess.run(
-        ["git", "-C", str(PROJECT), "status", "--porcelain"],
-        check=False,
-        capture_output=True,
-        text=True,
-    ).stdout.strip()
+    try:
+        dirty = subprocess.run(
+            ["git", "-C", str(PROJECT), "status", "--porcelain"],
+            check=False,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+    except OSError:
+        return revision
     return revision + ("-dirty" if dirty else "")
 
 

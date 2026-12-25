@@ -414,3 +414,33 @@ def test_price_alternatives_preserve_crop_identity():
     for row in rows:
         if row["crop"] in {"chickpea", "common_bean"}:
             assert not row["base_uzs_t"]
+
+
+@pytest.mark.parametrize(
+    ("land_cover", "expected"),
+    [
+        ("Cropland", 100),
+        ("cropland", 100),
+        ("Non-cropland", 0),
+        ("non cropland", 0),
+        ("noncropland", 0),
+        ("Snow and ice", 0),
+    ],
+)
+def test_land_cover_categories_do_not_misclassify_non_cropland(pilot, land_cover, expected):
+    pilot["land_cover"] = land_cover
+    row = analyze(pilot, ["Barley"], 0)["crops"][0]
+    assert row["factors"]["Land cover"] == expected
+
+
+def test_non_cropland_scenario_reduces_suitability(pilot):
+    from earthlab.suitability.scenario import LandCoverScenario
+
+    result = analyze(
+        pilot,
+        ["Barley"],
+        4000,
+        LandCoverScenario(factor="land_cover", value=0),
+    )
+    assert result["scenario"]["crops"][0]["factors"]["Land cover"] == 0
+    assert result["scenario"]["crops"][0]["score"] == 0
