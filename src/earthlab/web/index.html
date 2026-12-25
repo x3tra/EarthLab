@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="/static/leaflet.css" />
     <link rel="stylesheet" href="/static/style.css?v=downloads-width" />
     <script defer src="/static/leaflet.js"></script>
-    <script defer src="/static/app.js?v=downloads-width"></script>
+    <script defer src="/static/app.js?v=budget-comparison"></script>
   <script src="/static/preferences.js"></script>
 <script defer src="/static/localization.js?v=all-seasons"></script>
 </head>
@@ -200,6 +200,17 @@
           <details id="factorContext"><summary>All suitability factors</summary><div id="factorTable"></div></details>
         </div>
         <div id="analysisWhatIf"></div>
+        <section id="budgetComparison" class="card crop-economics" aria-labelledby="budgetComparisonTitle">
+          <div class="economics-heading"><b id="budgetComparisonTitle">Crop budget comparison</b></div>
+          <div class="economics-grid">
+            <label><span>Field budget (UZS)</span><input id="comparisonBudget" type="number" min="0" step="any"></label>
+            <label><span>Yield reduction (%)</span><input id="yieldReduction" type="number" min="0" max="100" step="any" required value="25"></label>
+            <label><span>Sale price reduction (%)</span><input id="priceReduction" type="number" min="0" max="100" step="any" required value="20"></label>
+          </div>
+          <small>Enter estimates in each crop card. Cash needed assumes all variable costs are paid before sale. Gross margin excludes fixed costs and assumes the entire harvest is sold.</small>
+          <p id="budgetComparisonStatus"></p>
+          <ol id="budgetComparisonRows"></ol>
+        </section>
         <div id="ranking"></div>
         <p id="limits"></p>
       </section>
