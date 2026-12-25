@@ -38,6 +38,7 @@ def test_pause_resume_and_delete(tmp_path, monkeypatch):
     assert downloads.control(tmp_path, key, "pause") == "pausing"
     release.set()
     wait_for(lambda: job.state == "paused")
+    assert downloads.control(tmp_path, key, "pause") == "paused"
     assert not calls
     assert downloads.control(tmp_path, key, "resume") == "running"
     wait_for(lambda: job.state == "collected")

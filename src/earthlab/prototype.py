@@ -22,7 +22,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError, field_validator
-from shapely.geometry import Polygon
+from shapely.geometry import Polygon, shape
 
 from earthlab.collection import collect, field_key
 from earthlab.field_report import area_hectares, field_record
@@ -224,11 +224,15 @@ ECONOMICS = {
 }
 
 
+def matches_boundary(plan, geometry):
+    """Compare field footprints independently of vertex order and winding."""
+    return Polygon(plan.points).equals(shape(geometry))
+
+
 def harvest_prices(plan, folder=None):
     """Select harvest-month benchmarks for the pilot or the national market."""
     pilot = json.loads(EXAMPLE.read_text()) if EXAMPLE.is_file() else {}
-    boundary = pilot.get("boundary", {}).get("geometry", {}).get("coordinates", [[]])[0]
-    local = [list(point) for point in plan.points] == boundary[:-1]
+    local = bool(pilot) and matches_boundary(plan, pilot["boundary"]["geometry"])
     observations = price_rows(folder)
     result = {}
     for crop in plan.selected_crops:
@@ -371,7 +375,7 @@ def export_field(plan: ExportPlan):
     if plan.pilot_example and EXAMPLE.is_file():
         candidate = json.loads(EXAMPLE.read_text())
         if (
-            candidate["boundary"]["geometry"] == boundary
+            matches_boundary(plan, candidate["boundary"]["geometry"])
             and candidate["season_start"] == report["season_start"]
         ):
             example = candidate
@@ -401,7 +405,7 @@ def export_field(plan: ExportPlan):
     )
     if plan.water is not None and plan.budget is not None:
         report["sample_comparison"] = {
-            "description": "Fictional wheat and barley scenarios using the planner inputs. SoilGrids predictions do not determine eligibility.",
+            "description": "Fictional crop scenarios using the planner inputs. SoilGrids predictions do not determine eligibility.",
             "units": {
                 "water": "m³/ha",
                 "limit": "ECe dS/m",
@@ -465,7 +469,7 @@ def suitability(plan: ScreeningPlan):
     if plan.pilot_example and EXAMPLE.is_file():
         pilot = json.loads(EXAMPLE.read_text())
         if (
-            pilot["boundary"]["geometry"] == record["boundary"]
+            matches_boundary(plan, pilot["boundary"]["geometry"])
             and pilot["season_start"] == record["season_start"]
         ):
             report = analyze(
@@ -644,9 +648,8 @@ def map_task_for_field(plan: MapField):
     record = record_for(plan)
     if plan.pilot_example and EXAMPLE.is_file():
         pilot, _ = map_record("pilot")
-        if (pilot["boundary"], pilot["season_start"]) == (
-            record["boundary"],
-            record["season_start"],
+        if pilot["season_start"] == record["season_start"] and matches_boundary(
+            plan, pilot["boundary"]
         ):
             return map_task("pilot")
     return map_task(field_key(record))

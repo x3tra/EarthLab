@@ -410,10 +410,11 @@ def exercise(page, width):
         const size = map.getSize()
         return size.x === container.clientWidth && size.y === container.clientHeight
     }""")
-    expect(loc("#cropChoices input:disabled")).to_have_count(13)
+    choices = loc("#cropChoices input")
+    expect(choices).to_have_count(17)
+    for choice in choices.all():
+        choice.set_checked(choice.input_value() in {"Barley", "Wheat", "Potato", "Onion"})
     expect(loc("#cropChoices input:checked")).to_have_count(4)
-    page.get_by_text("Sesame (Not ready)", exact=True).click()
-    expect(loc("#selection")).to_contain_text("seasonal water need")
     page.click("#selection > summary")
     page.click("#submit")
     expect(loc("#basis")).to_contain_text("Rain-only scenario")
@@ -481,7 +482,7 @@ def exercise(page, width):
     expect(loc(".scenario-result").first).to_be_hidden()
     expect(analysis_scenario.get_by_role("slider")).to_have_value("0")
     loc(".match summary").first.click()
-    expect(loc(".match").first).to_contain_text("67.2 mm")
+    expect(loc(".match").first).to_contain_text("66.4 mm")
     expect(barley.locator(".crop-sources")).to_contain_text(
         "clay loam (22.4% sand, 48.1% silt, 29.5% clay)"
     )
@@ -497,9 +498,10 @@ def exercise(page, width):
     page.fill("#salt","3.5")
     page.click("#sampleDemo")
     expect(loc("#outcome")).to_contain_text("barley alone")
-    expect(loc(".margin").first).to_contain_text("74,119,331")
+    expect(loc(".margin").first).to_contain_text("113,921,412")
     page.get_by_text("Downside", exact=True).click()
-    expect(loc("#outcome")).to_contain_text("No eligible")
+    expect(loc("#variation")).to_contain_text("Yield −25%")
+    expect(loc("#outcome")).to_contain_text("barley alone")
     page.get_by_text("Upside", exact=True).click()
     expect(loc("#outcome")).to_contain_text("barley alone")
     assert page.evaluate("document.documentElement.scrollWidth") <= width
@@ -519,8 +521,8 @@ def exercise(page, width):
     page.click("#submit")
     expect(loc("#best")).to_contain_text("Insufficient field data")
     expect(loc("#ranking")).not_to_contain_text("Wheat")
-    expect(loc("#ranking")).not_to_contain_text("Cotton")
-    expect(loc(".match")).to_have_count(3)
+    expect(page.get_by_role("heading", name="Cotton", exact=True)).to_be_visible()
+    expect(loc(".match")).to_have_count(16)
     assert not errors, errors
     print(width, "passed")
 

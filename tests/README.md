@@ -8,7 +8,7 @@ The same pytest command verifies the GIS snapshot and FastAPI demo, including po
 
 The M4 suite covers all 17 readiness records, conflicting bounds, exact limits,
 water scenarios, incomplete inputs, crop ordering and cache isolation. The browser
-check exercises the real pilot analysis and JSON download, disabled crops,
+check exercises the real pilot analysis and JSON download, crop selection,
 the separate fictional comparison and a saved polygon with mocked downloads.
 
 The map checks cover per-cell crop pH fit, transparent clipping, legacy

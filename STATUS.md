@@ -1,6 +1,20 @@
 # EarthLab roadmap
 
-Updated 2026-12-21 · M4 historical screening complete · Independent field validation remains open
+Updated 2026-12-25 · Historical screening prototype · Independent field validation remains open
+
+## Project review · 2026-12-25
+
+- All 17 catalogue entries have sufficient rules for historical screening.
+  The pilot covers one synthetic footprint. Validate the ranking on independent
+  fields and seasons with recorded irrigation, yield and costs before using it
+  to guide planting decisions.
+- Analysis, export, map lookup and price selection now recognize the same pilot
+  polygon after a change in starting vertex or winding direction.
+- Repeating a pause request leaves a background collection paused.
+- Verified 149 Python tests and linted the backend, tests and research scripts.
+- Fixed dark-theme scenario text and verified the planner in five Chrome
+  viewport/theme combinations plus preferences at three widths.
+
 ## Visible site version · 2026-12-25
 
 - Display the installed release and Git revision in the shared planner and prices header.

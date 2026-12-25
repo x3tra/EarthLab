@@ -35,7 +35,7 @@ The synchronous `/field-data` endpoint remains for existing callers.
 GET /crop-options returns crop, variety, ready and missing. Only crop names are
 used in scoring. POST /suitability accepts points, season, selected_crops,
 pilot_example and optional irrigation_m3_ha. It uses the exact cached field and
-season or the matching pilot. Unready selections return 422. Missing field
+season or the matching pilot. Pilot matching accepts the same polygon with a different starting corner or winding direction. Unready selections return 422. Missing field
 evidence yields unranked rows in a successful response. See the
 [offline API and reproduction guide](suitability/README.md).
 

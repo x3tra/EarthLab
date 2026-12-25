@@ -9,16 +9,16 @@ and land cover, then writes cropped rasters and a checksum manifest. An
 interrupted run can leave an incomplete destination without a manifest.
 """
 
-import json
 import hashlib
+import json
 import sys
-from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
-import requests
 import rasterio
+import requests
 from rasterio.windows import from_bounds
-from shapely.geometry import shape, box
+from shapely.geometry import box, shape
 
 out = Path(sys.argv[1])
 out.mkdir(exist_ok=False)
@@ -77,4 +77,4 @@ with ThreadPoolExecutor(3) as pool:
 clip('dem', 'https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N41_00_E060_00_DEM/Copernicus_DSM_COG_10_N41_00_E060_00_DEM.tif')
 clip('cover', 'https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N39E060_Map.tif')
 hashes = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in out.iterdir()}
-(out/'manifest.json').write_text(json.dumps(dict(urls=urls, sha256=hashes), indent=2, sort_keys=True))
+(out/'manifest.json').write_text(json.dumps({'urls': urls, 'sha256': hashes}, indent=2, sort_keys=True))

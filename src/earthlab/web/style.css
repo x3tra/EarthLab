@@ -876,7 +876,7 @@ dialog:has(.download-item) { --download-link: #146044; background:#fff }
 #analysis .intro { gap:16px; flex-wrap:wrap }
 .evidence, .match { padding:clamp(16px, 3vw, 28px) }
 .evidence { background:var(--pale); border-color:#c9dfce }
-#analysis p { margin-top:8px; font-size:14px; color:#46594f }
+#analysis p { margin-top:8px; font-size:14px; color:var(--analysis-copy, #46594f) }
 #ranking { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr)); gap:16px; margin:18px 0; align-items:start }
 .scenario-result { border-top:1px solid #dce4de; padding-top:8px }
 .match .row { justify-content:space-between; flex-wrap:wrap; gap:8px }
@@ -1199,6 +1199,7 @@ dialog:has(.download-item) { --download-link: #146044; background:#fff }
 :root[data-theme="dark"] {
   color-scheme: dark;
   --ink: #edf5ef;
+  --analysis-copy: var(--ink);
   --gray: #bdcec4;
   --green: #a4e1c1;
   --line: #40574b;
@@ -1212,7 +1213,7 @@ dialog:has(.download-item) { --download-link: #146044; background:#fff }
   background: var(--pale);
   border-color: var(--line);
 }
-:root[data-theme="dark"] :is(#analysis p, #help, .brand) { color: var(--ink); }
+:root[data-theme="dark"] :is(#help, .brand) { color: var(--ink); }
 :root[data-theme="dark"] :is(button, .bar nav a):hover { background: #314a3c; }
 :root[data-theme="dark"] .primary { background: #a4e1c1; color: #132c20; }
 :root[data-theme="dark"] .primary:hover { background: #c5efda; }
