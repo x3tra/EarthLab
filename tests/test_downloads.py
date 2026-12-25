@@ -227,3 +227,37 @@ def test_partial_season_displays_archive_date_for_existing_download(tmp_path, mo
     assert status["2026"]["archive_ready_on"] == "2027-10-05"
     listing = {item["field_id"]: item for item in client.get("/downloads").json()}
     assert listing[status["2026"]["field_id"]]["archive_ready_on"] == "2027-10-05"
+
+
+def test_field_download_controls_cover_only_the_matching_boundary(tmp_path, monkeypatch):
+    monkeypatch.setattr("earthlab.prototype.PROJECT", tmp_path)
+    root = tmp_path / "fields"
+    monkeypatch.setenv("EARTHLAB_FIELD_CACHE", str(root))
+    points = [[60.8, 41.56], [60.803, 41.56], [60.803, 41.563]]
+    keys = []
+    for year, ring in (("2024", points), ("2025", points[::-1]), ("2026", [
+        [60.9, 41.56], [60.903, 41.56], [60.903, 41.563],
+    ])):
+        record = record_for(CollectionInput(points=ring, season=year))
+        key = field_key(record)
+        keys.append(key)
+        folder = root / key
+        folder.mkdir(parents=True)
+        write_json(folder / "field.json", record)
+        write_json(folder / "download.json", {"name": "Same name"})
+
+    client = TestClient(app)
+    items = {item["field_id"]: item for item in client.get("/downloads").json()}
+    group = items[keys[0]]["field_group"]
+    assert items[keys[1]]["field_group"] == group
+    assert items[keys[2]]["field_group"] != group
+    base = f"/downloads/field/{group}"
+    try:
+        downloads.JOBS.update({(root, key): downloads.Job() for key in keys[:2]})
+        assert client.post(f"{base}/pause").json()["states"] == dict.fromkeys(keys[:2], "pausing")
+        assert client.post(f"{base}/resume").json()["states"] == dict.fromkeys(keys[:2], "running")
+    finally:
+        for key in keys[:2]:
+            downloads.JOBS.pop((root, key), None)
+    assert client.post(f"{base}/delete").json()["states"] == dict.fromkeys(keys[:2], "deleted")
+    assert [item["field_id"] for item in client.get("/downloads").json()] == keys[2:]

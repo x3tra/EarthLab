@@ -10,7 +10,9 @@ Updated 2026-12-25 · Historical screening prototype · Independent field valida
   including for previously saved partial downloads.
 - Let users continue a download while the current request is still finishing
   after a pause was requested.
-- Verified a clean locked installation, 151 Python tests and the download flow
+- Group all seasons under one download entry per field boundary, with shared
+  pause, continue and delete controls.
+- Verified a clean locked installation, 152 Python tests and the download flow
   in five Chrome viewport and theme combinations with mocked provider data.
 
 ## Project review · 2026-12-25

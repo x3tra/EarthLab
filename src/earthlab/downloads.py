@@ -12,7 +12,9 @@ from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from threading import Condition, Thread
 
-from earthlab.collection import archive_ready_on, collect, write_json
+from shapely.geometry import mapping, shape
+
+from earthlab.collection import archive_ready_on, collect, field_key, write_json
 from earthlab.prices import (
     PRICE_SNAPSHOT,
     REFERENCE_TABLE,
@@ -164,6 +166,34 @@ def listing(root):
         return _listing(root)
 
 
+def field_group(record, fallback):
+    boundary = record.get("boundary")
+    return field_key(mapping(shape(boundary).normalize())) if boundary else fallback
+
+
+def control_field(root, group, action):
+    with GUARD:
+        members = []
+        for folder in root.iterdir() if root.is_dir() else ():
+            if not re.fullmatch(r"[0-9a-f]{64}", folder.name) or folder.is_symlink():
+                continue
+            path = folder / "field.json"
+            if path.is_file() and field_group(json.loads(path.read_text()), folder.name) == group:
+                members.append(folder.name)
+        if not members:
+            raise FileNotFoundError
+        eligible = {
+            "pause": {"running"},
+            "resume": {"pausing", "paused", "partial", "failed", "interrupted"},
+            "delete": None,
+        }[action]
+        return {
+            key: control(root, key, action)
+            for key in members
+            if eligible is None or state_for(root, key) in eligible
+        }
+
+
 def _listing(root):
     result = []
     for folder in sorted(root.glob("*")):
@@ -196,6 +226,7 @@ def _listing(root):
         result.append(
             {
                 "field_id": folder.name,
+                "field_group": field_group(record, folder.name),
                 "name": name or f"Unnamed field · {folder.name[:8]}",
                 "created_at": created_at,
                 "state": state,

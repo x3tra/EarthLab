@@ -560,6 +560,16 @@ def list_downloads():
     return downloads.listing(cache_root())
 
 
+@app.post("/downloads/field/{group}/{action}")
+def control_field_download(group: str, action: Literal["pause", "resume", "delete"]):
+    from earthlab import downloads
+
+    try:
+        return {"states": downloads.control_field(cache_root(), group, action)}
+    except FileNotFoundError:
+        raise HTTPException(404, "Download not found.") from None
+
+
 @app.post("/downloads/{key}/{action}")
 def control_download(key: str, action: Literal["pause", "resume", "delete"]):
     from earthlab import downloads

@@ -24,9 +24,11 @@ The data_sha256 field identifies the raw data object serialized with Python
 json.dumps, sorted keys, ASCII escaping and compact separators. The pilot's
 additional sha256 identifies the original source file bytes.
 
-The planner's **Downloads** menu lists these saved collections, previews JSON
-and offers source file downloads. Pause/continue controls background requests.
-Deleting a collection removes its directory once the current request stops.
+The planner starts all selected field seasons with one download request.
+**Downloads** shows one entry per field boundary, with each season's files,
+coverage and map inside it. Pause, continue and delete apply to the field's
+season collections together. Deletion removes each season's directory once
+its current request stops.
 
 Shared provider GET requests retry temporary connection failures, timeouts and
 selected server errors twice. If coverage is still incomplete, the list keeps

@@ -1584,39 +1584,33 @@ async function refreshDownloads() {
     const content = $('content')
     content.replaceChildren()
     const note = document.createElement('p')
-    note.textContent = 'Pause finishes the current request first. Delete removes this collection and its saved files from the server. After a server restart, interrupted collections can be continued.'
+    note.textContent = 'Pause lets current requests finish. Delete removes the saved downloads for all seasons of the field.'
     content.append(note)
     if (!jobs.length) {
       const empty = document.createElement('p')
       empty.textContent = 'No downloads yet. Draw and name a field, then select Download field data.'
       content.append(empty)
     }
+    const fields = new Map()
     for (const job of jobs) {
-      const section = document.createElement('section')
-      section.className = 'download-item'
+      const group = job.field_group ?? job.field_id
+      if (!fields.has(group)) fields.set(group, [])
+      fields.get(group).push(job)
+    }
+    for (const [group, seasons] of fields) {
+      const fieldSection = document.createElement('section')
+      fieldSection.className = 'download-item'
       const title = document.createElement('h3')
-      title.textContent = job.name || `Unnamed field · ${job.field_id.slice(0, 8)}`
-      const status = document.createElement('p')
-      const bytes = job.files.reduce((sum, file) => sum + file.bytes, 0)
-      const created = new Date(job.created_at).toLocaleDateString()
-      status.textContent = `${created} · ${job.season} · ${job.state} · ${job.files.length} files · ${(bytes / 1024).toFixed(1)} KB`
-      section.append(title, status)
-      if (job.archive_ready_on) {
-        const archive = document.createElement('p')
-        archive.textContent = `The full season can be requested from the weather archive starting ${job.archive_ready_on}.`
-        section.append(archive)
-      }
-      if (Object.keys(job.issues).length) {
-        const issues = document.createElement('p')
-        issues.textContent = Object.values(job.issues).join(' ')
-        section.append(issues)
-      }
-      const actions = document.createElement('div')
-      actions.className = 'download-actions'
-      const active = ['running', 'pausing', 'paused'].includes(job.state)
-      const choices = job.state === 'deleting' ? [] : [
-        ...(job.state === 'running' ? [['pause', 'Pause']] : []),
-        ...(!['running', 'collected'].includes(job.state) ? [['resume', active ? 'Continue' : 'Retry / continue']] : []),
+      title.textContent = seasons[0].name || `Unnamed field · ${group.slice(0, 8)}`
+      fieldSection.append(title)
+      const controls = document.createElement('div')
+      controls.className = 'download-actions'
+      const states = seasons.map(job => job.state)
+      const choices = states.every(state => state === 'deleting') ? [] : [
+        ...(states.includes('running') ? [['pause', 'Pause']] : []),
+        ...(states.some(state => ['pausing', 'paused'].includes(state)) ? [['resume', 'Continue']] :
+          !states.includes('running') && states.some(state => ['partial', 'failed', 'interrupted'].includes(state))
+            ? [['resume', 'Retry / continue']] : []),
         ['delete', 'Delete'],
       ]
       for (const [action, label] of choices) {
@@ -1624,10 +1618,10 @@ async function refreshDownloads() {
         button.type = 'button'
         button.textContent = label
         button.onclick = async () => {
-          button.disabled = true
+          for (const control of controls.children) control.disabled = true
           try {
-            await request(`/downloads/${job.field_id}/${action}`, {})
-            if (action === 'delete' && mapTask?.key === job.field_id) {
+            await request(`/downloads/field/${group}/${action}`, {})
+            if (action === 'delete' && seasons.some(job => job.field_id === mapTask?.key)) {
               closeFieldMap()
               paint()
             }
@@ -1635,65 +1629,96 @@ async function refreshDownloads() {
             downloadsSignature = ''
             await refreshDownloads()
           } catch (e) { error(e) }
-        }
-        actions.append(button)
-      }
-      if (job.state !== 'deleting') {
-        const openMap = document.createElement('button')
-        openMap.type = 'button'
-        openMap.textContent = 'View field map'
-        openMap.onclick = async () => {
-          openMap.disabled = true
-          try {
-            const task = await request(`/field-map/${job.field_id}`)
-            if (!downloadsOpen || !dialog.open) return
-            dialog.close()
-            load({name: job.name, points: task.points, ha: task.area_ha,
-                  season: task.season})
-            showFieldMap(task)
-          } catch (e) {
-            if (downloadsOpen && dialog.open) $('content').textContent = e.message
-          } finally {
-            openMap.disabled = false
+          finally {
+            for (const control of controls.children) control.disabled = false
           }
         }
-        actions.prepend(openMap)
+        controls.append(button)
       }
-      section.append(actions)
-      const files = document.createElement('details')
-      const summary = document.createElement('summary')
-      summary.textContent = 'View downloaded data'
-      files.append(summary)
-      for (const file of job.files) {
-        const row = document.createElement('div')
-        row.className = 'download-file'
-        const url = `/downloads/${job.field_id}/file?name=${encodeURIComponent(file.name)}`
-        const link = document.createElement('a')
-        link.href = url
-        link.textContent = `${file.name} (${(file.bytes / 1024).toFixed(1)} KB)`
-        row.append(link)
-        if (file.name.endsWith('.json')) {
-          const view = document.createElement('button')
-          view.type = 'button'
-          view.textContent = 'View'
-          view.onclick = async () => {
-            try {
-              const data = await request(url)
-              let pre = row.querySelector('pre')
-              if (!pre) { pre = document.createElement('pre'); row.append(pre) }
-              pre.textContent = JSON.stringify(data, null, 2)
-            } catch (e) { error(e) }
-          }
-          row.append(view)
-        }
-        files.append(row)
+      fieldSection.append(controls)
+      for (const job of seasons.toSorted((a, b) => a.season.localeCompare(b.season))) {
+        fieldSection.append(renderDownloadSeason(job))
       }
-      section.append(files)
-      content.append(section)
+      content.append(fieldSection)
     }
   } catch (e) {
     if (downloadsOpen) $('content').textContent = e.message
   }
+}
+
+function renderDownloadSeason(job) {
+  const section = document.createElement('section')
+  section.className = 'download-season'
+  const title = document.createElement('h4')
+  title.textContent = job.season
+  const status = document.createElement('p')
+  const bytes = job.files.reduce((sum, file) => sum + file.bytes, 0)
+  status.textContent = `${job.state} · ${job.files.length} files · ${(bytes / 1024).toFixed(1)} KB`
+  section.append(title, status)
+  if (job.archive_ready_on) {
+    const archive = document.createElement('p')
+    archive.textContent = `The full season can be requested from the weather archive starting ${job.archive_ready_on}.`
+    section.append(archive)
+  }
+  if (Object.keys(job.issues).length) {
+    const issues = document.createElement('p')
+    issues.textContent = Object.values(job.issues).join(' ')
+    section.append(issues)
+  }
+  const actions = document.createElement('div')
+  actions.className = 'download-actions'
+  if (job.state !== 'deleting') {
+    const openMap = document.createElement('button')
+    openMap.type = 'button'
+    openMap.textContent = 'View field map'
+    openMap.onclick = async () => {
+      openMap.disabled = true
+      try {
+        const task = await request(`/field-map/${job.field_id}`)
+        if (!downloadsOpen || !dialog.open) return
+        dialog.close()
+        load({name: job.name, points: task.points, ha: task.area_ha,
+              season: task.season})
+        showFieldMap(task)
+      } catch (e) {
+        if (downloadsOpen && dialog.open) $('content').textContent = e.message
+      } finally {
+        openMap.disabled = false
+      }
+    }
+    actions.prepend(openMap)
+  }
+  section.append(actions)
+  const files = document.createElement('details')
+  const summary = document.createElement('summary')
+  summary.textContent = 'View downloaded data'
+  files.append(summary)
+  for (const file of job.files) {
+    const row = document.createElement('div')
+    row.className = 'download-file'
+    const url = `/downloads/${job.field_id}/file?name=${encodeURIComponent(file.name)}`
+    const link = document.createElement('a')
+    link.href = url
+    link.textContent = `${file.name} (${(file.bytes / 1024).toFixed(1)} KB)`
+    row.append(link)
+    if (file.name.endsWith('.json')) {
+      const view = document.createElement('button')
+      view.type = 'button'
+      view.textContent = 'View'
+      view.onclick = async () => {
+        try {
+          const data = await request(url)
+          let pre = row.querySelector('pre')
+          if (!pre) { pre = document.createElement('pre'); row.append(pre) }
+          pre.textContent = JSON.stringify(data, null, 2)
+        } catch (e) { error(e) }
+      }
+      row.append(view)
+    }
+    files.append(row)
+  }
+  section.append(files)
+  return section
 }
 $('downloads').onclick = () => {
   modal('Downloads', '<p>Loading downloads…</p>')
