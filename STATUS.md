@@ -1,6 +1,10 @@
 # EarthLab roadmap
 
 Updated 2026-12-21 · M4 historical screening complete · Independent field validation remains open
+## Visible site version · 2026-12-25
+
+- Display the installed release and Git revision in the shared planner and prices header.
+
 
 ## All-season field downloads · 2026-12-24
 

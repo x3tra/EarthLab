@@ -36,12 +36,12 @@
             <option value="light">Light</option>
             <option value="dark">Dark</option>
           </select>
-          <span class="badge" id="appVersion"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#flask-conical"/></svg>Research preview</span
-          ><button id="help" aria-label="How it works" title="How it works">
+          <button id="help" aria-label="How it works" title="How it works">
             <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#circle-question-mark"/></svg>
           </button>
         </div>
       </div>
+      <div class="wrap site-version" id="appVersion" hidden></div>
     </header>`)
   const language = document.getElementById('languagePreference')
   language.value = preferences.language
@@ -60,12 +60,15 @@
       document.getElementById(panel).onclick = () => location.assign('/?panel=' + panel)
     }
   }
-fetch('/api/version')
-  .then(response => response.ok ? response.json() : null)
-  .then(version => {
-    if (version?.revision) {
-      document.getElementById('appVersion').textContent = `Research preview · ${version.revision}`
-    }
-  })
-  .catch(() => {})
+  fetch('/api/version')
+    .then(response => response.ok ? response.json() : null)
+    .then(info => {
+      if (!info?.version) return
+      const label = document.getElementById('appVersion')
+      label.textContent = info.revision && info.revision !== 'unknown'
+        ? `v${info.version} · ${info.revision}`
+        : `v${info.version}`
+      label.hidden = false
+    })
+    .catch(() => {})
 }
