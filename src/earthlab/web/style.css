@@ -835,6 +835,7 @@ dialog::backdrop {
 }
 
 /* Download manager keeps source filenames and JSON within the dialog. */
+.downloads-dialog { width: min(540px, 94%); max-width: 94%; }
 dialog:has(.download-item) { --download-link: #146044; background:#fff }
 :root[data-theme="dark"] :is(dialog:has(.download-item)) {
     color-scheme:dark;

@@ -12,6 +12,7 @@ Updated 2026-12-25 · Historical screening prototype · Independent field valida
   after a pause was requested.
 - Group all seasons under one download entry per field boundary, with shared
   pause, continue and delete controls.
+- Widen the Downloads dialog to 540 px, with a responsive limit for phones.
 - Verified a clean locked installation, 152 Python tests and the download flow
   in five Chrome viewport and theme combinations with mocked provider data.
 

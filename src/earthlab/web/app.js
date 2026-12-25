@@ -11,7 +11,8 @@ document
   .querySelectorAll('[data-i]')
   .forEach((node) => (node.outerHTML = icon(node.dataset.i)))
 const dialog = document.querySelector('dialog')
-function modal(title, html) {
+function modal(title, html, {wide = false} = {}) {
+  dialog.classList.toggle('downloads-dialog', wide)
   $('title').textContent = title
   $('content').innerHTML = html
   dialog.showModal()
@@ -1721,7 +1722,7 @@ function renderDownloadSeason(job) {
   return section
 }
 $('downloads').onclick = () => {
-  modal('Downloads', '<p>Loading downloads…</p>')
+  modal('Downloads', '<p>Loading downloads…</p>', {wide: true})
   downloadsOpen = true
   downloadsSignature = ''
   refreshDownloads()

@@ -122,6 +122,9 @@ def exercise_all_season_downloads(page, width, collection_requests, download_ite
     latest.update(state="partial", archive_ready_on="2027-10-05")
     expect(loc("#collectionStatus")).to_contain_text("weather archive is still filling")
     page.click("#downloads")
+    panel = page.locator("dialog")
+    expect(panel).to_have_class("downloads-dialog")
+    assert abs(panel.bounding_box()["width"] - min(540, width * 0.94)) <= 1
     field_item = page.locator(".download-item")
     expect(field_item).to_have_count(1)
     expect(field_item.locator(".download-season")).to_have_count(3)
