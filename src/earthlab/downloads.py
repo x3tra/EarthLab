@@ -9,10 +9,10 @@ import logging
 import re
 import shutil
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from threading import Condition, Thread
 
-from earthlab.collection import collect, write_json
+from earthlab.collection import archive_ready_on, collect, write_json
 from earthlab.prices import (
     PRICE_SNAPSHOT,
     REFERENCE_TABLE,
@@ -64,6 +64,14 @@ def state_for(root, key):
             return "missing"
         job = JOBS.get((root, key))
         return job.state if job else cached_status(folder).get("status", "interrupted")
+
+
+def archive_info(record, state):
+    if state == "partial" and record.get("season_end"):
+        ready_on = archive_ready_on(date.fromisoformat(record["season_end"]))
+        if ready_on:
+            return {"archive_ready_on": ready_on}
+    return {}
 
 
 def start(root, key, record, name=None):
@@ -184,12 +192,14 @@ def _listing(root):
                 part.startswith((".", "tmp")) for part in p.relative_to(folder).parts
             )
         ]
+        state = job.state if job else status.get("status", "interrupted")
         result.append(
             {
                 "field_id": folder.name,
                 "name": name or f"Unnamed field · {folder.name[:8]}",
                 "created_at": created_at,
-                "state": job.state if job else status.get("status", "interrupted"),
+                "state": state,
+                **archive_info(record, state),
                 "season": record["season_start"],
                 "files": files,
                 "issues": status.get("issues", {}),

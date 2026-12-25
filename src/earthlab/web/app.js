@@ -988,6 +988,11 @@ const collectionActive = new Set(['running', 'pausing', 'paused', 'deleting'])
 function renderCollection() {
   const seasons = [...$('season').options].map(option => option.value)
   const states = seasons.map(season => collection.jobs?.[season]?.state)
+  const waitingForArchive = seasons.some(season => collection.jobs?.[season]?.archive_ready_on)
+  const retryable = seasons.some(season => {
+    const job = collection.jobs?.[season]
+    return job?.state === 'partial' && !job.archive_ready_on
+  })
   const complete = states.every(state => state === 'collected')
   const active = states.some(state => collectionActive.has(state))
   const button = $('collect')
@@ -1005,9 +1010,10 @@ function renderCollection() {
   else if (states.includes('pausing')) status = 'Pausing after the current request…'
   else if (states.includes('deleting')) status = 'Deleting field data…'
   else if (states.includes('paused')) status = 'Collection paused. Continue in Downloads.'
-  else if (states.includes('partial')) status = 'Some seasonal data is unavailable. You can retry collection.'
   else if (states.includes('failed')) status = 'Collection failed. You can retry collection.'
   else if (states.includes('interrupted')) status = 'Collection interrupted. You can retry collection.'
+  else if (retryable) status = 'Some seasonal data is unavailable. You can retry collection.'
+  else if (waitingForArchive) status = 'The weather archive is still filling for the latest season. See Downloads for coverage.'
   else if (field.pilot_example && $('season').value === '2024') status = 'Pilot data is included. Select Analyze field.'
   $('collectionStatus').textContent = status
 }
@@ -1032,7 +1038,8 @@ async function refreshCollectionSnapshot() {
 function updateCollection(jobs) {
   for (const [season, job] of Object.entries(jobs)) {
     const prior = collection.jobs?.[season]
-    if (prior?.state === job.state && prior.field_id === job.field_id) jobs[season] = prior
+    if (prior?.state === job.state && prior.field_id === job.field_id &&
+        prior.archive_ready_on === job.archive_ready_on) jobs[season] = prior
     if (['missing', 'deleting'].includes(job.state)) delete collection.snapshots[season]
   }
   collection.jobs = jobs
@@ -1594,6 +1601,11 @@ async function refreshDownloads() {
       const created = new Date(job.created_at).toLocaleDateString()
       status.textContent = `${created} · ${job.season} · ${job.state} · ${job.files.length} files · ${(bytes / 1024).toFixed(1)} KB`
       section.append(title, status)
+      if (job.archive_ready_on) {
+        const archive = document.createElement('p')
+        archive.textContent = `The full season can be requested from the weather archive starting ${job.archive_ready_on}.`
+        section.append(archive)
+      }
       if (Object.keys(job.issues).length) {
         const issues = document.createElement('p')
         issues.textContent = Object.values(job.issues).join(' ')

@@ -27,3 +27,10 @@ additional sha256 identifies the original source file bytes.
 The planner's **Downloads** menu lists these saved collections, previews JSON
 and offers source file downloads. Pause/continue controls background requests.
 Deleting a collection removes its directory once the current request stops.
+
+Shared provider GET requests retry temporary connection failures, timeouts and
+selected server errors twice. If coverage is still incomplete, the list keeps
+the available files and offers **Retry / continue**. For a partial season that
+is still filling, it shows the earliest full-season weather request date under
+the five-day archive cutoff. The date is a collection policy and actual
+coverage still depends on the source.

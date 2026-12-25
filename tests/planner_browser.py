@@ -116,8 +116,18 @@ def exercise_all_season_downloads(page, width, collection_requests, download_ite
     assert [item["season"][:4] for item in download_items] == loc("#season option").evaluate_all(
         "(options) => options.map(option => option.value)"
     )
-    for item in download_items:
+    for item in download_items[:-1]:
         item["state"] = "collected"
+    latest = download_items[-1]
+    latest.update(state="partial", archive_ready_on="2027-10-05")
+    expect(loc("#collectionStatus")).to_contain_text("weather archive is still filling")
+    page.click("#downloads")
+    latest_item = page.locator(".download-item").filter(has_text="2026-10-01")
+    expect(latest_item).to_contain_text("2027-10-05")
+    latest_item.get_by_role("button", name="Retry / continue").click()
+    page.keyboard.press("Escape")
+    latest.pop("archive_ready_on")
+    latest["state"] = "collected"
     expect(loc("#collect")).to_have_text("All seasons downloaded")
     expect(loc("#collect")).to_be_disabled()
     expect(loc("#stats")).to_contain_text("26 °C")
@@ -214,7 +224,8 @@ def exercise(page, width):
             jobs = {item["season"][:4]: item for item in download_items}
         return {
             year: {"field_id": f"browser-{year}",
-                   "state": jobs.get(year, {}).get("state", "missing")}
+                   "state": jobs.get(year, {}).get("state", "missing"),
+                   "archive_ready_on": jobs.get(year, {}).get("archive_ready_on")}
             for year in ("2024", "2025", "2026")
         }
 

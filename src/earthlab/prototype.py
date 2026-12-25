@@ -519,7 +519,8 @@ def start_download(plan: DownloadInput):
     def start_season(record):
         key = field_key(record)
         job = downloads.start(root, key, record, name=plan.name)
-        return {"field_id": key, "state": job.state}
+        state = job.state
+        return {"field_id": key, "state": state, **downloads.archive_info(record, state)}
 
     if plan.season is not None:
         return start_season(record_for(plan))
@@ -544,7 +545,12 @@ def download_status(boundary: Boundary):
     statuses = {}
     for season, record in download_records(boundary).items():
         key = field_key(record)
-        statuses[season] = {"field_id": key, "state": downloads.state_for(root, key)}
+        state = downloads.state_for(root, key)
+        statuses[season] = {
+            "field_id": key,
+            "state": state,
+            **downloads.archive_info(record, state),
+        }
     return statuses
 
 

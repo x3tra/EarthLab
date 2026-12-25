@@ -1,6 +1,7 @@
 """Exercise pause/resume, deletion, restart recovery and safe file access."""
 
 import json
+from datetime import date
 from threading import Event
 from time import monotonic, sleep
 
@@ -204,3 +205,25 @@ def test_all_seasons_reuse_completed_and_restart_missing(tmp_path, monkeypatch):
     assert client.post(f"/downloads/{key}/delete").json()["state"] == "deleted"
     completed["2025"]["state"] = "missing"
     assert client.post("/downloads/status", json=plan).json() == completed
+
+
+def test_partial_season_displays_archive_date_for_existing_download(tmp_path, monkeypatch):
+    monkeypatch.setattr("earthlab.prototype.PROJECT", tmp_path)
+    root = tmp_path / "fields"
+    monkeypatch.setenv("EARTHLAB_FIELD_CACHE", str(root))
+    monkeypatch.setattr("earthlab.collection.archive_through", lambda: date(2026, 12, 20))
+    plan = {"points": [[60.8, 41.56], [60.803, 41.56], [60.803, 41.563]]}
+    for year in ("2025", "2026"):
+        record = record_for(CollectionInput(**plan, season=year))
+        folder = root / field_key(record)
+        folder.mkdir(parents=True)
+        write_json(folder / "field.json", record)
+        write_json(folder / "status.json", {"status": "partial"})
+
+    client = TestClient(app)
+    status = client.post("/downloads/status", json=plan).json()
+    assert "archive_ready_on" not in status["2025"]
+    assert status["2026"]["state"] == "partial"
+    assert status["2026"]["archive_ready_on"] == "2027-10-05"
+    listing = {item["field_id"]: item for item in client.get("/downloads").json()}
+    assert listing[status["2026"]["field_id"]]["archive_ready_on"] == "2027-10-05"
