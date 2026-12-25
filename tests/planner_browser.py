@@ -116,8 +116,20 @@ def exercise_all_season_downloads(page, width, collection_requests, download_ite
     assert [item["season"][:4] for item in download_items] == loc("#season option").evaluate_all(
         "(options) => options.map(option => option.value)"
     )
-    for item in download_items:
+    for item in download_items[:-1]:
         item["state"] = "collected"
+    latest = download_items[-1]
+    latest.update(state="partial", archive_ready_on="2027-10-05")
+    expect(loc("#collectionStatus")).to_contain_text("weather archive is still filling")
+    page.click("#downloads")
+    field_item = page.locator(".download-item")
+    expect(field_item).to_have_count(1)
+    expect(field_item.locator(".download-season")).to_have_count(3)
+    expect(field_item.locator(".download-season").filter(has_text="2026-10-01")).to_contain_text("2027-10-05")
+    field_item.get_by_role("button", name="Retry / continue").click()
+    page.keyboard.press("Escape")
+    latest.pop("archive_ready_on")
+    latest["state"] = "collected"
     expect(loc("#collect")).to_have_text("All seasons downloaded")
     expect(loc("#collect")).to_be_disabled()
     expect(loc("#stats")).to_contain_text("26 °C")
@@ -147,6 +159,7 @@ def exercise_all_season_downloads(page, width, collection_requests, download_ite
     collection = page.locator(".download-item").filter(has_text="2026-10-01")
     collection.get_by_role("button", name="Delete", exact=True).click()
     expect(collection).to_have_count(0)
+    expect(page.locator(".download-item")).to_have_count(0)
     page.keyboard.press("Escape")
     expect(loc("#collect")).to_be_enabled()
 
@@ -188,6 +201,7 @@ def exercise(page, width):
             collection_requests.append(route.request.post_data_json)
             download_items[:] = [
                 {"name": route.request.post_data_json["name"], "field_id": f"browser-{year}",
+                 "field_group": "browser-field",
                  "state": "running", "season": f"{year}-10-01", "issues": {}, "files": []}
                 for year in ("2024", "2025", "2026")
             ]
@@ -196,15 +210,21 @@ def exercise(page, width):
             route.fulfill(json=download_items)
 
     def control_route(route):
-        field_id, action = route.request.url.rsplit("/", 2)[-2:]
-        item = next(job for job in download_items if job["field_id"] == field_id)
-        if action == "delete":
-            download_items.remove(item)
-            state = "deleted"
-        else:
-            state = "paused" if action == "pause" else "running"
-            item["state"] = state
-        route.fulfill(json={"state": state})
+        group, action = route.request.url.rsplit("/", 2)[-2:]
+        states = {}
+        for item in download_items[:]:
+            if item.get("field_group", item["field_id"]) != group:
+                continue
+            if action == "delete":
+                download_items.remove(item)
+                state = "deleted"
+            elif item["state"] == "collected":
+                continue
+            else:
+                state = "pausing" if action == "pause" else "running"
+                item["state"] = state
+            states[item["field_id"]] = state
+        route.fulfill(json={"states": states})
 
     def season_status(points=None):
         jobs = {}
@@ -214,7 +234,8 @@ def exercise(page, width):
             jobs = {item["season"][:4]: item for item in download_items}
         return {
             year: {"field_id": f"browser-{year}",
-                   "state": jobs.get(year, {}).get("state", "missing")}
+                   "state": jobs.get(year, {}).get("state", "missing"),
+                   "archive_ready_on": jobs.get(year, {}).get("archive_ready_on")}
             for year in ("2024", "2025", "2026")
         }
 
@@ -222,7 +243,7 @@ def exercise(page, width):
         json=season_status(route.request.post_data_json["points"])
     ))
     page.route("**/downloads", downloads_route)
-    page.route("**/downloads/browser-*/*", control_route)
+    page.route("**/downloads/field/browser-*/*", control_route)
     page.route("**/downloads/browser-*/snapshot", lambda route: route.fulfill(
         json={"temp": int(route.request.url.split("/")[-2][-4:]) - 2000}
     ))
@@ -265,7 +286,7 @@ def exercise(page, width):
     page.get_by_role("button", name="View", exact=True).click()
     expect(page.locator("#content pre")).to_contain_text('"layers"')
     page.get_by_role("button", name="Pause", exact=True).click()
-    expect(page.locator("#content")).to_contain_text("paused")
+    expect(page.locator("#content")).to_contain_text("pausing")
     page.get_by_role("button", name="Continue", exact=True).click()
     expect(page.locator("#content")).to_contain_text("running")
     page.get_by_role("button", name="Delete", exact=True).click()

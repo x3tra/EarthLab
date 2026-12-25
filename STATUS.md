@@ -2,6 +2,19 @@
 
 Updated 2026-12-25 · Historical screening prototype · Independent field validation remains open
 
+## Field download reliability · 2026-12-25
+
+- Retry transient failures on shared provider GET requests and check for pause
+  or cancellation before retrying.
+- Show when the full season can first be requested from the weather archive,
+  including for previously saved partial downloads.
+- Let users continue a download while the current request is still finishing
+  after a pause was requested.
+- Group all seasons under one download entry per field boundary, with shared
+  pause, continue and delete controls.
+- Verified a clean locked installation, 152 Python tests and the download flow
+  in five Chrome viewport and theme combinations with mocked provider data.
+
 ## Project review · 2026-12-25
 
 - All 17 catalogue entries have sufficient rules for historical screening.

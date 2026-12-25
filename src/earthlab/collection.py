@@ -9,6 +9,7 @@ from math import isfinite
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 from threading import Lock, local
+from time import sleep
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
@@ -30,6 +31,19 @@ def checkpoint():
 
 WEATHER = "https://archive-api.open-meteo.com/v1/archive"
 SOIL = "https://maps.isric.org/mapserv"
+ARCHIVE_DELAY = timedelta(days=5)
+RETRY_DELAYS = (1, 2)
+RETRY_STATUSES = {500, 502, 503, 504}
+
+
+def archive_through():
+    """Return the last day the collector requests from the weather archive."""
+    return datetime.now(ZoneInfo("Asia/Tashkent")).date() - ARCHIVE_DELAY
+
+
+def archive_ready_on(end):
+    """Give the earliest full-season weather request date while it is pending."""
+    return (end + ARCHIVE_DELAY).isoformat() if end > archive_through() else None
 
 
 def write_json(path, value):
@@ -39,10 +53,24 @@ def write_json(path, value):
 
 
 def download(url, *, read_timeout=30):
-    checkpoint()
-    response = requests.get(url, timeout=(5, read_timeout))
-    response.raise_for_status()
-    return response.content
+    for delay in (*RETRY_DELAYS, None):
+        checkpoint()
+        try:
+            response = requests.get(url, timeout=(5, read_timeout))
+            response.raise_for_status()
+            return response.content
+        except requests.HTTPError as exc:
+            if (
+                delay is None
+                or exc.response is None
+                or exc.response.status_code not in RETRY_STATUSES
+            ):
+                raise
+        except (requests.Timeout, requests.ConnectionError):
+            if delay is None:
+                raise
+        checkpoint()
+        sleep(delay)
 
 
 def acquire_soil(field, folder):
@@ -91,7 +119,7 @@ def acquire_soil(field, folder):
 
 def acquire_weather(field, start, end):
     point = field.representative_point()
-    until = min(end, datetime.now(ZoneInfo("Asia/Tashkent")).date() - timedelta(days=5))
+    until = min(end, archive_through())
     if until < start:
         raise ValueError("Archived weather is unavailable for this season yet.")
     url = (
@@ -129,7 +157,7 @@ SOURCES = ("soil", "weather", "gaez", "vegetation", "surface", "sentinel2")
 def acquire_surface(field, start, end):
     """Fetch modelled moisture and radiation for the representative point."""
     point = field.representative_point()
-    until = min(end, datetime.now(ZoneInfo("Asia/Tashkent")).date() - timedelta(days=5))
+    until = min(end, archive_through())
     if until < start:
         raise ValueError("Season has no archived days.")
     url = (
@@ -293,6 +321,9 @@ def _collect(record, root, checkpoint):
                 write_json(path, result)
                 if source == "weather" and not result["complete"]:
                     errors[source] = "Seasonal weather coverage is incomplete."
+            except requests.HTTPError as exc:
+                code = exc.response.status_code if exc.response is not None else "error"
+                errors[source] = f"{source.title()} provider returned HTTP {code}."
             except (
                 requests.RequestException,
                 OSError,
