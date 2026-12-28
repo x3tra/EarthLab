@@ -1234,11 +1234,6 @@ dialog:has(.download-item) { --download-link: #146044; background:#fff }
 .header-preference {
   position: relative;
 }
-.header-preference + .header-preference {
-  margin-inline-start: 3px;
-  padding-inline-start: 3px;
-  border-inline-start: 1px solid var(--line);
-}
 .header-preference select {
   width: auto;
   max-width: 100%;
@@ -1267,12 +1262,43 @@ dialog:has(.download-item) { --download-link: #146044; background:#fff }
   inset-inline-start: 8px;
   color: var(--green);
 }
-.header-preference + .header-preference .preference-leading {
-  inset-inline-start: 11px;
-}
 .preference-arrow {
   inset-inline-end: 7px;
   color: var(--gray);
+}
+.header-theme {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-inline-start: 3px;
+  border-radius: 9px;
+  background: Canvas;
+  color: var(--green);
+}
+.header-theme .icon {
+  position: static;
+  display: none;
+  transform: none;
+}
+.header-theme:has(option[value=""]:checked) .theme-system,
+.header-theme:has(option[value="light"]:checked) .theme-light,
+.header-theme:has(option[value="dark"]:checked) .theme-dark {
+  display: block;
+}
+.header-theme select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  opacity: 0;
+}
+.header-theme:has(select:hover) {
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+.header-theme:has(select:focus-visible) {
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
 }
 .site-version {
   color: var(--gray);
