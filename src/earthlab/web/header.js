@@ -38,16 +38,21 @@
               </select>
               <svg class="icon preference-arrow" aria-hidden="true"><use href="/static/icons.svg#chevron-down"/></svg>
             </div>
-            <div class="header-preference">
-              <svg class="icon preference-leading" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/>
+            <div class="header-preference header-theme">
+              <svg class="icon theme-system" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>
               </svg>
-              <select id="themePreference" aria-label="Theme">
+              <svg class="icon theme-light" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+              </svg>
+              <svg class="icon theme-dark" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3Z"/>
+              </svg>
+              <select id="themePreference" aria-label="Theme" title="Theme">
                 <option value="">System theme</option>
                 <option value="light">Light</option>
                 <option value="dark">Dark</option>
               </select>
-              <svg class="icon preference-arrow" aria-hidden="true"><use href="/static/icons.svg#chevron-down"/></svg>
             </div>
           </div>
           <button id="help" aria-label="How it works" title="How it works">
