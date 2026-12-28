@@ -224,11 +224,13 @@ def test_field_comparison_assets_are_served():
             super().__init__()
             self.ids = set()
             self.scripts = []
+            self.tags = {}
 
         def handle_starttag(self, tag, attrs):
             attrs = dict(attrs)
             if "id" in attrs:
                 self.ids.add(attrs["id"])
+                self.tags[attrs["id"]] = (tag, attrs)
             if tag == "script" and "src" in attrs:
                 self.scripts.append(attrs["src"])
 
@@ -236,6 +238,11 @@ def test_field_comparison_assets_are_served():
     parser.feed(client.get("/").text)
     assert {"comparisonCriterion", "comparisonEconomicBasis", "comparisonRows",
             "comparisonWaterHead", "comparisonMarginHead"} <= parser.ids
+    # Native disclosure: starts open and remains collapsible without JavaScript.
+    tag, attrs = parser.tags["comparisonPanel"]
+    assert tag == "details" and "open" in attrs
+    assert parser.tags["comparisonHeading"][0] == "summary"
+    assert attrs["aria-labelledby"] == "comparisonHeading"
     ranking = next(i for i, src in enumerate(parser.scripts)
                    if src.startswith("/static/crop-comparison.js"))
     app = next(i for i, src in enumerate(parser.scripts)

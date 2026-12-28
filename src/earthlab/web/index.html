@@ -10,7 +10,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>EarthLab · Field planner</title>
     <link rel="stylesheet" href="/static/leaflet.css" />
-    <link rel="stylesheet" href="/static/style.css?v=crop-comparison-1" />
+    <link rel="stylesheet" href="/static/style.css?v=crop-comparison-2" />
     <script defer src="/static/leaflet.js"></script>
     <script defer src="/static/crop-comparison.js?v=1"></script>
     <script defer src="/static/app.js?v=crop-comparison-1"></script>
@@ -201,9 +201,9 @@
           <details id="factorContext"><summary>All suitability factors</summary><div id="factorTable"></div></details>
         </div>
         <div id="analysisWhatIf"></div>
-        <section class="card comparison-panel" aria-labelledby="comparisonHeading">
+        <details class="card comparison-panel" id="comparisonPanel" open aria-labelledby="comparisonHeading">
+          <summary id="comparisonHeading">Compare crops</summary>
           <div class="comparison-controls">
-            <h2 id="comparisonHeading">Compare crops</h2>
             <label>Compare by
               <select id="comparisonCriterion">
                 <option value="suitability">Best growing conditions</option>
@@ -232,7 +232,7 @@
               <tbody id="comparisonRows"></tbody>
             </table>
           </div>
-        </section>
+        </details>
         <div id="ranking"></div>
         <p id="limits"></p>
       </section>
