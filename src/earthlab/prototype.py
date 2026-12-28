@@ -519,7 +519,8 @@ def start_download(plan: DownloadInput):
     def start_season(record):
         key = field_key(record)
         job = downloads.start(root, key, record, name=plan.name)
-        return {"field_id": key, "state": job.state}
+        state = job.state
+        return {"field_id": key, "state": state, **downloads.archive_info(record, state)}
 
     if plan.season is not None:
         return start_season(record_for(plan))
@@ -544,7 +545,12 @@ def download_status(boundary: Boundary):
     statuses = {}
     for season, record in download_records(boundary).items():
         key = field_key(record)
-        statuses[season] = {"field_id": key, "state": downloads.state_for(root, key)}
+        state = downloads.state_for(root, key)
+        statuses[season] = {
+            "field_id": key,
+            "state": state,
+            **downloads.archive_info(record, state),
+        }
     return statuses
 
 
@@ -552,6 +558,16 @@ def download_status(boundary: Boundary):
 def list_downloads():
     from earthlab import downloads
     return downloads.listing(cache_root())
+
+
+@app.post("/downloads/field/{group}/{action}")
+def control_field_download(group: str, action: Literal["pause", "resume", "delete"]):
+    from earthlab import downloads
+
+    try:
+        return {"states": downloads.control_field(cache_root(), group, action)}
+    except FileNotFoundError:
+        raise HTTPException(404, "Download not found.") from None
 
 
 @app.post("/downloads/{key}/{action}")

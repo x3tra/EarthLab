@@ -835,6 +835,7 @@ dialog::backdrop {
 }
 
 /* Download manager keeps source filenames and JSON within the dialog. */
+.downloads-dialog { width: min(540px, 94%); max-width: 94%; }
 dialog:has(.download-item) { --download-link: #146044; background:#fff }
 :root[data-theme="dark"] :is(dialog:has(.download-item)) {
     color-scheme:dark;
@@ -847,6 +848,7 @@ dialog:has(.download-item) { --download-link: #146044; background:#fff }
   }
 :root[data-theme="dark"] :is(dialog:has(.download-item) button:hover) { background:#304339 }
 .download-item { border-top: 1px solid var(--line); padding: 16px 0; }
+.download-season { margin-top: 12px; padding-inline-start: 12px; border-inline-start: 1px solid var(--line); }
 .download-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .download-file { margin: 8px 0; overflow-wrap: anywhere; }
 .download-file a:is(:link, :visited, :hover, :focus-visible, :active),

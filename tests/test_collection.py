@@ -127,3 +127,38 @@ def test_download_read_timeout_can_be_extended(monkeypatch):
     get.reset_mock()
     collection.download("https://example.test", read_timeout=90)
     get.assert_called_once_with("https://example.test", timeout=(5, 90))
+
+
+def test_download_retries_transient_errors_but_not_missing_data(monkeypatch):
+    from unittest.mock import Mock
+
+    def response(status):
+        reply = requests.Response()
+        reply.status_code = status
+        return reply
+
+    success = Mock(content=b"data")
+    get = Mock(side_effect=[requests.Timeout, response(503), success])
+    sleep = Mock()
+    checkpoint = Mock()
+    monkeypatch.setattr(collection.requests, "get", get)
+    monkeypatch.setattr(collection, "sleep", sleep)
+    monkeypatch.setattr(collection, "checkpoint", checkpoint)
+
+    assert collection.download("https://example.test") == b"data"
+    assert get.call_count == 3
+    assert [call.args[0] for call in sleep.call_args_list] == [1, 2]
+    assert checkpoint.call_count == 5
+
+    get.reset_mock()
+    get.side_effect = None
+    get.return_value = response(404)
+    with pytest.raises(requests.HTTPError):
+        collection.download("https://example.test")
+    get.assert_called_once()
+
+    get.reset_mock()
+    get.side_effect = requests.ConnectionError
+    with pytest.raises(requests.ConnectionError):
+        collection.download("https://example.test")
+    assert get.call_count == 3
