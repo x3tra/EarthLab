@@ -177,7 +177,9 @@ def test_screening_shows_published_budgets_and_separate_market_quotes(demo):
     assert rows["Chickpea"]["yield_trial"]["tonnes_ha"] == 0.76
     assert rows["Chickpea"]["market_quotes"][0]["low_uzs_t"] == 15000000
     assert rows["Common bean"]["market_quotes"][0]["low_uzs_t"] == 29990000
-    assert all(rows[crop]["price_benchmark"] is None for crop in selection[2:])
+    for crop in selection[2:]:
+        assert rows[crop]["price_benchmark"]["price_kind"] == "nonseasonal_wholesale"
+        assert "economics" not in rows[crop]  # quote does not invent a farm budget
 
 
 @pytest.mark.parametrize("reverse", [False, True])
@@ -193,3 +195,22 @@ def test_same_pilot_footprint_keeps_data_and_prices(demo, reverse):
             assert actual.json()["input_scope"] == "illustrative pilot"
         else:
             assert actual.json() == expected.json()
+
+
+def test_price_benchmark_available_for_every_crop_on_pilot_and_custom_field(demo):
+    from earthlab.prototype import CROP_NAMES
+
+    for patch in ({}, {"pilot_example": False, "points": [[60, 41], [60.002, 41], [60, 41.002]]}):
+        payload = demo | patch | {"selected_crops": sorted(CROP_NAMES)}
+        response = client.post("/suitability", json=payload)
+        assert response.status_code == 200
+        rows = response.json()["crops"]
+        assert len(rows) == 17
+        for row in rows:
+            price = row["price_benchmark"]
+            assert price is not None
+            assert 0 < float(price["low_uzs_t"]) <= float(price["base_uzs_t"]) <= float(price["high_uzs_t"])
+            if row["crop"] in {"Chickpea", "Common bean"}:
+                assert price["price_kind"] == "nonseasonal_wholesale"
+                assert price["observed_on"]
+                assert "economics" not in row

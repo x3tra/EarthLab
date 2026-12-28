@@ -242,7 +242,7 @@ def harvest_prices(plan, folder=None):
         _, harvest = window(int(plan.season), calendar)
         matches = [row for row in observations if row["crop"] == crop.lower().replace(" ", "_")
                    and int(row["sale_month"]) == harvest.month and row["base_uzs_t"]]
-        for source in (["SIAT_3783", "FAOSTAT"] if local else ["FAOSTAT"]):
+        for source in (["SIAT_3783", "FAOSTAT", "WHOLESALE_SNAPSHOT"] if local else ["FAOSTAT", "WHOLESALE_SNAPSHOT"]):
             match = next((row for row in matches if row["source"] == source), None)
             if match:
                 result[crop] = match

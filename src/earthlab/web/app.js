@@ -1169,9 +1169,14 @@ $('saved').onclick = () => {
 
 function priceSource(row) {
   if (!row) return 'No comparable price available'
+  if (row.source === 'WHOLESALE_SNAPSHOT') {
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(row.observed_on || '') ? row.observed_on : 'dated quote'
+    const product = row.crop === 'common_bean' ? ' · dry seed only; not green pods' : ''
+    return 'Wholesale scenario · ' + date + ' · not a monthly/farm-gate price' + product
+  }
   const source = row.source === 'SIAT_3783' ? 'SIAT · Khorezm markets' : 'FAOSTAT · Uzbekistan producers'
   const month = new Date(2000, Number(row.sale_month) - 1).toLocaleString('en', {month:'long'})
-  return source + ' · ' + month + ' median · ' + row.years.split('|').join(', ')
+  return source + ' · ' + month + ' median · ' + row.years.split('|').join(', ') + (row.price_kind === 'sparse_monthly_history' ? ' · sparse sample' : '')
 }
 
 function scenario(index) {
@@ -1396,7 +1401,7 @@ function renderAnalysis(report, input) {
         </div>
         <div class="economics-grid">
           <div><span>Yield</span><strong>${fmt(row.economics.tonnes_ha)} t/ha</strong></div>
-          <div><span>Case price</span><strong>${money(row.economics.price_uzs_t)} / t</strong></div>
+          <div><span>${row.economics.fictional ? 'Scenario price' : 'Historical case price'}</span><strong>${money(row.economics.price_uzs_t)} / t</strong></div>
           <div><span>Production cost</span><strong>${money(row.economics.cost_uzs_ha)} / ha</strong></div>
           <div><span>Field cost</span><strong>${money(row.economics.cash_cost_uzs)}</strong></div>
           <div class="economics-revenue"><span>Expected revenue</span><strong>${money(row.economics.base_revenue_uzs)}</strong></div>
@@ -1405,7 +1410,6 @@ function renderAnalysis(report, input) {
           <div class="economics-loss"><span>Downside revenue loss</span><strong>${money(row.economics.revenue_loss_uzs)}</strong></div>
         </div>
         <small><a href="${row.economics.url || '/prices'}">${row.economics.source || priceSource(row.price_benchmark)}</a>. Loss uses yield −25% and price −20%.</small>
-        ${row.price_benchmark && !row.economics.fictional ? `<small>Harvest-month benchmark · ${money(Number(row.price_benchmark.base_uzs_t))}/t · <a href="/prices">${priceSource(row.price_benchmark)}</a></small>` : ''}
       </div>` : `
       <div class="crop-economics">
         <div class="economics-heading"><b>Economics</b><span>Scenario inputs</span></div>
@@ -1477,6 +1481,19 @@ function renderAnalysis(report, input) {
     scenario.hidden = true
     card.append(scenario)
     const economicsPanel = card.querySelector('.crop-economics')
+    if (row.price_benchmark) {
+      const price = row.price_benchmark
+      const note = document.createElement('p')
+      const link = document.createElement('a')
+      link.href = '/prices'
+      link.textContent = priceSource(price)
+      const range = price.low_uzs_t && price.high_uzs_t
+        ? ' · range ' + fmt(Number(price.low_uzs_t)) + '–' + money(Number(price.high_uzs_t)) + '/t' : ''
+      note.textContent = 'Price benchmark: ' + money(Number(price.base_uzs_t)) + '/t' + range + ' · '
+      note.append(link)
+      economicsPanel.prepend(note)
+    }
+
     if (row.yield_trial && !row.economics) {
       const trial = document.createElement('small')
       if (row.yield_trial.url) {
