@@ -2,6 +2,13 @@
 
 Updated 2026-12-25 · Historical screening prototype · Independent field validation remains open
 
+## Planner budget comparison · 2026-12-25
+
+- Compare whole-field gross margins using editable yield, sale price and variable costs per crop.
+- Show pre-sale cash needs, affordability and the gross-margin break-even price.
+- Adjust yield and price reductions independently and compare against the base margin.
+- Verified 152 Python tests and the planner in five Chrome viewport and theme combinations.
+
 ## Field download reliability · 2026-12-25
 
 - Retry transient failures on shared provider GET requests and check for pause
