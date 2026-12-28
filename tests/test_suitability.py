@@ -346,6 +346,10 @@ def test_texture_salinity_and_land_cover_affect_the_index(pilot):
 
     pilot["salinity_ece_ds_m"] = 16
     row = analyze(pilot, ["Barley"], 0)["crops"][0]
+    assert row["factors"]["Soil salinity"] == 60
+
+    pilot["salinity_ece_ds_m"] = 28
+    row = analyze(pilot, ["Barley"], 0)["crops"][0]
     assert row["factors"]["Soil salinity"] == 0
     assert "Soil salinity" in row["limiting"]
 
@@ -456,3 +460,46 @@ def test_non_cropland_scenario_reduces_suitability(pilot):
     )
     assert result["scenario"]["crops"][0]["factors"]["Land cover"] == 0
     assert result["scenario"]["crops"][0]["score"] == 0
+
+
+@pytest.mark.parametrize("crop", ["Rice", "Chickpea", "Sesame"])
+def test_no_transfer_of_unsupported_salt_curves(pilot, crop):
+    pilot["salinity_ece_ds_m"] = 10
+    row = analyze(pilot, [crop])["crops"][0]
+    assert "Soil salinity" not in row["factors"]
+    assert row["direct_factor_evidence"]["Soil salinity"]["excluded"]
+
+
+def test_unknown_method_and_explicit_scenario_ece(pilot):
+    from earthlab.suitability.scenario import SalinityScenario
+
+    pilot.update(salinity_ece_ds_m=8, salinity_method="unknown")
+    result = analyze(pilot, ["Wheat"], scenario=SalinityScenario(factor="salinity", value=8))
+    assert "Soil salinity" not in result["crops"][0]["factors"]
+    assert result["scenario"]["crops"][0]["factors"]["Soil salinity"] == 85.8
+
+
+@pytest.mark.parametrize("rain, water", [(600, 0), (0, 0), (200, 1000), (600, None)])
+def test_precipitation_replaces_historical_total_once(pilot, rain, water):
+    from earthlab.suitability.scenario import PrecipitationScenario
+
+    result = analyze(pilot, ["Barley"], water, PrecipitationScenario(factor="precipitation", value=rain))
+    assert result["crops"][0]["rain_mm"] == 66.4
+    row = result["scenario"]["crops"][0]
+    assert row["rain_mm"] == rain
+    assert "Precipitation" not in row["factors"]
+    supply = rain + (water or 0) / 10
+    assert row["gap_mm"][0] == pytest.approx(max(0, 457.4 - supply), abs=0.1)
+    if water is None:
+        assert "Water" not in row["factors"]
+    else:
+        assert row["factors"]["Water"] == pytest.approx(min(100, 100 * supply / 457.4), abs=0.1)
+
+
+def test_radiation_shift_does_not_fill_missing_values(pilot):
+    from earthlab.suitability.demand import RADIATION
+    from earthlab.suitability.scenario import RadiationScenario
+
+    pilot["surface"]["daily"][RADIATION][20] = None
+    result = analyze(pilot, ["Barley"], 0, RadiationScenario(factor="radiation", value=5))
+    assert result["scenario"]["crops"][0]["estimated_demand_mm"] is None

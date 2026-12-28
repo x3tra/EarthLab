@@ -9,6 +9,7 @@ from pathlib import Path
 from statistics import fmean
 
 from earthlab.soil import DEPTHS
+from earthlab.suitability import salinity as salt
 from earthlab.suitability.demand import CURVES, crop_demand, radiation_days
 from earthlab.suitability.scenario import scenario_adjustments
 from earthlab.weather import RAIN, TEMPERATURE, summarize_weather
@@ -114,7 +115,7 @@ def weather_data(report, year):
         return {}
 
 
-def climate_factors(crop, year, weather, water, temperature_delta=0, radiation=None):
+def climate_factors(crop, year, weather, water, temperature_delta=0, radiation=None, *, rain_override=None):
     """Compute shared historical temperature and water factors for a crop cycle."""
     rule = RULES[crop]
     cal = rule["calendar"]
@@ -133,6 +134,8 @@ def climate_factors(crop, year, weather, water, temperature_delta=0, radiation=N
     else:
         missing.append("Complete daily temperatures during the active window")
     precipitation = None if None in rain else round(sum(rain), 3)
+    if rain_override is not None:
+        precipitation = rain_override
     deficit = None
     if precipitation is None:
         missing.append("Daily precipitation over the crop cycle")
@@ -176,11 +179,13 @@ def evaluate(
     adjustments = adjustments or {}
     if "radiation" in adjustments and radiation:
         radiation = {
-            day: max(0.0, value + adjustments["radiation"])
+            day: (max(0.0, value + adjustments["radiation"])
+                  if type(value) in (int, float) and isfinite(value) and value >= 0 else None)
             for day, value in radiation.items()
         }
     climate, missing, details = climate_factors(
-        crop, year, weather, water, temperature_delta, radiation
+        crop, year, weather, water, temperature_delta, radiation,
+        rain_override=adjustments.get("precipitation"),
     )
     factors = {}
     if len(ph) == len(DEPTHS):
@@ -192,12 +197,6 @@ def evaluate(
         crop, report or {}, ph, adjustments
     )
     factors.update(direct_factors)
-    if "precipitation" in adjustments and (details["estimated_demand_mm"] or details["need_mm"]):
-        need = details["estimated_demand_mm"] or details["need_mm"][0]
-        supply = adjustments["precipitation"] + ((water or 0) / 10)
-        factors["Precipitation"] = min(1.0, supply / need)
-    # Compare identical metrics across candidates. Unknown irrigation is a
-    # shared scenario, with an explicit rain-only balance alongside the index.
     score = None if missing else round(100 * min(factors.values()), 1)
     limiting = (
         []
@@ -226,6 +225,7 @@ def evaluate(
         "temperature_range_c": rule["temp"],
         "direct_factor_evidence": evidence,
         "sources": {
+            "FAO salt tolerance A1.1": salt.SOURCE,
             "FAO EcoCrop": ECO + str(rule["id"]),
             **({"FAO Table 5": WATER} if rule["water"] else {}),
             "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
@@ -353,26 +353,9 @@ def direct_field_factors(crop, report, profile, adjustments=None):
             "percentages": texture["percentages"],
         }
 
-    salinity = report.get("salinity_ece_ds_m")
-    if "salinity" in adjustments:
-        salinity = adjustments["salinity"]
-    salinity_rule = (
-        (crop_profile(crop).get("requirements") or {})
-        .get("soil", {})
-        .get("salinity_ec", {})
-        .get("maximum", {})
-        .get("value")
-    )
-    if type(salinity) in (int, float) and salinity >= 0 and isinstance(salinity_rule, (int, float)):
-        # Approximate the onset threshold linearly from 100% to 0% at twice ECe.
-        values["Soil salinity"] = max(
-            0.0,
-            min(1.0, (2 * salinity_rule - salinity) / salinity_rule),
-        )
-        evidence["Soil salinity"] = {
-            "field_ec_e": salinity,
-            "reference_threshold_ec_e": salinity_rule,
-        }
+    factor, evidence["Soil salinity"] = salt.response(crop, report, adjustments)
+    if factor is not None:
+        values["Soil salinity"] = factor
 
     land_cover = report.get("land_cover")
     if "land_cover" in adjustments:
@@ -453,7 +436,7 @@ def environmental_context(report, weather, profile, water, irrigation_assumed=Fa
         "Particle fractions: " + ", ".join(
             f"{key} {texture[key]:.1f} g/kg" for key in ("sand", "silt", "clay")
         ) if texture else "No valid 0–5 cm sand, silt and clay composition.")
-    salinity = report.get("salinity_ece_ds_m")
+    salinity = salt.field_ece(report)
     add("Soil salinity", "direct",
         "Available" if type(salinity) in (int, float) and salinity >= 0 else "Missing",
         salinity, "dS/m", "Measured field record",
