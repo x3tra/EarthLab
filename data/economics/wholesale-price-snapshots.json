@@ -1,0 +1,24 @@
+{
+  "chickpea": {
+    "source": "WHOLESALE_SNAPSHOT",
+    "item": "Chickpea",
+    "observed_on": "2026-12-25",
+    "region": "Tashkent, Kuylyuk wholesale market",
+    "url": "https://agrosoft.uz/en/narxlar/noxat",
+    "low_uzs_kg": "15000",
+    "high_uzs_kg": "25000",
+    "n": 1,
+    "note": "AgroSoft cites Ministry of Economy and Finance market monitoring. Midpoint of a dated quote, not a monthly median or farm-gate price."
+  },
+  "common_bean": {
+    "source": "WHOLESALE_SNAPSHOT",
+    "item": "Dried white bean (dry seed scenario only)",
+    "observed_on": "2025-10-01",
+    "region": "Uzbekistan wholesale",
+    "url": "https://dir.tridge.com/prices/dried-white-bean/UZ",
+    "low_uzs_kg": "20105",
+    "high_uzs_kg": "21361.60",
+    "n": 2,
+    "note": "Two same-day listed wholesale observations. Generic dried white bean, not a Zvezda Vostoka cultivar price; excludes green pods. Midpoint, not monthly history or farm-gate price."
+  }
+}

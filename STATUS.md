@@ -328,3 +328,10 @@ The planner and prices page share browser-local language and appearance
 preferences. Russian and Uzbek (Latin script) cover the main workflow,
 with English available and used for untranslated technical details.
 Light and dark palettes can be selected independently of the system setting.
+
+## Price benchmark coverage · 2026-12-28
+
+- All 17 catalogue crops have low/base/high price references in all 12 month buckets. The 324-row table also retains cabbage and garlic alternatives.
+- Chickpea and dried white bean are explicitly nonseasonal wholesale scenarios with dated sources. The dry-bean benchmark must not be applied to green pods. Sesame reports the observed two-year extrema with a sparse sample flag.
+- Historical budgets remain separate. No missing yield or production cost was fabricated. Older price snapshots fill only missing entries with explicit provenance.
+- Price page, CSV generator and analysis cards share the benchmarks. Verified 88 local Python tests and both JavaScript syntax checks; API coverage includes pilot and non-pilot fields. Independent farm-gate prices, local costs and field validation remain open.

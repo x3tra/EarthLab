@@ -83,7 +83,7 @@
       {
         "low_uzs_t": 15000000,
         "high_uzs_t": 25000000,
-        "source": "Kuylyuk wholesale · Tashkent · 22 Dec 2026 · AgroSoft",
+        "source": "Kuylyuk wholesale · Tashkent · 25 Dec 2026 · AgroSoft",
         "url": "https://agrosoft.uz/en/narxlar/noxat"
       },
       {
@@ -99,6 +99,18 @@
         "high_uzs_t": 29990000,
         "source": "Green pods · Korzinka retail, Tashkent · 29 Sep 2026 · NarxBozor",
         "url": "https://narxbozor.uz/sku/korzinka/11002/"
+      },
+      {
+        "low_uzs_t": 20105000,
+        "high_uzs_t": 21361600,
+        "source": "Dried white bean · Uzbekistan wholesale · 1 Oct 2025 · Tridge (dry seeds only)",
+        "url": "https://dir.tridge.com/prices/dried-white-bean/UZ"
+      },
+      {
+        "low_uzs_t": 15000000,
+        "high_uzs_t": 18000000,
+        "source": "Beans, product form unspecified · Kuylyuk wholesale · Tashkent · 28 Dec 2026 · AgroSoft (context only)",
+        "url": "https://agrosoft.uz/en/narxlar/loviya"
       }
     ]
   },

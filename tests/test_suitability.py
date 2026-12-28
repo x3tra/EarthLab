@@ -430,7 +430,8 @@ def test_price_alternatives_preserve_crop_identity():
         assert all(r["source"] == "SIAT_3783" and int(r["n"]) >= 3 for r in prices)
     for row in rows:
         if row["crop"] in {"chickpea", "common_bean"}:
-            assert not row["base_uzs_t"]
+            assert row["base_uzs_t"] and row["source"] == "WHOLESALE_SNAPSHOT"
+            assert row["price_kind"] == "nonseasonal_wholesale" and row["observed_on"]
 
 
 @pytest.mark.parametrize(

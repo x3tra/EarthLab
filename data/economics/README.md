@@ -22,13 +22,12 @@ The December column expresses December observations in December 2025 purchasing 
 `uv run python data/economics/crop_price_ranges.py`. Все суммы выражены в номинальных
 сумах за тонну. В каждой строке указаны календарный месяц, годы наблюдений и их
 число. База — медиана опубликованных средних за один и тот же месяц в разные годы.
-Низкая и высокая оценки — минимум и максимум этих средних при наличии хотя бы
-трёх лет. Инфляция влияет на разброс. Границы описывают историю и сами по себе
+Низкая и высокая оценки — наблюдаемые минимум и максимум этих средних. При числе лет меньше трёх диапазон помечен sparse_monthly_history; это не прогнозный интервал. Инфляция влияет на разброс. Границы описывают историю и сами по себе
 не задают прогноз или интервал цен сделок внутри месяца.
 
 - SIAT_3783 — средние цены дехканских рынков Хорезма с 2022 года. Источник хранит сум/кг, множитель для таблицы равен 1000. [Метаданные SIAT](https://siat.stat.uz/data/3783/?lang=ru).
 - FAOSTAT — цены производителей в среднем по Узбекистану. [Сохранённые наблюдения](producer-prices-uz.csv) извлечены 22 декабря 2026 года из [архива PP](https://bulks-faostat.fao.org/production/Prices_E_All_Data_%28Normalized%29.zip). Фильтр — Uzbekistan, элемент 5530, месячные положительные значения с 2022 года. В файле сохранены исходное название товара, код и флаг FAO. Для моркови, огурца и лука названия показывают укрупнённые товарные группы. Для арахиса указан продукт в скорлупе, для хлопка — хлопок-сырец. [Методика FAO](https://files-faostat.fao.org/production/PP/PP_e.pdf).
-- Для нута и обыкновенной фасоли оставлены пустые оценки. Для фасоли требуется подтверждение товарной формы, для нута — собственный ряд. Объявления с запрашиваемой ценой и статистика по гороху или машу не подтверждают цену продажи нута.
+- Для нута и фасоли нет сопоставимого месячного ряда цен производителей. Добавлены датированные оптовые ориентиры для сценария, отдельно от FAOSTAT и SIAT (см. ниже). Статистика гороха, маша, капусты и чеснока не переносится на эти культуры.
 
 Для расчёта маржи хозяйства выбирать сопоставимую товарную форму и канал сбыта.
 Фактическую продажу подтверждает документ хозяйства. Для сценария реализации в
@@ -73,7 +72,7 @@ month. Older downloads fall back to the bundled table. Starting the download
 again saves the current bundled table. Source refreshes run separately from
 field downloads so the same public series need only be downloaded once.
 The economics card identifies missing evidence when a crop lacks a benchmark
-or sample yield and variable costs.
+or sample yield and variable costs. Older snapshots fill only missing price rows from the bundled table; the response marks such rows with snapshot_origin=bundled_gap_fill. Existing valid prices are retained.
 
 For crops without sample budgets, the economics grid accepts marketable yield,
 sale price and variable costs. Historical benchmarks prefill the sale price
@@ -92,7 +91,42 @@ month benchmark continues to use FAOSTAT or SIAT. Case yields and production
 costs describe the cited farm, study or project model.
 
 Dated wholesale, dehkan-market and retail quotes are displayed with their
-channels and excluded from the automatic case calculations. The fresh green
+channels and excluded from automatic historical case calculations. The reviewed wholesale snapshots below also prefill user-editable scenario prices, not farm budgets. The fresh green
 bean quote refers to pods. Sources for quotes and budgets are recorded in the
 file. The chickpea yield is from crop catalogue source SRC045. These archived
 observations can be updated by reviewing the linked publications.
+
+## Price coverage update — 28 December 2026
+
+The table contains 324 rows including two separate alternative crops, with a
+positive low/base/high for all 17 catalogue crops in all 12 sale-month buckets.
+The historical source series are unchanged, except that sesame now reports the
+actual observed extrema from the two available years (2022–2023), explicitly
+marked sparse. A two-observation range is not a reliable prediction interval.
+
+For missing comparable historical months, the generator reads
+[wholesale-price-snapshots.json](wholesale-price-snapshots.json). The same
+dated, nonseasonal scenario is displayed across all twelve sale-month buckets;
+this is not twelve historical observations. Base is the arithmetic midpoint
+of the quoted lower and upper prices. Values are converted from UZS/kg to
+UZS/t (×1000).
+
+| Crop | Observation date | Channel | Low / base / high (UZS/t) |
+|---|---|---|---|
+| Chickpea | 2026-12-25 | Tashkent Kuylyuk wholesale, [AgroSoft](https://agrosoft.uz/en/narxlar/noxat), ministry monitoring attributed by publisher | 15,000,000 / 20,000,000 / 25,000,000 |
+| Common bean (dry seed only) | 2025-10-01 | Uzbekistan wholesale, [Tridge](https://dir.tridge.com/prices/dried-white-bean/UZ), two dried white bean quotes | 20,105,000 / 20,733,300 / 21,361,600 |
+
+The Tridge values are generic dried white bean benchmarks, not cultivar
+measurements. The crop catalogue describes Zvezda Vostoka with a possible
+dry-seed harvest at 90–95 days; do not apply the dry-seed price to green pods.
+A newer general bean quote (15,000–18,000 UZS/kg, 28 December 2026,
+[AgroSoft](https://agrosoft.uz/en/narxlar/loviya)) is displayed separately
+because the product form was not established. The wholesale prices may be
+higher than realized farm receipts and are not automatically substituted for
+the price in published historical farm budgets. Users must enter comparable
+marketable yield, actual costs and a suitable sale price for farm calculations.
+
+CSV fields: price_kind separates monthly history, sparse monthly history and
+nonseasonal wholesale references; observed_on is the snapshot date where
+applicable; region, url and note document provenance. n is years in a monthly
+series or the number of observations/quoted ranges in a wholesale snapshot.
