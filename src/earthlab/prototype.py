@@ -454,6 +454,8 @@ class ScreeningPlan(CropSelection):
     pilot_example: bool = False
     irrigation_m3_ha: int | None = Field(default=None, ge=0, le=100000)
     scenario: ScenarioInput | None = None
+    salinity: float | None = Field(default=None, ge=0, le=100)
+    salinity_method: Literal["saturated_paste_extract", "unknown"] | None = None
 
 
 @app.post("/suitability")
@@ -466,6 +468,7 @@ def suitability(plan: ScreeningPlan):
             422, "Select at least one crop and include only ready crops."
         )
     record = record_for(plan)
+    salinity = {"salinity_ece_ds_m": plan.salinity, "salinity_method": plan.salinity_method}
     if plan.pilot_example and EXAMPLE.is_file():
         pilot = json.loads(EXAMPLE.read_text())
         if (
@@ -473,7 +476,7 @@ def suitability(plan: ScreeningPlan):
             and pilot["season_start"] == record["season_start"]
         ):
             report = analyze(
-                pilot, plan.selected_crops, plan.irrigation_m3_ha,
+                pilot | salinity, plan.selected_crops, plan.irrigation_m3_ha,
                 plan.scenario, rain_only=plan.rain_only
             )
             return with_reference_economics(report, plan)
@@ -483,6 +486,7 @@ def suitability(plan: ScreeningPlan):
     from earthlab.sentinel import cached_observations
 
     record["sentinel2"] = {"observations": cached_observations(folder)}
+    record.update(salinity)
     report = analyze(
         record, plan.selected_crops, plan.irrigation_m3_ha,
         plan.scenario, rain_only=plan.rain_only

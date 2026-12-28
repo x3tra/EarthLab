@@ -1,0 +1,120 @@
+"""FAO 1976 Table 1A coverage, not an implementation of FAO suitability classes."""
+from datetime import timedelta
+from math import acos, isfinite, pi, radians, sin, tan
+from statistics import fmean
+
+from shapely.geometry import shape
+
+FRAMEWORK = "https://www.fao.org/4/X5310E/x5310e03.htm"
+METEOROLOGY = "https://www.fao.org/4/X0490e/x0490e07.htm"
+
+
+def daylight_hours(latitude, day):
+    """FAO-56 equations 22, 24, 25 and 34; theoretical day length, not sunshine."""
+    if type(latitude) not in (int, float) or not isfinite(latitude) or not -90 <= latitude <= 90:
+        raise ValueError("Expected latitude in degrees.")
+    declination = 0.409 * sin(2 * pi * day.timetuple().tm_yday / 365 - 1.39)
+    cosine = -tan(radians(latitude)) * tan(declination)
+    return 24 / pi * acos(max(-1, min(1, cosine)))
+
+
+def _latitude(report):
+    try:
+        boundary = report["boundary"]
+        geom = shape(boundary.get("geometry", boundary))
+        if geom.is_empty or not geom.is_valid or geom.geom_type not in ("Polygon", "MultiPolygon"):
+            return None
+        lat = geom.centroid.y
+        return lat if isfinite(lat) and -90 <= lat <= 90 else None
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return None
+
+
+def _complete(values, *, nonnegative=False):
+    return bool(values) and all(
+        type(v) in (int, float) and isfinite(v) and (not nonnegative or v >= 0)
+        for v in values
+    )
+
+
+def _range(values):
+    return {"min": round(min(values), 3), "mean": round(fmean(values), 3),
+            "max": round(max(values), 3)}
+
+
+def crop_quality_audit(report, row, weather, radiation):
+    """17 rows per crop. Missing, context and partial coverage never imply suitability.
+
+    Diagnostics describe the historical archive, not hypothetical weather shifts.
+    All series use the full calendar window, including winter, and require
+    complete valid observations before publishing aggregate metrics.
+    """
+    start, end = row["start"], row["end"]
+    days = [start + timedelta(days=i) for i in range((end - start).days + 1)]
+    factors = row["factors"]
+    evidence = row["direct_factor_evidence"]
+    temps = [weather.get(day, (None, None))[0] for day in days]
+    rain = [weather.get(day, (None, None))[1] for day in days]
+    solar = [(radiation or {}).get(day) for day in days]
+    lat = _latitude(report)
+    light = {}
+    if lat is not None:
+        light["daylength_h"] = _range([daylight_hours(lat, day) for day in days])
+    if _complete(solar, nonnegative=True):
+        light["shortwave_mj_m2_day"] = _range(solar)
+    rain_context = {}
+    if _complete(rain, nonnegative=True):
+        # Zero recorded precipitation is not a crop-specific drying threshold.
+        longest = run = 0
+        for value in rain:
+            run = run + 1 if value == 0 else 0
+            longest = max(longest, run)
+        rain_context = {"cycle_zero_precip_days": sum(v == 0 for v in rain),
+                        "cycle_longest_zero_precip_run_days": longest}
+    thermal = {"daily_mean_air_c": _range(temps)} if _complete(temps) else {}
+    rows = []
+
+    def add(key, status, note, scored=(), observations=None):
+        rows.append({"key": key, "status": status, "note": note,
+                     "score_factors": list(scored),
+                     "observations": observations or {}})
+
+    add("crop_yield", "outcome", "Independent measured yield is needed for validation; index is not yield.")
+    add("moisture_availability", "partial" if "Water" in factors else
+        ("context" if row["rain_mm"] is not None else "missing"),
+        "Gross seasonal supply only; no root-zone balance, usable irrigation or timing.",
+        ("Water",) if "Water" in factors else (),
+        {"rain_mm": row["rain_mm"], "demand_mm": row["estimated_demand_mm"],
+         "reference_need_mm": row["need_mm"], "method": row["water_demand_method"], "gap_mm": row["gap_mm"]})
+    add("nutrient_availability", "context" if "Soil pH" in factors else "missing",
+        "pH is an indirect nutrient constraint, not available N, P or K; laboratory tests and management needed.",
+        ("Soil pH",) if "Soil pH" in factors else ())
+    add("root_zone_oxygen", "missing", "Need drainage, water table duration or root-zone redox observations.")
+    texture = evidence.get("Soil texture")
+    add("root_anchorage", "context" if texture else "missing",
+        "Surface texture alone cannot determine effective root depth, compaction or rooting barriers.",
+        ("Soil texture",) if "Soil texture" in factors else (), texture)
+    add("germination_conditions", "missing", "Need seed-zone temperature, moisture, salinity and cultivar-specific emergence response.")
+    add("workability", "context" if texture else "missing",
+        "Surface texture is context; need slope, stones, soil structure and moisture during operations.", observations=texture)
+    add("salinity_alkalinity", "partial" if "Soil salinity" in factors else
+        ("context" if "Soil pH" in factors or evidence.get("Soil salinity", {}).get("field_ec_e") is not None else "missing"),
+        "ECe response only for supported species; sodicity requires ESP/SAR, not pH alone.",
+        tuple(k for k in ("Soil salinity", "Soil pH") if k in factors),
+        evidence.get("Soil salinity"))
+    add("soil_toxicity", "missing", "Need site-specific laboratory contaminant and ion concentrations.")
+    add("erosion_resistance", "missing", "Need slope, rainfall erosivity, soil erodibility, cover and practices.")
+    add("land_related_pests_diseases", "missing", "Need rotation, local surveillance and crop-specific pathogen history.")
+    add("flooding_hazard", "missing", "Need dated inundation and recurrence observations; rainfall alone is not flooding.")
+    add("temperature_regime", "partial" if "Temperature" in factors else ("context" if thermal else "missing"),
+        "Daily mean temperature screening; no phase-specific extremes or winter survival.",
+        ("Temperature",) if "Temperature" in factors else (), thermal)
+    add("radiation_photoperiod", "context" if light else "missing",
+        "Day length and shortwave radiation are diagnostic; radiation also enters water demand; no direct light response.",
+        observations=light)
+    add("climatic_hazards", "missing", "Need daily minima/maxima, wind/gusts, hail and crop-stage thresholds.")
+    add("air_humidity", "missing", "Need hourly air/dewpoint temperature or relative humidity; NDMI is not air humidity.")
+    add("ripening_drying", "context" if rain_context else "missing",
+        "Rain-free days across the cycle only; no validated ripening dates, humidity or drying requirement.",
+        observations=rain_context)
+    return rows

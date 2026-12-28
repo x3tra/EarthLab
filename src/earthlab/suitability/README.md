@@ -33,14 +33,21 @@ irrigation availability, solar radiation, elevation, slope, NDVI, EVI, SAVI,
 NDMI, LST, actual evapotranspiration and land cover. Every entry names direct,
 indirect or availability influence and whether the observation is available.
 
-This inventory is contextual. Only soil pH, active-season temperature and
-seasonal water supply are currently included in the crop index. Texture is
-reported from SoilGrids particle fractions. A reviewed crop texture list adds
-a soft 100/50 fit, but it is not a hard biological exclusion. A measured
-saturated-paste ECe adds a crop-specific threshold fit. A known non-cropland
-class scores zero. Missing field ECe, NPK, slope, LST and MOD16 actual
-evapotranspiration remain explicitly missing instead of being inferred from
-pH or other proxies.
+The crop-level `quality_audit` covers all 17 crop-related FAO 1976 Table 1A
+items. It distinguishes partial scores, diagnostic context, missing evidence
+and yield as an outcome. Its full-cycle weather summaries and theoretical
+daylength are not new score multipliers. See [the Russian audit and sources](../../../SUITABILITY_RU.md).
+`score_comparison` records whether all rows use the same factor set and the
+intersection of their factors. Scores may still be incomplete or methodologically
+different; the ranking must not be interpreted as a certified FAO class.
+
+Texture is diagnostic; only a user-selected hypothetical texture-fit scenario
+introduces a numerical texture factor. Saturated-paste ECe is scored using
+FAO Annex 1, Table A1.1, only for the supported species. The baseline API
+accepts `salinity` (dS/m) and `salinity_method: "saturated_paste_extract"`;
+without this explicit method the measured-input score is omitted. A known
+non-cropland class is a current-land-use mask, not an agronomic penalty.
+Unknown labels do not score.
 
 ## What-if sensitivity
 

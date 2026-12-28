@@ -1371,7 +1371,7 @@ function renderAnalysis(report, input) {
     row.textContent = `${factor.key} · ${factor.influence} · ${factor.status} · ${observed}${factor.source ? ' · ' + factor.source : ''}${factor.note ? ' · ' + factor.note : ''}`
     factorTable.append(row)
   }
-  $('limits').textContent = report.limitations + ' Water gaps assume all rain and irrigation are usable. Actual needs depend on losses and stored soil water.'
+  $('limits').textContent = report.limitations + ' Water gaps assume all rain and irrigation are usable. Actual needs depend on losses and stored soil water.' + (report.score_comparison?.same_factor_set === false ? ' Crops have different scored factors; the ranking is not a like-for-like comparison.' : '')
   $('ranking').replaceChildren()
   for (const row of report.crops) {
     const card = document.createElement('article')
@@ -1434,8 +1434,25 @@ function renderAnalysis(report, input) {
       const detail = document.createElement('p')
       const fractions = Object.entries(texture.percentages)
         .map(([name, value]) => `${value.toFixed(1)}% ${name}`).join(', ')
-      detail.textContent = `Soil texture · ${texture.field} (${fractions}). SoilGrids estimate for 0–5 cm. Crop preferences: ${texture.preferred.join(', ')}.`
+      detail.textContent = `Soil texture · ${texture.field} (${fractions}). SoilGrids estimate for 0–5 cm. Crop preferences: ${texture.preferred.join(', ') || 'not documented'}. Context only; no calibrated texture score.`
       card.querySelector('.crop-sources').append(detail)
+    }
+    if (row.quality_audit?.length) {
+      const audit = document.createElement('details')
+      const title = document.createElement('summary')
+      title.textContent = 'FAO land quality coverage (17 items; not a full FAO assessment)'
+      audit.append(title)
+      for (const item of row.quality_audit) {
+        const detail = document.createElement('p')
+        const observed = Object.entries(item.observations || {})
+          .filter(([, value]) => value != null)
+          .map(([key, value]) => key.replaceAll('_', ' ') + ': ' +
+            (typeof value === 'object' ? JSON.stringify(value) : String(value))).join(' · ')
+        detail.textContent = item.key.replaceAll('_', ' ') + ' · ' + item.status +
+          ' · ' + item.note + (observed ? ' · ' + observed : '')
+        audit.append(detail)
+      }
+      card.querySelector('.crop-sources').append(audit)
     }
     const readings = row.satellite || []
     const evidence = document.createElement('details')
@@ -1520,9 +1537,9 @@ $('inputs').onsubmit = async (e) => {
   $('submit').disabled = true
   try {
     await cropOptionsReady
-    const {points, season, selected_crops, water} = read()
+    const {points, season, selected_crops, water, salinity, salinity_method} = read()
     if (!selected_crops.length) throw new Error('Select at least one ready crop.')
-    const input = {points, season, selected_crops, irrigation_m3_ha: water, rain_only: $('rainOnlyRank').checked, pilot_example: !!field.pilot_example}
+    const input = {points, season, selected_crops, salinity, salinity_method, irrigation_m3_ha: water, rain_only: $('rainOnlyRank').checked, pilot_example: !!field.pilot_example}
     const report = await request('/suitability', input)
     if (version === collectionVersion && !drawing) renderAnalysis(report, input)
   } catch (e) {
