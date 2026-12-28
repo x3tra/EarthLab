@@ -1318,3 +1318,22 @@ dialog:has(.download-item) { --download-link: #146044; background:#fff }
   .fieldHead .outline { white-space: normal; }
   .intro:has(#reset) { align-items: flex-start; flex-wrap: wrap; gap: 12px; }
 }
+
+/* Main field comparison: shared metrics and sortable crop cards. */
+.comparison-panel { margin:18px 0; padding:clamp(16px, 3vw, 28px) }
+.comparison-controls { display:flex; align-items:end; gap:16px; flex-wrap:wrap; margin-bottom:12px }
+.comparison-controls h2 { flex:1 1 160px; align-self:center }
+.comparison-controls label { display:grid; gap:5px; font-size:14px; font-weight:600; flex:1 1 195px }
+.comparison-controls select { width:100%; min-width:0; padding:8px 12px; border:1px solid var(--line); border-radius:7px; background:Field; color:FieldText }
+.comparison-scroll { overflow-x:auto; margin-top:16px }
+.comparison-table { border-collapse:collapse; width:100%; min-width:690px; font-variant-numeric:tabular-nums }
+.comparison-table th, .comparison-table td { padding:10px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top }
+.comparison-table thead { background:var(--pale) }
+.comparison-table th[aria-sort]:not([aria-sort="none"]) { color:var(--green); box-shadow:inset 0 -3px var(--green) }
+.comparison-table tbody th { font-weight:600 }
+.comparison-table small { display:block; font-size:12px; color:var(--gray); margin-top:3px }
+.comparison-table a { color:var(--green); text-decoration:underline }
+.comparison-table .comparison-unranked { color:var(--gray) }
+.comparison-table .comparison-leader { background:var(--pale) }
+.comparison-table tbody tr:last-child > * { border-bottom:0 }
+.comparison-price-note { font-size:13px; margin-top:6px }

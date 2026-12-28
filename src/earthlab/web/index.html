@@ -10,11 +10,12 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>EarthLab · Field planner</title>
     <link rel="stylesheet" href="/static/leaflet.css" />
-    <link rel="stylesheet" href="/static/style.css?v=header-preferences-2" />
+    <link rel="stylesheet" href="/static/style.css?v=crop-comparison-1" />
     <script defer src="/static/leaflet.js"></script>
-    <script defer src="/static/app.js?v=downloads-width"></script>
+    <script defer src="/static/crop-comparison.js?v=1"></script>
+    <script defer src="/static/app.js?v=crop-comparison-1"></script>
   <script src="/static/preferences.js"></script>
-<script defer src="/static/localization.js?v=all-seasons"></script>
+<script defer src="/static/localization.js?v=crop-comparison-1"></script>
 </head>
   <body>
 <script src="/static/header.js?v=header-preferences-2"></script>
@@ -200,6 +201,38 @@
           <details id="factorContext"><summary>All suitability factors</summary><div id="factorTable"></div></details>
         </div>
         <div id="analysisWhatIf"></div>
+        <section class="card comparison-panel" aria-labelledby="comparisonHeading">
+          <div class="comparison-controls">
+            <h2 id="comparisonHeading">Compare crops</h2>
+            <label>Compare by
+              <select id="comparisonCriterion">
+                <option value="suitability">Best growing conditions</option>
+                <option value="water">Lowest seasonal water demand</option>
+                <option value="economics">Economic benefit</option>
+              </select>
+            </label>
+            <label id="comparisonEconomicControl" hidden>Economic basis
+              <select id="comparisonEconomicBasis">
+                <option value="historical">Historical case margins</option>
+                <option value="scenario">My sale and cost scenario</option>
+              </select>
+            </label>
+          </div>
+          <p id="comparisonExplanation" role="status"></p>
+          <p class="comparison-price-note">Price benchmarks are market references. Historical margins use their original case sale prices, not these benchmarks.</p>
+          <div class="comparison-scroll" tabindex="0" role="region" aria-label="Crop comparison table">
+            <table class="comparison-table">
+              <thead><tr>
+                <th scope="col">Crop</th>
+                <th scope="col" id="comparisonSuitabilityHead">Suitability (0–100)</th>
+                <th scope="col" id="comparisonWaterHead">Seasonal water (m³/ha)</th>
+                <th scope="col">Price benchmark (UZS/t)</th>
+                <th scope="col" id="comparisonMarginHead">Historical margin (UZS/ha)</th>
+              </tr></thead>
+              <tbody id="comparisonRows"></tbody>
+            </table>
+          </div>
+        </section>
         <div id="ranking"></div>
         <p id="limits"></p>
       </section>
