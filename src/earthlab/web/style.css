@@ -1223,14 +1223,56 @@ dialog:has(.download-item) { --download-link: #146044; background:#fff }
 
 .bar { gap: clamp(8px, 2vw, 24px); }
 .bar .end { gap: 6px; }
-.bar .end select {
-  margin: 0;
-  max-width: 100%;
-  background: Canvas;
+.header-preferences {
+  display: flex;
+  align-items: center;
+  padding: 3px;
   border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 6px;
+  border-radius: 14px;
+  background: var(--pale);
+}
+.header-preference {
+  position: relative;
+}
+.header-preference + .header-preference {
+  margin-inline-start: 3px;
+  padding-inline-start: 3px;
+  border-inline-start: 1px solid var(--line);
+}
+.header-preference select {
+  width: auto;
+  max-width: 100%;
+  height: 36px;
+  margin: 0;
+  border-radius: 9px;
+  padding-inline: 30px 25px;
   font-size: 13px;
+  font-weight: 650;
+}
+.header-preference select:hover,
+.header-preference select:focus-visible {
+  background: Canvas;
+}
+.header-preference select:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
+}
+.header-preference .icon {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.preference-leading {
+  inset-inline-start: 8px;
+  color: var(--green);
+}
+.header-preference + .header-preference .preference-leading {
+  inset-inline-start: 11px;
+}
+.preference-arrow {
+  inset-inline-end: 7px;
+  color: var(--gray);
 }
 .site-version {
   color: var(--gray);

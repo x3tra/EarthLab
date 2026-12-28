@@ -26,16 +26,30 @@
           ><a id="pricesNav" href="/prices"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#chart-no-axes-column"/></svg>Crop prices</a><button id="downloads" type="button">Downloads</button><button id="saved"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#bookmark"/></svg>Saved fields</button>
         </nav>
         <div class="end">
-          <select id="languagePreference" aria-label="Language">
-            <option value="en">English</option>
-            <option value="ru">Русский</option>
-            <option value="uz">Oʻzbekcha</option>
-          </select>
-          <select id="themePreference" aria-label="Theme">
-            <option value="">System theme</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
+          <div class="header-preferences">
+            <div class="header-preference">
+              <svg class="icon preference-leading" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+              </svg>
+              <select id="languagePreference" aria-label="Language">
+                <option value="en" lang="en">English</option>
+                <option value="ru" lang="ru">Русский</option>
+                <option value="uz" lang="uz">Oʻzbekcha</option>
+              </select>
+              <svg class="icon preference-arrow" aria-hidden="true"><use href="/static/icons.svg#chevron-down"/></svg>
+            </div>
+            <div class="header-preference">
+              <svg class="icon preference-leading" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/>
+              </svg>
+              <select id="themePreference" aria-label="Theme">
+                <option value="">System theme</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+              <svg class="icon preference-arrow" aria-hidden="true"><use href="/static/icons.svg#chevron-down"/></svg>
+            </div>
+          </div>
           <button id="help" aria-label="How it works" title="How it works">
             <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#circle-question-mark"/></svg>
           </button>
