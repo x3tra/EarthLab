@@ -144,7 +144,6 @@ def test_what_if_combines_factors_and_rejects_duplicates():
     assert row["factors"] == {
         "Soil pH": 100,
         "Temperature": 66,
-        "Soil texture": 100,
         "Land cover": 100,
     }
     assert row["satellite"] and all("scenario_value" in item for item in row["satellite"])
@@ -319,7 +318,7 @@ def test_usda_texture_triangle(fractions, expected):
 
 def test_soil_texture_converts_grams_per_kg_and_rejects_invalid_totals():
     layers = [
-        {"property": key, "depth_cm": "0-5", "mean": value}
+        {"property": key, "depth_cm": "0-5", "mean": value, "unit": "g/kg", "valid_field_fraction": 1}
         for key, value in {"sand": 449, "silt": 350, "clay": 200}.items()
     ]
     report = {"soil": {"layers": layers}}
@@ -336,8 +335,10 @@ def test_texture_salinity_and_land_cover_affect_the_index(pilot):
     evidence = row["direct_factor_evidence"]["Soil texture"]
     assert evidence["field"] == "clay loam"
     assert evidence["percentages"]["clay"] == pytest.approx(29.5, abs=0.01)
-    assert row["factors"]["Soil texture"] == 100
-    assert carrot["factors"]["Soil texture"] == 50
+    assert "Soil texture" not in row["factors"]
+    assert "Soil texture" not in carrot["factors"]
+    assert evidence["matches_preferred"] is True
+    assert carrot["direct_factor_evidence"]["Soil texture"]["matches_preferred"] is False
     assert row["factors"]["Land cover"] == 100
 
     pilot["salinity_ece_ds_m"] = 8
@@ -345,6 +346,10 @@ def test_texture_salinity_and_land_cover_affect_the_index(pilot):
     assert row["factors"]["Soil salinity"] == 100
 
     pilot["salinity_ece_ds_m"] = 16
+    row = analyze(pilot, ["Barley"], 0)["crops"][0]
+    assert row["factors"]["Soil salinity"] == 60
+
+    pilot["salinity_ece_ds_m"] = 28
     row = analyze(pilot, ["Barley"], 0)["crops"][0]
     assert row["factors"]["Soil salinity"] == 0
     assert "Soil salinity" in row["limiting"]
@@ -456,3 +461,134 @@ def test_non_cropland_scenario_reduces_suitability(pilot):
     )
     assert result["scenario"]["crops"][0]["factors"]["Land cover"] == 0
     assert result["scenario"]["crops"][0]["score"] == 0
+
+
+@pytest.mark.parametrize("crop", ["Rice", "Chickpea", "Sesame"])
+def test_no_transfer_of_unsupported_salt_curves(pilot, crop):
+    pilot["salinity_ece_ds_m"] = 10
+    row = analyze(pilot, [crop])["crops"][0]
+    assert "Soil salinity" not in row["factors"]
+    assert row["direct_factor_evidence"]["Soil salinity"]["excluded"]
+
+
+def test_unknown_method_and_explicit_scenario_ece(pilot):
+    from earthlab.suitability.scenario import SalinityScenario
+
+    pilot.update(salinity_ece_ds_m=8, salinity_method="unknown")
+    result = analyze(pilot, ["Wheat"], scenario=SalinityScenario(factor="salinity", value=8))
+    assert "Soil salinity" not in result["crops"][0]["factors"]
+    assert result["scenario"]["crops"][0]["factors"]["Soil salinity"] == 85.8
+
+
+@pytest.mark.parametrize("rain, water", [(600, 0), (0, 0), (200, 1000), (600, None)])
+def test_precipitation_replaces_historical_total_once(pilot, rain, water):
+    from earthlab.suitability.scenario import PrecipitationScenario
+
+    result = analyze(pilot, ["Barley"], water, PrecipitationScenario(factor="precipitation", value=rain))
+    assert result["crops"][0]["rain_mm"] == 66.4
+    row = result["scenario"]["crops"][0]
+    assert row["rain_mm"] == rain
+    assert "Precipitation" not in row["factors"]
+    supply = rain + (water or 0) / 10
+    assert row["gap_mm"][0] == pytest.approx(max(0, 457.4 - supply), abs=0.1)
+    if water is None:
+        assert "Water" not in row["factors"]
+    else:
+        assert row["factors"]["Water"] == pytest.approx(min(100, 100 * supply / 457.4), abs=0.1)
+
+
+def test_radiation_shift_does_not_fill_missing_values(pilot):
+    from earthlab.suitability.demand import RADIATION
+    from earthlab.suitability.scenario import RadiationScenario
+
+    pilot["surface"]["daily"][RADIATION][20] = None
+    result = analyze(pilot, ["Barley"], 0, RadiationScenario(factor="radiation", value=5))
+    assert result["scenario"]["crops"][0]["estimated_demand_mm"] is None
+
+
+def test_fao_quality_audit_complete_and_not_a_score(pilot):
+    result = analyze(pilot, ["Barley", "Rice"], 4000)
+    for row in result["crops"]:
+        audit = {q["key"]: q for q in row["quality_audit"]}
+        assert len(audit) == len(row["quality_audit"]) == 17
+        assert set(audit) == {
+            "crop_yield", "moisture_availability", "nutrient_availability",
+            "root_zone_oxygen", "root_anchorage", "germination_conditions",
+            "workability", "salinity_alkalinity", "soil_toxicity",
+            "erosion_resistance", "land_related_pests_diseases", "flooding_hazard",
+            "temperature_regime", "radiation_photoperiod", "climatic_hazards",
+            "air_humidity", "ripening_drying",
+        }
+        assert audit["crop_yield"]["status"] == "outcome"
+        assert audit["root_zone_oxygen"]["status"] == "missing"
+        assert audit["nutrient_availability"]["status"] == "context"
+        assert audit["radiation_photoperiod"]["status"] == "context"
+        assert audit["moisture_availability"]["status"] == "partial"
+        assert audit["ripening_drying"]["observations"]["cycle_zero_precip_days"] >= 0
+        assert not set(audit) & set(row["factors"])
+        assert result["score_comparison"]["same_factor_set"]
+        light = audit["radiation_photoperiod"]["observations"]
+        assert 8 < light["daylength_h"]["min"] <= light["daylength_h"]["max"] < 16
+        assert light["shortwave_mj_m2_day"]["min"] >= 0
+
+
+def test_fao_coverage_missing_and_incompatible_sources(pilot):
+    pilot.pop("surface")
+    pilot.pop("soil")
+    pilot.pop("weather")
+    row = analyze(pilot, ["Barley"])["crops"][0]
+    audit = {q["key"]: q for q in row["quality_audit"]}
+    assert row["score"] is None
+    assert audit["moisture_availability"]["status"] == "missing"
+    assert audit["salinity_alkalinity"]["status"] == "missing"
+    assert audit["ripening_drying"]["observations"] == {}
+    assert set(audit["radiation_photoperiod"]["observations"]) == {"daylength_h"}
+
+
+def test_daylength_fao56_worked_example_and_polar_bounds():
+    from earthlab.suitability.qualities import daylight_hours
+    assert daylight_hours(-20, date(2023, 9, 3)) == pytest.approx(11.7, abs=0.1)
+    assert daylight_hours(0, date(2024, 6, 21)) == pytest.approx(12)
+    assert daylight_hours(90, date(2024, 6, 21)) == 24
+    assert daylight_hours(90, date(2024, 12, 21)) == 0
+    with pytest.raises(ValueError):
+        daylight_hours(float("nan"), date(2024, 6, 21))
+
+
+def test_partial_texture_is_not_diagnostic(pilot):
+    layer = next(l for l in pilot["soil"]["layers"] if l["property"] == "sand" and l["depth_cm"] == "0-5")
+    layer["valid_field_fraction"] = 0.8
+    assert soil_texture(pilot) is None
+    layer["valid_field_fraction"] = 1
+    layer["unit"] = "%"
+    assert soil_texture(pilot) is None
+
+
+def test_salinity_api_explicit_method_and_comparability():
+    plan = client.get("/demo").json() | {
+        "selected_crops": ["Barley", "Rice"], "irrigation_m3_ha": 4000,
+        "salinity": 16,
+    }
+    result = client.post("/suitability", json=plan | {"salinity_method": "unknown"}).json()
+    assert all("Soil salinity" not in row["factors"] for row in result["crops"])
+    result = client.post("/suitability", json=plan | {"salinity_method": "saturated_paste_extract"}).json()
+    barley = next(row for row in result["crops"] if row["crop"] == "Barley")
+    assert barley["factors"]["Soil salinity"] == 60
+    assert result["score_comparison"]["same_factor_set"] is False
+    assert "Soil salinity" not in result["score_comparison"]["common_factors"]
+
+
+def test_incomplete_radiation_does_not_get_cycle_average(pilot):
+    pilot["surface"]["daily"]["shortwave_radiation_sum_era5"][20] = None
+    row = analyze(pilot, ["Barley"], 4000)["crops"][0]
+    light = next(q for q in row["quality_audit"] if q["key"] == "radiation_photoperiod")
+    assert "daylength_h" in light["observations"]
+    assert "shortwave_mj_m2_day" not in light["observations"]
+
+
+def test_unrecognized_land_cover_is_not_a_zero_score(pilot):
+    pilot["land_cover"] = "Unknown"
+    row = analyze(pilot, ["Barley"], 4000)["crops"][0]
+    assert "Land cover" not in row["factors"]
+    assert row["direct_factor_evidence"]["Land cover"]["recognized"] is False
+    assert row["score"] == 60

@@ -7,6 +7,7 @@ demonstration. Independent field validation is still open.
 
 The [crop profiles](crops/README.md) describe the catalogue used by the planner.
 The [methodology notes](methodology.md) document the original research plan.
+[Методика оценки пригодности на русском](SUITABILITY_RU.md) включает формулы, источники и пример для Ургенча.
 
 ### Installation
 

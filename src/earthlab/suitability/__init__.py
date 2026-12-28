@@ -9,8 +9,10 @@ from pathlib import Path
 from statistics import fmean
 
 from earthlab.soil import DEPTHS
+from earthlab.suitability import salinity as salt
 from earthlab.suitability.demand import CURVES, crop_demand, radiation_days
 from earthlab.suitability.scenario import scenario_adjustments
+from earthlab.suitability.qualities import FRAMEWORK, crop_quality_audit
 from earthlab.weather import RAIN, TEMPERATURE, summarize_weather
 
 RULES = json.loads(
@@ -114,7 +116,7 @@ def weather_data(report, year):
         return {}
 
 
-def climate_factors(crop, year, weather, water, temperature_delta=0, radiation=None):
+def climate_factors(crop, year, weather, water, temperature_delta=0, radiation=None, *, rain_override=None):
     """Compute shared historical temperature and water factors for a crop cycle."""
     rule = RULES[crop]
     cal = rule["calendar"]
@@ -133,6 +135,8 @@ def climate_factors(crop, year, weather, water, temperature_delta=0, radiation=N
     else:
         missing.append("Complete daily temperatures during the active window")
     precipitation = None if None in rain else round(sum(rain), 3)
+    if rain_override is not None:
+        precipitation = rain_override
     deficit = None
     if precipitation is None:
         missing.append("Daily precipitation over the crop cycle")
@@ -155,6 +159,7 @@ def climate_factors(crop, year, weather, water, temperature_delta=0, radiation=N
             "rain_mm": precipitation,
             "need_mm": rule["water"],
             "estimated_demand_mm": None if demand is None else round(demand, 1),
+            "water_demand_method": "radiation_kc" if demand is not None else ("FAO_table_5_lower_bound" if needs is not None else None),
             "gap_mm": deficit,
         },
     )
@@ -174,13 +179,16 @@ def evaluate(
     rule = RULES[crop]
     cal = rule["calendar"]
     adjustments = adjustments or {}
+    radiation_original = radiation
     if "radiation" in adjustments and radiation:
         radiation = {
-            day: max(0.0, value + adjustments["radiation"])
+            day: (max(0.0, value + adjustments["radiation"])
+                  if type(value) in (int, float) and isfinite(value) and value >= 0 else None)
             for day, value in radiation.items()
         }
     climate, missing, details = climate_factors(
-        crop, year, weather, water, temperature_delta, radiation
+        crop, year, weather, water, temperature_delta, radiation,
+        rain_override=adjustments.get("precipitation"),
     )
     factors = {}
     if len(ph) == len(DEPTHS):
@@ -192,12 +200,6 @@ def evaluate(
         crop, report or {}, ph, adjustments
     )
     factors.update(direct_factors)
-    if "precipitation" in adjustments and (details["estimated_demand_mm"] or details["need_mm"]):
-        need = details["estimated_demand_mm"] or details["need_mm"][0]
-        supply = adjustments["precipitation"] + ((water or 0) / 10)
-        factors["Precipitation"] = min(1.0, supply / need)
-    # Compare identical metrics across candidates. Unknown irrigation is a
-    # shared scenario, with an explicit rain-only balance alongside the index.
     score = None if missing else round(100 * min(factors.values()), 1)
     limiting = (
         []
@@ -214,7 +216,7 @@ def evaluate(
         status = "Conditional · irrigation unverified"
     else:
         status = "Conditional match"
-    return {
+    row = {
         "crop": crop,
         "status": status,
         "score": score,
@@ -226,6 +228,8 @@ def evaluate(
         "temperature_range_c": rule["temp"],
         "direct_factor_evidence": evidence,
         "sources": {
+            "FAO land qualities Table 1A": FRAMEWORK,
+            "FAO salt tolerance A1.1": salt.SOURCE,
             "FAO EcoCrop": ECO + str(rule["id"]),
             **({"FAO Table 5": WATER} if rule["water"] else {}),
             "FAO crop coefficients": "https://www.fao.org/4/x0490e/x0490e0b.htm",
@@ -233,6 +237,8 @@ def evaluate(
             "Planting reference": cal["url"],
         },
     }
+    row["quality_audit"] = crop_quality_audit(report or {}, row, weather, radiation_original)
+    return row
 
 
 def satellite_guidance(report, start, end):
@@ -305,7 +311,14 @@ def soil_texture(report):
             "clay",
         }:
             value = layer.get("mean")
-            if type(value) in (int, float) and 0 <= value <= 1000:
+            if (
+                layer.get("unit") == "g/kg"
+                and type(value) in (int, float) and 0 <= value <= 1000
+                and type(layer.get("valid_field_fraction")) in (int, float)
+                and 0.999999 <= layer["valid_field_fraction"] <= 1
+            ):
+                if layer["property"] in values:
+                    return None
                 values[layer["property"]] = value
     if set(values) != {"sand", "silt", "clay"}:
         return None
@@ -340,52 +353,40 @@ def direct_field_factors(crop, report, profile, adjustments=None):
         .get("soil", {})
         .get("texture", [])
     )
-    if texture and crop_texture:
+    if texture:
         field_texture = texture["class"]
-        values["Soil texture"] = (
-            adjustments["texture"] / 100
-            if "texture" in adjustments
-            else (1.0 if field_texture in crop_texture else 0.5)
-        )
+        if crop_texture and "texture" in adjustments:
+            values["Soil texture"] = adjustments["texture"] / 100
         evidence["Soil texture"] = {
             "field": field_texture,
             "preferred": crop_texture,
+            "matches_preferred": field_texture in crop_texture if crop_texture else None,
             "percentages": texture["percentages"],
+            "scenario": "Soil texture" in values,
+            "note": "No calibrated numerical texture response; context unless explicitly simulated.",
         }
 
-    salinity = report.get("salinity_ece_ds_m")
-    if "salinity" in adjustments:
-        salinity = adjustments["salinity"]
-    salinity_rule = (
-        (crop_profile(crop).get("requirements") or {})
-        .get("soil", {})
-        .get("salinity_ec", {})
-        .get("maximum", {})
-        .get("value")
-    )
-    if type(salinity) in (int, float) and salinity >= 0 and isinstance(salinity_rule, (int, float)):
-        # Approximate the onset threshold linearly from 100% to 0% at twice ECe.
-        values["Soil salinity"] = max(
-            0.0,
-            min(1.0, (2 * salinity_rule - salinity) / salinity_rule),
-        )
-        evidence["Soil salinity"] = {
-            "field_ec_e": salinity,
-            "reference_threshold_ec_e": salinity_rule,
-        }
+    factor, evidence["Soil salinity"] = salt.response(crop, report, adjustments)
+    if factor is not None:
+        values["Soil salinity"] = factor
 
     land_cover = report.get("land_cover")
     if "land_cover" in adjustments:
         land_cover = "Cropland" if adjustments["land_cover"] >= 0.5 else "Non-cropland"
     if land_cover:
         label = str(land_cover).strip().casefold().replace("_", "-")
-        # Explicit non-cropland labels contain the substring "cropland".
-        unavailable = (
-            "cropland" not in label
-            or label.startswith(("non-cropland", "non cropland", "noncropland"))
-        )
-        values["Land cover"] = 0.0 if unavailable else 1.0
-        evidence["Land cover"] = {"field": land_cover}
+        # ESA WorldCover class labels are a current-use mask, not biology.
+        non_cropland = {
+            "non-cropland", "non cropland", "noncropland", "tree cover",
+            "shrubland", "grassland", "built-up", "bare/sparse vegetation",
+            "snow and ice", "permanent water bodies", "herbaceous wetland",
+            "mangroves", "moss and lichen",
+        }
+        if label == "cropland":
+            values["Land cover"] = 1.0
+        elif label in non_cropland:
+            values["Land cover"] = 0.0
+        evidence["Land cover"] = {"field": land_cover, "recognized": label == "cropland" or label in non_cropland}
     return values, evidence
 
 
@@ -453,7 +454,7 @@ def environmental_context(report, weather, profile, water, irrigation_assumed=Fa
         "Particle fractions: " + ", ".join(
             f"{key} {texture[key]:.1f} g/kg" for key in ("sand", "silt", "clay")
         ) if texture else "No valid 0–5 cm sand, silt and clay composition.")
-    salinity = report.get("salinity_ece_ds_m")
+    salinity = salt.field_ece(report)
     add("Soil salinity", "direct",
         "Available" if type(salinity) in (int, float) and salinity >= 0 else "Missing",
         salinity, "dS/m", "Measured field record",
@@ -516,7 +517,6 @@ def environmental_context(report, weather, profile, water, irrigation_assumed=Fa
         "A cropland class is contextual and does not prove current field use.")
     crop_dependent = {
         "Soil pH",
-        "Soil texture",
         "Soil salinity",
         "Air temperature",
         "Precipitation",
@@ -601,7 +601,13 @@ def analyze(report, crops, water=None, scenario=None, *, rain_only=False):
         row["satellite"] = satellite_guidance(report, row["start"], row["end"])
         row["observation_advice"] = observation_advice(row["satellite"])
     rows.sort(key=crop_rank_key)
-    comparison = {}
+    # Expose non-comparability without silently changing existing sort semantics.
+    factor_sets = [set(row["factors"]) for row in rows]
+    comparison = {"score_comparison": {
+        "same_factor_set": all(keys == factor_sets[0] for keys in factor_sets),
+        "common_factors": sorted(set.intersection(*factor_sets)),
+        "all_scores_available": all(row["score"] is not None for row in rows),
+    }}
     if scenario is not None:
         adjustments = scenario_adjustments(scenario)
         recalculate_score = bool(adjustments.keys() & {
@@ -692,12 +698,13 @@ def analyze(report, crops, water=None, scenario=None, *, rain_only=False):
         ),
         "assumed_rain_only": assumed_rain_only,
         "basis": ("Rain-only scenario (irrigation unknown) · " if assumed_rain_only else "") + "Soil pH, temperature and water"
-        + " · texture, salinity and land cover are scored when evidence and thresholds exist"
+        + " · texture is context; salinity and land cover are conditional factors"
         + (
             " · irrigation unknown, rain-only gaps shown"
             if water is None
             else " and gross water supply"
         ),
-        "limitations": "Historical species screen only. SoilGrids estimates and regional weather cannot establish field salinity, drainage, winter survival or usable water. Scores are neither yield forecasts nor probabilities.",
+        "quality_audit_source": FRAMEWORK,
+        "limitations": "Partial FAO Table 1A coverage; missing qualities are not assumed favorable. Historical species screen only. SoilGrids estimates and regional weather cannot establish field salinity, drainage, winter survival or usable water. Scores are neither yield forecasts nor probabilities.",
         **comparison,
     }
