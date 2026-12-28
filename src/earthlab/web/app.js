@@ -1244,6 +1244,107 @@ const analysisScenario = scenarioControls('analysisWhatIf', updateAnalysisScenar
 let analysisInput
 let analysisReport
 let analysisVersion = 0
+let comparisonRows = []
+const comparisonMargins = new Map()
+
+function renderCropComparison({reorder = true} = {}) {
+  const criterion = $('comparisonCriterion').value
+  const economicBasis = $('comparisonEconomicBasis').value
+  $('comparisonEconomicControl').hidden = criterion !== 'economics'
+  $('comparisonMarginHead').textContent = economicBasis === 'historical' ? 'Historical margin (UZS/ha)' : 'Scenario margin (UZS/ha)'
+  // An agronomic What if does not predict yield or price; economics stays unchanged.
+  const {basis, entries} = EarthLabComparison.rank(comparisonRows, criterion, economicBasis, comparisonMargins)
+  const sameFactors = comparisonRows.every(row =>
+    Object.keys(row.factors).filter(key => row.factors[key] != null).sort().join('|') ===
+    Object.keys(comparisonRows[0].factors).filter(key => comparisonRows[0].factors[key] != null).sort().join('|'))
+  const explanations = {
+    suitability: sameFactors
+      ? 'Higher historical screening score first. Not a yield forecast.'
+      : 'Higher screening score first. Scored factors differ; results are not directly comparable.',
+    water: basis === 'modelled'
+      ? 'Lowest modelled total seasonal water demand first. Reference-only values are not ranked.'
+      : 'No modelled water estimates. Ranking uses the midpoint of the seasonal reference range, not field-specific demand.',
+    economics: economicBasis === 'historical'
+      ? 'Historical margins use each case’s original price, yield and costs. Years and locations differ; these are not current profit forecasts.'
+      : 'Scenario margin = yield × sale price − variable costs. Open crop cards to enter costs and verify yield and price. Incomplete scenarios are unranked.',
+  }
+  $('comparisonExplanation').textContent = explanations[criterion]
+  for (const [key, id] of [['suitability','comparisonSuitabilityHead'], ['water','comparisonWaterHead'], ['economics','comparisonMarginHead']]) {
+    $(id).setAttribute('aria-sort', criterion === key ? (key === 'water' ? 'ascending' : 'descending') : 'none')
+  }
+  const body = $('comparisonRows')
+  body.replaceChildren()
+  const top = entries[0]?.value
+  const leader = entries.filter(entry => top != null && entry.value === top)
+  for (const {row, value} of entries) {
+    const tr = document.createElement('tr')
+    if (value == null) tr.classList.add('comparison-unranked')
+    if (value != null && value === top && !(criterion === 'suitability' && value === 0))
+      tr.classList.add('comparison-leader')
+    const cell = (value, detail, heading = false) => {
+      const el = document.createElement(heading ? 'th' : 'td')
+      if (heading) el.scope = 'row'
+      el.textContent = value
+      if (detail) {
+        const small = document.createElement('small')
+        small.textContent = detail
+        el.append(small)
+      }
+      tr.append(el)
+      return el
+    }
+    cell(row.crop, row.status, true)
+    cell(row.score == null ? '—' : fmt(row.score), criterion === 'suitability' && value == null ? 'Not ranked' : '')
+    const modelled = row.estimated_demand_mm
+    const water = modelled != null ? fmt(modelled * 10) :
+      EarthLabComparison.referenceWater(row) != null ? row.need_mm.map(v => fmt(v * 10)).join('–') : '—'
+    cell(water, modelled != null ? 'Modelled demand' :
+      water !== '—' ? (criterion === 'water' && value == null ? 'Reference range · Not ranked' : 'Reference range') : 'Unavailable')
+    const price = row.price_benchmark
+    const priceCell = cell(price ? fmt(Number(price.base_uzs_t)) : '—',
+      price?.low_uzs_t && price?.high_uzs_t ? fmt(Number(price.low_uzs_t)) + '–' + fmt(Number(price.high_uzs_t)) : '')
+    if (price) {
+      const link = document.createElement('a')
+      link.href = '/prices'
+      link.textContent = price.source === 'WHOLESALE_SNAPSHOT' ? 'Wholesale scenario' :
+        price.source === 'SIAT_3783' ? 'Regional market median' : 'Producer price median'
+      link.title = priceSource(price)
+      const small = document.createElement('small')
+      small.append(link)
+      if (price.observed_on) small.append(' · ' + price.observed_on)
+      else if (price.years) {
+        const month = new Date(2000, Number(price.sale_month) - 1).toLocaleString('en', {month:'long'})
+        small.append(' · ' + month + ' · ' + price.years.replaceAll('|', ', '))
+      }
+      if (price.price_kind === 'sparse_monthly_history') small.append(' · Sparse sample')
+      if (price.crop === 'common_bean' && price.source === 'WHOLESALE_SNAPSHOT') small.append(' · Dry beans')
+      priceCell.append(small)
+    }
+    const margin = EarthLabComparison.metric(row, 'economics', economicBasis, comparisonMargins)
+    cell(margin == null ? '—' : fmt(Math.round(margin)), margin == null ? 'Not ranked' :
+      economicBasis === 'historical' ? 'Historical case' : 'Scenario margin')
+    body.append(tr)
+  }
+  if (reorder) {
+    const cards = new Map([...$('ranking').children].map(card => [card.dataset.crop, card]))
+    entries.forEach(({row}, index) => {
+      const card = cards.get(row.crop)
+      if (card && $('ranking').children[index] !== card)
+        $('ranking').insertBefore(card, $('ranking').children[index] || null)
+    })
+  }
+  if (top == null) $('best').textContent = 'Insufficient data for this comparison'
+  else if (criterion === 'suitability' && top === 0) $('best').textContent = 'No match in the screening range'
+  else {
+    const title = criterion === 'suitability' ? 'Highest model fit' :
+      criterion === 'water' ? 'Lowest seasonal water demand' :
+      economicBasis === 'historical' ? 'Highest historical case margin' : 'Highest scenario margin'
+    $('best').textContent = title + ': ' + leader.map(entry => entry.row.crop).join(' & ')
+  }
+}
+$('comparisonCriterion').addEventListener('change', () => renderCropComparison())
+$('comparisonEconomicBasis').addEventListener('change', () => renderCropComparison())
+
 function updateCropCard(card, base, row, compare, water) {
   const original = card.querySelector('.crop-score-original')
   original.hidden = !compare || base.score == null && row.score == null
@@ -1308,12 +1409,11 @@ function showAnalysisScenario(report) {
       panel.append(text)
     }
   }
-  for (const row of rows) $('ranking').append(cards.get(row.crop))
-  const best = Math.max(...rows.map(row => row.score ?? -1))
-  const leaders = rows.filter(row => row.score === best).map(row => row.crop)
-  $('best').textContent = best < 0 ? 'Insufficient field data' :
-    best === 0 ? 'No match in the screening range' :
-    (compareScores ? 'Highest scenario fit · ' : 'Highest model fit · ') + leaders.join(' & ')
+  const baseline = new Map(report.crops.map(row => [row.crop, row]))
+  comparisonRows = rows.map(row => ({...baseline.get(row.crop), ...row,
+    economics: baseline.get(row.crop).economics,
+    price_benchmark: baseline.get(row.crop).price_benchmark}))
+  renderCropComparison()
   $('exportAnalysis').onclick = () => downloadJSON(report, 'earthlab-suitability.json')
 }
 
@@ -1341,6 +1441,8 @@ function renderAnalysis(report, input) {
   analysisVersion++
   analysisInput = input
   analysisReport = report
+  comparisonRows = []
+  comparisonMargins.clear()
   analysisScenario.clear()
   analysisScenario.configure([
     'ph',
@@ -1361,7 +1463,7 @@ function renderAnalysis(report, input) {
   $('planner').hidden = true
   $('analysis').hidden = false
   $('fieldSummary').textContent = [field.name, report.area_ha.toFixed(2) + ' ha', $('season').selectedOptions[0].textContent].join(' · ')
-  const top = report.crops[0].score
+  const top = report.crops[0]?.score
   $('basis').textContent = top == null ? 'Download field data or choose a completed season. Missing observations are listed below.' :
     report.basis + (report.irrigation_m3_ha == null ? '' : ' · ' + fmt(report.irrigation_m3_ha) + ' m³/ha') + '. The lowest factor sets the index. This is a historical comparison, not a forecast. Only scored crops are compared.'
   $('profile').textContent = 'SoilGrids pH in water · ' + (Object.entries(report.ph_by_depth_cm).map(([depth, value]) => depth + ' cm: ' + value.toFixed(2)).join(' · ') || 'Unavailable')
@@ -1393,7 +1495,7 @@ function renderAnalysis(report, input) {
       <div class="factors">${Object.keys(row.factors).map(key =>
         `<div data-factor="${key}">${key} <b></b><meter aria-label="${key}" max="100"></meter></div>`
       ).join('')}</div>
-      ${row.economics ? `
+      ${row.economics && !row.economics.fictional ? `
       <div class="crop-economics">
         <div class="economics-heading">
           <b>Economics</b>
@@ -1410,11 +1512,12 @@ function renderAnalysis(report, input) {
           <div class="economics-loss"><span>Downside revenue loss</span><strong>${money(row.economics.revenue_loss_uzs)}</strong></div>
         </div>
         <small><a href="${row.economics.url || '/prices'}">${row.economics.source || priceSource(row.price_benchmark)}</a>. Loss uses yield −25% and price −20%.</small>
-      </div>` : `
-      <div class="crop-economics">
+      </div>` : ''}
+      <div class="crop-economics crop-economic-scenario">
         <div class="economics-heading"><b>Economics</b><span>Scenario inputs</span></div>
+        <p>Verify reference yield and sale price; enter your current variable costs. No cost is assumed.</p>
         <div class="economics-grid">
-          <label><span>Yield (t/ha)</span><input data-economic="yield" type="number" min="0" step="any" required value="${row.yield_trial?.tonnes_ha ?? ''}"></label>
+          <label><span>Yield (t/ha)</span><input data-economic="yield" type="number" min="0" step="any" required value="${row.yield_trial?.tonnes_ha ?? (row.economics && !row.economics.fictional ? row.economics.tonnes_ha : '')}"></label>
           <label><span>Sale price (UZS/t)</span><input data-economic="price" type="number" min="0" step="any" required value="${row.price_benchmark ? Number(row.price_benchmark.base_uzs_t) : ''}"></label>
           <label><span>Variable cost (UZS/ha)</span><input data-economic="cost" type="number" min="0" step="any" required></label>
           <div><span>Field cost</span><strong data-result="cost">—</strong></div>
@@ -1424,7 +1527,7 @@ function renderAnalysis(report, input) {
           <div class="economics-loss"><span>Downside revenue loss</span><strong data-result="revenueLoss">—</strong></div>
         </div>
         <small><a href="/prices">${priceSource(row.price_benchmark)}</a>. Loss uses yield −25% and price −20%.</small>
-      </div>`}
+      </div>
       <p class="crop-demand"></p><p class="crop-water-gap"></p>
       <details class="crop-sources"><summary>Conditions &amp; sources</summary>
       <p>Assumed cycle · ${row.start} to ${row.end}</p>
@@ -1480,7 +1583,7 @@ function renderAnalysis(report, input) {
     scenario.className = 'scenario-result'
     scenario.hidden = true
     card.append(scenario)
-    const economicsPanel = card.querySelector('.crop-economics')
+    const economicsPanel = card.querySelector('.crop-economic-scenario')
     if (row.price_benchmark) {
       const price = row.price_benchmark
       const note = document.createElement('p')
@@ -1494,15 +1597,16 @@ function renderAnalysis(report, input) {
       economicsPanel.prepend(note)
     }
 
-    if (row.yield_trial && !row.economics) {
+    if (row.yield_trial || (row.economics && !row.economics.fictional)) {
+      const yieldReference = row.yield_trial || row.economics
       const trial = document.createElement('small')
-      if (row.yield_trial.url) {
+      if (yieldReference.url) {
         const link = document.createElement('a')
-        link.href = row.yield_trial.url
-        link.textContent = row.yield_trial.source
+        link.href = yieldReference.url
+        link.textContent = yieldReference.source
         trial.append(link)
       } else {
-        trial.textContent = row.yield_trial.source
+        trial.textContent = yieldReference.source
       }
       economicsPanel.append(trial)
     }
@@ -1523,6 +1627,9 @@ function renderAnalysis(report, input) {
         const [yieldInput, priceInput, costInput] = economicInputs
         const values = economicInputs.map(input => input.valueAsNumber)
         const [tonnes, price, cost] = values
+        const margin = economicInputs.every(input => input.validity.valid)
+          ? EarthLabComparison.scenarioMargin(tonnes, price, cost) : null
+        comparisonMargins.set(row.crop, margin)
         const ha = report.area_ha
         const fieldCost = Math.round(ha * cost)
         const revenue = Math.round(ha * tonnes * price)
@@ -1530,7 +1637,7 @@ function renderAnalysis(report, input) {
         const results = {
           cost: costInput.validity.valid ? money(fieldCost) : '—',
           revenue: yieldInput.validity.valid && priceInput.validity.valid ? money(revenue) : '—',
-          margin: economicInputs.every(input => input.validity.valid) ? money(revenue - fieldCost) : '—',
+          margin: margin == null ? '—' : money(revenue - fieldCost),
           yieldLoss: yieldInput.validity.valid ? fmt(ha * tonnes * 0.25) + ' t / field' : '—',
           revenueLoss: yieldInput.validity.valid && priceInput.validity.valid ? money(revenue - downside) : '—',
         }
@@ -1538,7 +1645,11 @@ function renderAnalysis(report, input) {
           card.querySelector(`[data-result="${key}"]`).textContent = value
         }
       }
-      economicsPanel.addEventListener('input', updateEconomics)
+      economicsPanel.addEventListener('input', () => {
+        updateEconomics()
+        renderCropComparison({reorder:false})
+      })
+      economicsPanel.addEventListener('change', () => renderCropComparison())
       updateEconomics()
     }
     $('ranking').append(card)

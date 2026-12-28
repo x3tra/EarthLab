@@ -335,3 +335,23 @@ Light and dark palettes can be selected independently of the system setting.
 - Chickpea and dried white bean are explicitly nonseasonal wholesale scenarios with dated sources. The dry-bean benchmark must not be applied to green pods. Sesame reports the observed two-year extrema with a sparse sample flag.
 - Historical budgets remain separate. No missing yield or production cost was fabricated. Older price snapshots fill only missing entries with explicit provenance.
 - Price page, CSV generator and analysis cards share the benchmarks. Verified 88 local Python tests and both JavaScript syntax checks; API coverage includes pilot and non-pilot fields. Independent farm-gate prices, local costs and field validation remain open.
+
+### Field crop comparison
+
+The main analysis view now includes a sortable summary of the selected crops:
+screening score, total seasonal water demand (m³/ha), sourced harvest-month
+price benchmark (UZS/t), and a per-hectare margin. The criterion switches the
+table and matching detail cards together. Missing values never become zero.
+Water ranking uses field model estimates if available; if none are available,
+it uses the midpoint of the existing seasonal reference ranges and labels that
+fallback. The water column is total seasonal crop demand, not withdrawal or
+irrigation demand. Historical case margins use original case yield, price and
+costs; different years and regions are not current or like-for-like estimates.
+The alternative user scenario computes yield × sale price − variable cost per
+hectare, with reference price and available yield as editable starting values
+and current costs intentionally blank. Fictional sample budgets do not rank in
+the real comparison. The field's What if agronomic controls update water and
+suitability but do not predict a yield or price response.
+
+Tests: `node --test tests/test_crop_comparison.cjs`; existing Python API,
+suitability and price coverage tests remain applicable.

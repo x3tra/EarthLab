@@ -66,6 +66,40 @@ Data sources|Источники данных|Maʼlumot manbalari
 ← Edit field|← Редактировать поле|← Dalani tahrirlash
 Crop suitability|Пригодность для культур|Ekinlar uchun yaroqlilik
 Download analysis|Скачать анализ|Tahlilni yuklab olish
+Compare crops|Сравнение культур|Ekinlarni taqqoslash
+Compare by|Критерий сравнения|Taqqoslash mezoni
+Best growing conditions|Лучшие условия выращивания|Eng yaxshi yetishtirish sharoitlari
+Lowest seasonal water demand|Наименьшая сезонная потребность в воде|Eng kam mavsumiy suv talabi
+Economic benefit|Экономическая выгода|Iqtisodiy foyda
+Economic basis|Основа экономического расчёта|Iqtisodiy hisob asosi
+My sale and cost scenario|Мой сценарий цены и затрат|Mening narx va xarajat ssenariyim
+Historical case margins|Маржа исторических примеров|Tarixiy misollardagi marja
+Price benchmarks are market references. Historical margins use their original case sale prices, not these benchmarks.|Цены — рыночные ориентиры. Историческая маржа использует исходные цены продажи из соответствующих примеров, а не эти ориентиры.|Narxlar bozor moʻljallaridir. Tarixiy marja bu moʻljallar emas, har bir misolning asl sotuv narxiga asoslanadi.
+Crop comparison table|Таблица сравнения культур|Ekinlarni taqqoslash jadvali
+Suitability (0–100)|Пригодность (0–100)|Yaroqlilik (0–100)
+Seasonal water (m³/ha)|Вода за сезон (м³/га)|Mavsumiy suv (m³/ga)
+Price benchmark (UZS/t)|Ориентир цены (сум/т)|Narx moʻljali (soʻm/t)
+Historical margin (UZS/ha)|Историческая маржа (сум/га)|Tarixiy marja (soʻm/ga)
+Scenario margin (UZS/ha)|Маржа сценария (сум/га)|Ssenariy marjasi (soʻm/ga)
+Sparse sample|Малая выборка|Kichik tanlanma
+Higher historical screening score first. Not a yield forecast.|Сначала более высокая историческая оценка пригодности. Это не прогноз урожая.|Avval yuqori tarixiy yaroqlilik bahosi. Bu hosil bashorati emas.
+Higher screening score first. Scored factors differ; results are not directly comparable.|Сначала более высокая оценка. Наборы оценённых факторов различаются; прямое сравнение ограничено.|Avval yuqori baho. Baholangan omillar farq qiladi; natijalarni bevosita taqqoslash cheklangan.
+Lowest modelled total seasonal water demand first. Reference-only values are not ranked.|Сначала минимальная расчётная потребность в воде за сезон. Только справочные диапазоны не участвуют в ранжировании.|Avval eng kam hisoblangan mavsumiy suv talabi. Faqat maʼlumotnoma qiymatlari reytingga kirmaydi.
+No modelled water estimates. Ranking uses the midpoint of the seasonal reference range, not field-specific demand.|Нет расчётных оценок воды. Сравнение по середине справочного сезонного диапазона, а не по потребности конкретного поля.|Suvning hisoblangan bahosi yoʻq. Taqqoslash dala talabi emas, mavsumiy maʼlumotnoma oraligʻi oʻrtasiga asoslanadi.
+Historical margins use each case’s original price, yield and costs. Years and locations differ; these are not current profit forecasts.|Историческая маржа использует исходные цены, урожайность и затраты каждого примера. Годы и регионы различаются; это не прогноз текущей прибыли.|Tarixiy marja har bir misolning asl narxi, hosili va xarajatiga asoslanadi. Yil va joylar farq qiladi; bu joriy foyda bashorati emas.
+Scenario margin = yield × sale price − variable costs. Open crop cards to enter costs and verify yield and price. Incomplete scenarios are unranked.|Маржа сценария = урожайность × цена продажи − переменные затраты. Откройте карточки культур, введите затраты и проверьте урожайность и цену. Неполные сценарии не ранжируются.|Ssenariy marjasi = hosildorlik × sotuv narxi − oʻzgaruvchan xarajatlar. Ekin kartalarida xarajat kiriting, hosil va narxni tekshiring. Toʻliq boʻlmagan ssenariylar baholanmaydi.
+Verify reference yield and sale price; enter your current variable costs. No cost is assumed.|Проверьте справочную урожайность и цену продажи; введите текущие переменные затраты. Затраты не подставляются автоматически.|Maʼlumotnoma hosildorligi va sotuv narxini tekshiring; joriy oʻzgaruvchan xarajatlarni kiriting. Xarajat avtomatik kiritilmaydi.
+Not ranked|Без ранга|Reytingga kirmaydi
+Modelled demand|Расчётная потребность|Hisoblangan talab
+Reference range|Справочный диапазон|Maʼlumotnoma oraligʻi
+Wholesale scenario|Оптовый ориентир|Ulgurji narx moʻljali
+Regional market median|Медиана региональных рынков|Hududiy bozor medianasi
+Producer price median|Медиана цен производителей|Ishlab chiqaruvchi narxlari medianasi
+Dry beans|Сухая фасоль|Quruq loviya
+Scenario margin|Маржа сценария|Ssenariy marjasi
+Insufficient data for this comparison|Недостаточно данных для сравнения|Taqqoslash uchun maʼlumot yetarli emas
+Highest historical case margin|Наибольшая историческая маржа|Eng yuqori tarixiy marja
+Highest scenario margin|Наибольшая маржа сценария|Eng yuqori ssenariy marjasi
 All suitability factors|Все факторы пригодности|Yaroqlilikning barcha omillari
 Edit inputs|Изменить параметры|Parametrlarni oʻzgartirish
 Illustrative crop comparison|Пример сравнения культур|Ekinlarni taqqoslash namunasi

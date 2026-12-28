@@ -214,3 +214,31 @@ def test_price_benchmark_available_for_every_crop_on_pilot_and_custom_field(demo
                 assert price["price_kind"] == "nonseasonal_wholesale"
                 assert price["observed_on"]
                 assert "economics" not in row
+
+
+def test_field_comparison_assets_are_served():
+    from html.parser import HTMLParser
+
+    class ComparisonHTML(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.ids = set()
+            self.scripts = []
+
+        def handle_starttag(self, tag, attrs):
+            attrs = dict(attrs)
+            if "id" in attrs:
+                self.ids.add(attrs["id"])
+            if tag == "script" and "src" in attrs:
+                self.scripts.append(attrs["src"])
+
+    parser = ComparisonHTML()
+    parser.feed(client.get("/").text)
+    assert {"comparisonCriterion", "comparisonEconomicBasis", "comparisonRows",
+            "comparisonWaterHead", "comparisonMarginHead"} <= parser.ids
+    ranking = next(i for i, src in enumerate(parser.scripts)
+                   if src.startswith("/static/crop-comparison.js"))
+    app = next(i for i, src in enumerate(parser.scripts)
+               if src.startswith("/static/app.js"))
+    assert ranking < app
+    assert client.get(parser.scripts[ranking]).status_code == 200
