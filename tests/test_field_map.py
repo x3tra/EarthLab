@@ -222,3 +222,26 @@ def test_combined_map_scenario_accepts_multiple_compatible_factors():
     assert result["factors"]["Temperature"] == 66
     assert result["scenario"]["change"]["min"] == 6
     assert CLIENT.get(url, params=params).status_code == 422
+
+
+def test_combined_map_preserves_site_warning_with_adequate_water(monkeypatch):
+    from earthlab import prototype
+
+    original = prototype.map_record
+
+    def bare_record(key):
+        record, folder = original(key)
+        return {**record, "land_cover": "Bare/sparse vegetation"}, folder
+
+    monkeypatch.setattr(prototype, "map_record", bare_record)
+    url = "/field-map/pilot/layer"
+    params = {"layer": "Barley", "mode": "combined", "irrigation_m3_ha": 0,
+              "scenario_factor": "irrigation", "scenario_value": 10000}
+    response = CLIENT.get(url, params=params)
+    assert response.status_code == 200
+    result = response.json()
+    assert result["factors"]["Water"] == 100
+    assert "Land cover" not in result["factors"]
+    assert result["land_cover_evidence"]["requires_site_verification"]
+    assert result["scenario"]["baseline"]["max"] == pytest.approx(14.5, abs=0.05)
+    assert result["max"] > result["scenario"]["baseline"]["max"]

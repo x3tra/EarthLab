@@ -5,6 +5,8 @@ from statistics import fmean
 
 from shapely.geometry import shape
 
+from earthlab.suitability.fertility import indicators
+
 FRAMEWORK = "https://www.fao.org/4/X5310E/x5310e03.htm"
 METEOROLOGY = "https://www.fao.org/4/X0490e/x0490e07.htm"
 
@@ -86,9 +88,13 @@ def crop_quality_audit(report, row, weather, radiation):
         ("Water",) if "Water" in factors else (),
         {"rain_mm": row["rain_mm"], "demand_mm": row["estimated_demand_mm"],
          "reference_need_mm": row["need_mm"], "method": row["water_demand_method"], "gap_mm": row["gap_mm"]})
-    add("nutrient_availability", "context" if "Soil pH" in factors else "missing",
-        "pH is an indirect nutrient constraint, not available N, P or K; laboratory tests and management needed.",
-        ("Soil pH",) if "Soil pH" in factors else ())
+    fertility = indicators(report)
+    has_fertility = any(fertility[key] is not None for key in (
+        "organic_carbon_g_kg", "total_nitrogen_g_kg"
+    ))
+    add("nutrient_availability", "context" if has_fertility or "Soil pH" in factors else "missing",
+        "Organic carbon, total nitrogen and pH describe fertility. Available N, P and K require comparable soil tests.",
+        ("Soil pH",) if "Soil pH" in factors else (), fertility if has_fertility else None)
     add("root_zone_oxygen", "missing", "Need drainage, water table duration or root-zone redox observations.")
     texture = evidence.get("Soil texture")
     add("root_anchorage", "context" if texture else "missing",
