@@ -123,6 +123,12 @@ Remove factor|Убрать фактор|Omilni olib tashlash
 Close|Закрыть|Yopish
 Soil salinity|Засолённость почвы|Tuproq shoʻrlanishi
 Soil organic carbon|Органический углерод почвы|Tuproqdagi organik uglerod
+Cation exchange capacity|Ёмкость катионного обмена|Kation almashinish sig‘imi
+Coarse fragments|Крупные фрагменты почвы|Tuproqdagi yirik bo‘laklar
+Water retention difference|Разность водоудержания|Suv tutish farqi
+Retention of nutrient cations at pH 7 in 0–30 cm. This does not measure available NPK.|Характеризует удержание катионов при pH 7 в слое 0–30 см. По этому показателю нельзя определить доступные NPK.|0–30 sm qatlamda pH 7 da kationlarni ushlash qobiliyati. O‘zlashtiriladigan NPK miqdorini ko‘rsatmaydi.
+Volume share in 0–30 cm. Effective rooting depth remains unknown.|Доля по объёму в слое 0–30 см. Доступная корням глубина неизвестна.|0–30 sm qatlamdagi hajm ulushi. Ildizlar uchun mavjud chuqurlik noma’lum.
+Between 33 and 1500 kPa in 0–30 cm. Current water storage is unknown.|Для 33 и 1500 кПа в слое 0–30 см. Текущий запас воды неизвестен.|0–30 sm qatlamda 33 va 1500 kPa orasidagi farq. Joriy suv zaxirasi noma’lum.
 Total nitrogen|Общий азот|Umumiy azot
 Estimated|Оценка по данным карты|Xarita boʻyicha baho
 Context|Справочные данные|Maʼlumot uchun

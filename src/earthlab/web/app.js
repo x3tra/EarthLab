@@ -308,7 +308,10 @@ function showMapValue(event) {
 }
 map.on('mousemove click', showMapValue)
 map.on('zoomstart dragstart', () => qualityTooltip.remove())
-$('map').addEventListener('mouseleave', () => qualityTooltip.remove())
+// Touch browsers can synthesize mouseleave immediately after a tap.
+$('map').addEventListener('pointerleave', event => {
+  if (event.pointerType === 'mouse') qualityTooltip.remove()
+})
 
 const scenarioFactors = {
   ph: ['Soil pH', 'pH change', -14, 14, 0.01, 'The shift applies to every available depth. Type a larger shift to extend the slider range.'],
@@ -624,6 +627,7 @@ async function refreshFieldMap({keepLayer = false} = {}) {
       }
       params.set('mode', 'combined')
       if ($('water').value) params.set('irrigation_m3_ha', number('water'))
+      else if ($('rainOnlyRank').checked) params.set('irrigation_m3_ha', 0)
       if (!$('salt').validity.valid) {
         status.textContent = 'Correct the soil salinity in Planting inputs.'
         return
@@ -651,8 +655,11 @@ async function refreshFieldMap({keepLayer = false} = {}) {
       : 'SoilGrids · 250 m · pH at 0–60 cm. This layer rates pH fit only. Yield, salinity and water are outside this score.'
     if (combined) {
       const waterFit = data.factors.Water
+      const assumedRain = !$('water').value && $('rainOnlyRank').checked &&
+        !scenarioItems(scenario).some(item => item.factor === 'irrigation')
       const water = waterFit == null
         ? `Irrigation unknown. Rain-only gap ${data.water_gap_mm?.join('–') ?? '—'} mm.`
+        : assumedRain ? `Rain-only scenario · Water fit ${waterFit}/100.`
         : `Water fit ${waterFit}/100 with ${fmt(data.irrigation_m3_ha)} m³/ha irrigation.`
       const saltFit = data.factors['Soil salinity']
       const evidence = data.salinity_evidence
@@ -729,7 +736,7 @@ $('openFieldMap').onclick = async () => {
   }
 }
 $('fieldMapLayer').onchange = $('fieldMapMonth').onchange = refreshFieldMap
-for (const id of ['water', 'salt', 'saltMethod', 'unknown']) {
+for (const id of ['water', 'salt', 'saltMethod', 'unknown', 'rainOnlyRank']) {
   $(id).addEventListener('change', () => {
     if (mapTask && $('fieldMapLayer').value.endsWith(' · combined')) {
       refreshFieldMap({keepLayer: true})
@@ -1040,7 +1047,7 @@ function renderCollection() {
   })
   const complete = seasons.every(season => {
     const job = collection.jobs?.[season]
-    return job?.state === 'collected' && !job.needs_salinity
+    return job?.state === 'collected' && !job.needs_salinity && !job.needs_soil
   })
   const active = states.some(state => collectionActive.has(state))
   const button = $('collect')
@@ -1088,7 +1095,7 @@ function updateCollection(jobs) {
     const prior = collection.jobs?.[season]
     if (prior?.state === job.state && prior.field_id === job.field_id &&
         prior.archive_ready_on === job.archive_ready_on &&
-        prior.needs_salinity === job.needs_salinity) jobs[season] = prior
+        prior.needs_salinity === job.needs_salinity && prior.needs_soil === job.needs_soil) jobs[season] = prior
     if (['missing', 'deleting'].includes(job.state)) delete collection.snapshots[season]
   }
   collection.jobs = jobs
@@ -1410,7 +1417,7 @@ function updateCropCard(card, base, row, compare, water) {
   factors.forEach((element) => {
     const key = element.dataset.factor
     const current = row.factors[key]
-    if (key === 'Land cover') element.hidden = current == null
+    element.hidden = current == null && base.factors[key] == null
     const baseline = base.factors[key]
     const value = element.querySelector('b')
     value.textContent = compare && baseline !== current ?
@@ -1546,7 +1553,7 @@ function renderAnalysis(report, input) {
         <span class="crop-score-delta" hidden></span>
       </div></div>
       <p class="crop-condition"></p>
-      <div class="factors">${Object.keys(row.factors).filter(key => key !== 'Land cover').map(key =>
+      <div class="factors">${Array.from(new Set([...Object.keys(row.factors), 'Water', 'Soil salinity', 'Soil texture'])).filter(key => key !== 'Land cover').map(key =>
         `<div data-factor="${key}">${key} <b></b><meter aria-label="${key}" max="100"></meter></div>`
       ).join('')}
         <div data-factor="Land cover" hidden>Land availability <b></b><meter aria-label="Land availability" max="100"></meter></div>
