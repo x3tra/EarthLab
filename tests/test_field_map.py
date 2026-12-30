@@ -141,7 +141,7 @@ def test_combined_map_matches_climate_screen_and_distinguishes_unknown_water():
     irrigated = CLIENT.get(url, params={**params, "irrigation_m3_ha": 4000}).json()
 
     assert unknown["irrigation_m3_ha"] is None
-    assert unknown["factors"] == {"Temperature": 63.5, "Soil salinity": 100, "Land cover": 100}
+    assert unknown["factors"] == {"Temperature": 63.5, "Soil salinity": 100}
     assert unknown["salinity_evidence"]["input"] == "gis"
     assert unknown["water_gap_mm"] == [391.0, 391.0]
     assert rain_only["factors"]["Water"] == 14.5
@@ -224,7 +224,7 @@ def test_combined_map_scenario_accepts_multiple_compatible_factors():
     assert CLIENT.get(url, params=params).status_code == 422
 
 
-def test_combined_map_keeps_mapped_bare_field_at_zero_with_adequate_water(monkeypatch):
+def test_combined_map_preserves_site_warning_with_adequate_water(monkeypatch):
     from earthlab import prototype
 
     original = prototype.map_record
@@ -241,5 +241,7 @@ def test_combined_map_keeps_mapped_bare_field_at_zero_with_adequate_water(monkey
     assert response.status_code == 200
     result = response.json()
     assert result["factors"]["Water"] == 100
-    assert result["factors"]["Land cover"] == result["max"] == 0
-    assert result["scenario"]["baseline"]["max"] == 0
+    assert "Land cover" not in result["factors"]
+    assert result["land_cover_evidence"]["requires_site_verification"]
+    assert result["scenario"]["baseline"]["max"] == pytest.approx(14.5, abs=0.05)
+    assert result["max"] > result["scenario"]["baseline"]["max"]

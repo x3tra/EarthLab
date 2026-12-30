@@ -211,13 +211,15 @@ def evaluate(
     if missing:
         status = "Insufficient field data"
     elif factors.get("Land cover") == 0:
-        status = "Land cover limits current cultivation"
+        status = "Field unavailable in this scenario"
     elif min(factors.values()) == 0:
         status = "Outside screening range"
     elif water is not None and details["gap_mm"][0] > 0:
         status = "Water shortfall"
     elif water is None:
         status = "Conditional · irrigation unverified"
+    elif evidence["Land cover"]["requires_site_verification"]:
+        status = "Preliminary · site suitability unverified"
     else:
         status = "Conditional match"
     row = {
@@ -377,26 +379,12 @@ def direct_field_factors(crop, report, adjustments=None):
     if factor is not None:
         values["Soil salinity"] = factor
 
-    cover_gis = report.get("land_cover_gis") or {}
-    land_cover = report.get("land_cover") or cover_gis.get("class")
+    evidence["Land cover"] = cover.evidence(report)
     if "land_cover" in adjustments:
-        land_cover = "Cropland" if adjustments["land_cover"] >= 0.5 else "Non-cropland"
-    if land_cover:
-        label = str(land_cover).strip().casefold().replace("_", "-")
-        # ESA WorldCover class labels are a current-use mask, not biology.
-        non_cropland = {
-            "non-cropland", "non cropland", "noncropland", "tree cover",
-            "shrubland", "grassland", "built-up", "bare/sparse vegetation",
-            "snow and ice", "permanent water bodies", "herbaceous wetland",
-            "mangroves", "moss and lichen",
-        }
-        if label == "cropland":
-            values["Land cover"] = 1.0
-        elif label in non_cropland:
-            values["Land cover"] = 0.0
-        evidence["Land cover"] = {"field": land_cover, "recognized": label == "cropland" or label in non_cropland}
-    if cover_gis:
-        evidence.setdefault("Land cover", {})["gis"] = cover_gis
+        # Only an explicit scenario can set field availability.
+        available = adjustments["land_cover"] >= 0.5
+        values["Land cover"] = float(available)
+        evidence["Land cover"]["scenario_available"] = available
     return values, evidence
 
 
@@ -532,24 +520,23 @@ def environmental_context(report, weather, profile, water, irrigation_assumed=Fa
         "MOD11A2 Land Surface Temperature is not collected.")
     add("Actual evapotranspiration", "indirect", "Missing", None, "mm", None,
         "Reference and estimated crop demand are used for water; MOD16 actual ET is not collected.")
-    cover_gis = report.get("land_cover_gis") or {}
-    land_cover = report.get("land_cover") or cover_gis.get("class")
-    cover_note = "Mapped current-use restriction. Irrigation changes water supply only."
-    cover_status = "Estimated" if land_cover else "Missing"
+    cover_evidence = cover.evidence(report)
+    cover_gis = cover_evidence["gis"] or {}
+    land_cover = cover_evidence["field"]
+    cover_note = "Historical land cover is context for the suitability screen."
+    cover_status = "Context" if cover_evidence["recognized"] else "Missing"
     if cover_gis.get("valid_field_fraction", 0) > 0:
-        if not land_cover:
-            cover_status = "Context"
+        cover_status = "Context"
         bare_share = 100 * cover_gis["bare_fraction"]
         cover_note += f" Mapped bare or sparse cover: {bare_share:.1f}% of the field."
-    add("Land cover", "availability restriction", cover_status, land_cover,
-        None, cover.SOURCE if cover_gis else "ESA WorldCover", cover_note)
+    add("Land cover", "indirect", cover_status, land_cover,
+        None, cover.SOURCE if cover_gis else None, cover_note)
     crop_dependent = {
         "Soil pH",
         "Soil salinity",
         "Air temperature",
         "Precipitation",
         "Water availability",
-        "Land cover",
     }
     for factor in factors:
         factor["role"] = (
@@ -725,13 +712,14 @@ def analyze(report, crops, water=None, scenario=None, *, rain_only=False):
         "crops": rows,
         "salinity_gis": report.get("salinity_gis"),
         "land_cover_gis": report.get("land_cover_gis"),
+        "land_cover_evidence": cover.evidence(report),
         "soil_fertility": indicators(report),
         "factor_context": environmental_context(
             report, weather, profile, water, assumed_rain_only
         ),
         "assumed_rain_only": assumed_rain_only,
         "basis": ("Rain-only scenario (irrigation unknown) · " if assumed_rain_only else "") + "Soil pH, temperature and water"
-        + " · texture is context; salinity and land cover are conditional factors"
+        + " · texture and land cover are context · salinity scores where supported"
         + (
             " · irrigation unknown, rain-only gaps shown"
             if water is None

@@ -131,9 +131,14 @@ Very low organic carbon (below 2 g/kg in 0–30 cm). Irrigation alone does not a
 SoilGrids estimate for 0–30 cm.|Оценка SoilGrids для слоя 0–30 см.|0–30 sm qatlam uchun SoilGrids bahosi.
 Total nitrogen in 0–30 cm. Available nitrogen requires a soil test.|Общий азот в слое 0–30 см. Для определения доступного азота нужен анализ почвы.|0–30 sm qatlamdagi umumiy azot. Oʻsimlik oʻzlashtira oladigan azot uchun tuproq tahlili kerak.
 nutrient indicator|показатель плодородия|unumdorlik ko‘rsatkichi
-Land cover limits current cultivation|Покров ограничивает использование участка под посевы|Yer qoplami ekin ekishni cheklaydi
-Mapped bare or sparse land limits current cultivation even with irrigation.|Участок отмечен как голая поверхность или редкая растительность. Полив сам по себе не снимает это ограничение.|Xaritada ochiq yoki siyrak oʻsimlikli yer. Sugʻorishning oʻzi bu cheklovni bartaraf etmaydi.
-Mapped land cover limits current cultivation even with irrigation.|Покров участка ограничивает посевы даже при поливе.|Yer qoplami sugʻorishda ham ekin ekishni cheklaydi.
+Field unavailable in this scenario|Участок недоступен в этом сценарии|Bu ssenariyda dala mavjud emas
+Preliminary|Предварительная оценка|Dastlabki baho
+site suitability unverified|пригодность участка не подтверждена|dala yaroqliligi tasdiqlanmagan
+Highest preliminary fit|Наивысшая предварительная оценка|Eng yuqori dastlabki baho
+Bare or sparse cover mapped. Suitability for cultivation is unverified.|На карте голая поверхность или редкая растительность. Пригодность для посевов не подтверждена.|Xaritada ochiq yer yoki siyrak oʻsimlik. Ekin ekishga yaroqlilik tasdiqlanmagan.
+Bare or sparse cover mapped. Suitability for cultivation is unverified. Check rooting depth, water retention, drainage, root-zone salinity and available nutrients on site.|На карте голая поверхность или редкая растительность. Пригодность для посевов не подтверждена. На участке нужно проверить глубину корнеобитаемого слоя, влагоёмкость, дренаж, засоление и доступные питательные вещества.|Xaritada ochiq yer yoki siyrak oʻsimlik. Ekin ekishga yaroqlilik tasdiqlanmagan. Ildiz qatlami chuqurligi, nam saqlash qobiliyati, drenaj, shoʻrlanish va oʻzlashtiriladigan oziqa moddalarini dalada tekshiring.
+Land availability|Доступность участка|Dalaning mavjudligi
+Use 0 to assume the field is unavailable or 1 to assume it is available.|0 — участок недоступен, 1 — участок доступен.|0 — dala mavjud emas, 1 — dala mavjud.
 Check your plan|Проверьте параметры|Parametrlarni tekshiring
 Save field|Сохранить поле|Dalani saqlash
 Field name|Название поля|Dala nomi

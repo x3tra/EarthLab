@@ -54,12 +54,14 @@ The estimate has a nominal 1 km resolution and its year is independent of
 the planner season. The JSON distinguishes GIS, laboratory and scenario
 inputs.
 
-The planner applies a current-land-use screen with the [bundled ESA WorldCover
-overview](../../../data/land_cover/README.md). An entirely bare or sparse field
-receives a zero land-cover factor even with sufficient irrigation. The same
-factor applies to the combined map. The report exports GIS class coverage.
-An explicit land-cover record takes precedence. The rating describes screening
-of land in its mapped condition. Land development requires a separate assessment.
+The [bundled ESA WorldCover overview](../../../data/land_cover/README.md)
+provides historical land-cover context. An entirely bare or sparse field is
+marked for site verification in the ranking and combined map. Scores use
+the available crop and site factors. The report exports observed class,
+GIS coverage and the field verification flag in `land_cover_evidence`.
+An explicit land-cover record takes precedence over the GIS class.
+A `land_cover` What if input sets hypothetical field availability. This
+scenario is independent of the observed land-cover class.
 
 The `soil_fertility` object records SoilGrids organic carbon and total
 nitrogen in g/kg over 0–30 cm. The thickness-weighted means require full

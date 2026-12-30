@@ -382,14 +382,18 @@ grid or represent deeper soil salinity by itself.
 
 ## M4 · Land cover and fertility
 
-The current-land-use restriction uses class 60 (bare or sparse vegetation)
-from ESA WorldCover 2021 v200 where it covers the entire field in the bundled
-overview. A zero indicates a mapped restriction on current cultivation.
-The class can include dunes, bare rock and exposed soil. It cannot resolve
-recent conversion or isolated fields below the overview resolution. Irrigation
-scenarios change only the supply term. They do not model site preparation,
-soil amendment, drainage or conveyance infrastructure.
-[ESA WorldCover 2021 v200](https://doi.org/10.5281/zenodo.7254221)
+Class 60 of ESA WorldCover 2021 v200 indicates bare or sparse vegetation.
+It can include dunes, bare rock and exposed soil. The class triggers a
+site verification warning when it covers the entire field in the bundled
+overview. Land cover has no calibrated crop response in this screen.
+The coarse historical map may miss small fields or recent conversion.
+[ESA WorldCover product manual](https://worldcover2021.esa.int/data/docs/WorldCover_PUM_V2.0.pdf#page=15)
+
+Irrigation scenarios change the gross water supply term. Assessing a proposal
+for irrigated cultivation also requires effective rooting depth, water
+retention, drainage, root-zone salinity, available nutrients, access to usable
+water and the cost of site preparation and operation.
+[FAO land evaluation for irrigated agriculture](https://www.fao.org/4/x5648e/x5648e04.htm)
 
 The field report displays thickness-weighted means of 0–5, 5–15 and 15–30 cm
 SoilGrids predictions for organic carbon and total nitrogen. Carbon below

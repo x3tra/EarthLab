@@ -1,4 +1,4 @@
-"""Summarize coarse ESA WorldCover cells for the current-land-use screen."""
+"""Summarize coarse ESA WorldCover cells as historical land-use context."""
 
 from pathlib import Path
 
@@ -14,6 +14,25 @@ RASTER = Path(__file__).resolve().parents[2] / "data/land_cover/worldcover-2021-
 SOURCE = "ESA WorldCover 2021 v200"
 URL = "https://esa-worldcover.org/en/data-access"
 FULL_COVERAGE = 0.999999
+BARE = "Bare/sparse vegetation"
+KNOWN_LABELS = {
+    "cropland", "non-cropland", "non cropland", "noncropland", "tree cover",
+    "shrubland", "grassland", "built-up", BARE.casefold(), "snow and ice",
+    "permanent water bodies", "herbaceous wetland", "mangroves", "moss and lichen",
+}
+
+
+def evidence(report):
+    """Report mapped land use and flag bare land for on-site verification."""
+    gis = report.get("land_cover_gis")
+    observed = report.get("land_cover") or (gis or {}).get("class")
+    label = str(observed).strip().casefold().replace("_", "-")
+    return {
+        "field": observed,
+        "recognized": label in KNOWN_LABELS,
+        "requires_site_verification": label == BARE.casefold(),
+        "gis": gis,
+    }
 
 
 def summarize(boundary):
@@ -44,7 +63,7 @@ def summarize(boundary):
     for key in ("valid_field_fraction", "bare_fraction", "cropland_fraction"):
         result[key] = min(1.0, result[key])
     if result["bare_fraction"] >= FULL_COVERAGE:
-        result["class"] = "Bare/sparse vegetation"
+        result["class"] = BARE
     elif result["cropland_fraction"] >= FULL_COVERAGE:
         result["class"] = "Cropland"
     return result

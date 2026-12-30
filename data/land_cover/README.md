@@ -6,13 +6,12 @@ ESA WorldCover 2021 v200. It mosaics 3° source tiles from 54°E–75°E and
 It is a coarse historical land-cover layer. Percentages in field reports are
 area shares of the intersecting overview cells.
 
-The planner recognizes class 40 (cropland) and class 60 (bare or sparse
-vegetation) when the respective class covers the full field, within an area
-fraction tolerance of 0.000001. Other classes, mixed cover and incomplete
-coverage leave the GIS land-cover factor unset. The cropland class permits
-the historical screen to proceed. The bare or sparse class sets the
-current-land-use factor to zero. The restriction applies to the combined map
-and the ranking, including irrigation scenarios. A coarse cell can miss a
+The field summary assigns class 40 (cropland) or class 60 (bare or sparse
+vegetation) only when it covers the full field, within an area fraction
+tolerance of 0.000001. The map also reports coverage and the shares of the
+field in each supported class. Land cover provides historical context for
+the crop ranking and combined map. A field mapped entirely as bare or
+sparse triggers a field verification warning. A coarse cell can miss a
 small farm, and land use may have changed since 2021.
 
 Rebuild from the repository root with
