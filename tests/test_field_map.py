@@ -153,6 +153,33 @@ def test_combined_map_matches_climate_screen_and_distinguishes_unknown_water():
     assert CLIENT.get(url, params={**params, "irrigation_m3_ha": -1}).status_code == 422
 
 
+def test_combined_map_applies_measured_and_scenario_salinity():
+    url = "/field-map/pilot/layer"
+    params = {
+        "layer": "Barley",
+        "mode": "combined",
+        "salinity": 20,
+        "salinity_method": "saturated_paste_extract",
+    }
+    measured = CLIENT.get(url, params=params).json()
+    assert measured["factors"]["Soil salinity"] == 40
+    assert measured["max"] == 40
+    assert measured["salinity_evidence"]["field_ec_e"] == 20
+
+    unknown = CLIENT.get(url, params=params | {"salinity_method": "unknown"}).json()
+    assert "Soil salinity" not in unknown["factors"]
+    assert unknown["max"] > measured["max"]
+    assert unknown["salinity_evidence"]["excluded"]
+    assert "factors" not in CLIENT.get(url, params=params | {"mode": "ph"}).json()
+    assert CLIENT.get(url, params=params | {"salinity": -1}).status_code == 422
+
+    scenario = {"scenario_factor": "salinity", "scenario_value": 28}
+    adjusted = CLIENT.get(url, params=params | scenario).json()
+    assert adjusted["factors"]["Soil salinity"] == adjusted["max"] == 0
+    assert adjusted["scenario"]["baseline"]["max"] == measured["max"]
+    assert adjusted["scenario"]["change"]["min"] == -40
+
+
 def test_map_what_if_uses_the_same_scale_and_baseline():
     url = "/field-map/pilot/layer"
     params = {"layer": "Barley", "mode": "combined", "irrigation_m3_ha": 0}

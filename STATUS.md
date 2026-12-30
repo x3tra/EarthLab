@@ -1,6 +1,15 @@
 # EarthLab roadmap
 
-Updated 2026-12-25 · Historical screening prototype · Independent field validation remains open
+Updated 2026-12-30 · Historical screening prototype · Independent field validation remains open
+
+## Soil salinity in crop suitability · 2026-12-30
+
+- Expose optional root-zone ECe and the laboratory method in Planting inputs.
+- Use the same FAO crop response in the field analysis and the combined
+  suitability map. The map applies one field-level salinity factor to all
+  cells and supports absolute ECe in What if.
+- Keep the salinity factor unavailable for unknown methods and crops without
+  supported ECe parameters.
 
 ## Field download reliability · 2026-12-25
 

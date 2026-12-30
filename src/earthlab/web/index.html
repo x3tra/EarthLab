@@ -13,9 +13,9 @@
     <link rel="stylesheet" href="/static/style.css?v=crop-comparison-2" />
     <script defer src="/static/leaflet.js"></script>
     <script defer src="/static/crop-comparison.js?v=1"></script>
-    <script defer src="/static/app.js?v=crop-comparison-1"></script>
+    <script defer src="/static/app.js?v=soil-salinity-1"></script>
   <script src="/static/preferences.js"></script>
-<script defer src="/static/localization.js?v=crop-comparison-1"></script>
+<script defer src="/static/localization.js?v=soil-salinity-1"></script>
 </head>
   <body>
 <script src="/static/header.js?v=header-preferences-2"></script>
@@ -127,16 +127,6 @@
               ></label
             >
             <label><input type="checkbox" id="rainOnlyRank" checked /> Rank a rain-only scenario when irrigation is unknown</label>
-            <details class="extra"><summary>Optional records &amp; sample economics</summary>
-            <p>Budget and salinity are saved for reference. They do not affect screening.</p>
-            <label
-              >Cash budget<span class="control"
-                ><i data-i="wallet"></i
-                ><input id="budget" inputmode="numeric" /><span
-                  >UZS</span
-                ></span
-              ></label
-            >
             <div>
               <div class="row">
                 <label for="salt">Soil salinity (ECe)</label
@@ -159,6 +149,7 @@
                   min="0"
                   max="100"
                   inputmode="decimal"
+                  aria-describedby="saltHelp"
                 /><span>dS/m</span></span
               >
             </div>
@@ -168,7 +159,16 @@
                 <option value="saturated_paste_extract">Saturated paste extract (ECe)</option>
               </select></span>
             </label>
-            <button id="sampleDemo" class="outline" type="button">Fictional economics demo</button>
+            <small id="saltHelp">Measured root-zone ECe affects suitability for crops with a reference threshold.</small>
+            <details class="extra">
+              <summary>Sample economics</summary>
+              <label>Cash budget
+                <span class="control">
+                  <i data-i="wallet"></i>
+                  <input id="budget" inputmode="numeric" /><span>UZS</span>
+                </span>
+              </label>
+              <button id="sampleDemo" class="outline" type="button">Fictional economics demo</button>
             </details>
             <button id="downloadReport" class="outline" type="button" disabled>Download field report</button>
             <details id="selection"><summary>Available crops <span id="count"></span></summary>

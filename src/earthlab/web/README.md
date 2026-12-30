@@ -14,10 +14,12 @@
    data is available.
 2. Open **Available crops** to change the selection. Expand a disabled
    **(Not ready)** row to see missing evidence. Enter a water supply in m³/ha
-   if known. Leave it blank to see rain-only gaps without scoring water.
+   if known. Enter root-zone laboratory ECe in dS/m under **Planting inputs**
+   and select **Saturated paste extract (ECe)**. The crop screening and combined
+   map use the same crop-specific salinity response for supported crops.
 3. Select **Analyze field** for a historical comparison. Open **Conditions & sources**
    to inspect reference values. **Download analysis** exports the scored JSON.
-   Budget and salinity are optional records. Sample economics are isolated.
+   The optional cash budget is under **Sample economics**.
    The fictional economics view shows ready wheat, barley, onion and potato rows
    with variable cost, sale price, expected revenue, gross margin or loss, and
    downside yield/revenue losses. These values do not replace local evidence.

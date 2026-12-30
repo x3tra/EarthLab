@@ -36,6 +36,7 @@ from earthlab.suitability import (
     window,
 )
 from earthlab.suitability.demand import radiation_days
+from earthlab.suitability.salinity import response as salinity_response
 from earthlab.suitability.scenario import (
     Scenario,
     ScenarioGroup,
@@ -703,6 +704,8 @@ def map_layer(
     month: str | None = None,
     mode: Literal["ph", "combined"] = "ph",
     irrigation_m3_ha: Annotated[int | None, Field(ge=0, le=100000)] = None,
+    salinity: Annotated[float | None, Field(ge=0, le=100)] = None,
+    salinity_method: Literal["saturated_paste_extract", "unknown"] | None = None,
     scenario_factor: str | None = None,
     scenario_value: float | None = None,
     scenario_group: Annotated[str | None, Field(max_length=1024)] = None,
@@ -728,7 +731,7 @@ def map_layer(
     adjustments = scenario_adjustments(scenario)
     supported = {layer} if layer in INDEX_NAMES else {"ph"}
     if layer not in INDEX_NAMES and mode == "combined":
-        supported.update(("irrigation", "temperature"))
+        supported.update(("irrigation", "temperature", "salinity"))
     if adjustments.keys() - supported:
         raise HTTPException(
             422, "A What if factor is unavailable for the selected layer."
@@ -781,12 +784,24 @@ def map_layer(
                         "Select its pH layer or collect weather for this season.",
                     )
                 baseline_ceiling = 100 * min(factors.values())
+                salinity_record = {
+                    "salinity_ece_ds_m": salinity,
+                    "salinity_method": salinity_method,
+                }
+                baseline_salt, _ = salinity_response(layer, salinity_record, {})
+                if baseline_salt is not None:
+                    baseline_ceiling = min(baseline_ceiling, 100 * baseline_salt)
                 adjusted_water = adjustments.get("irrigation", irrigation_m3_ha)
                 if adjustments.keys() & {"irrigation", "temperature"}:
                     factors, _, details = climate_factors(
                         layer, year, weather, adjusted_water,
                         adjustments.get("temperature", 0), radiation,
                     )
+                adjusted_salt, salt_evidence = salinity_response(
+                    layer, salinity_record, adjustments
+                )
+                if adjusted_salt is not None:
+                    factors["Soil salinity"] = adjusted_salt
                 ceiling = 100 * min(factors.values())
                 metadata = {
                     "factors": {
@@ -795,6 +810,7 @@ def map_layer(
                     "irrigation_m3_ha": adjusted_water,
                     "rain_mm": details["rain_mm"],
                     "water_gap_mm": details["gap_mm"],
+                    "salinity_evidence": salt_evidence,
                 }
             source = soil_fit(soil, layer)
             values, affine, crs = source

@@ -30,7 +30,7 @@ $('help').onclick = () =>
 $('info').onclick = () =>
   modal(
     'Soil salinity',
-    '<p>ECe is the electrical conductivity of a saturated soil paste extract at 25 °C. Use a root-zone lab result in dS/m. Soil pH cannot supply this measurement.</p><p>3.5 is a sample value. Choose Unknown to see how missing evidence affects the comparison.</p>',
+    '<p>Use a root-zone laboratory result in dS/m and select Saturated paste extract (ECe). Choose Unknown if you do not have a result.</p>',
   )
 $('sources').onclick = () =>
   modal(
@@ -602,7 +602,7 @@ async function refreshFieldMap({keepLayer = false} = {}) {
   const needsScene = vegetation && !mapTask.cached_months.includes(month)
   const status = $('fieldMapStatus')
   mapScenario.configure(vegetation ? (needsScene ? [] : [layer]) :
-    combined ? ['ph', 'temperature', 'irrigation'] : layer ? ['ph'] : [])
+    combined ? ['ph', 'temperature', 'irrigation', 'salinity'] : layer ? ['ph'] : [])
   const scenario = mapScenario.active
   if (!keepLayer) clearMapLayer()
   $('fieldMapMonthWrap').hidden = !vegetation
@@ -614,7 +614,7 @@ async function refreshFieldMap({keepLayer = false} = {}) {
     status.textContent = (month ? 'Download imagery for the selected month.' : 'Imagery is unavailable for this season yet.') + soilMessage
     return
   }
-  status.textContent = keepLayer ? 'Updating map…' : 'Loading map layer…'
+  if (!keepLayer) status.textContent = 'Loading map layer…'
   try {
     const params = new URLSearchParams({layer, ...(vegetation ? {month} : {})})
     if (combined) {
@@ -624,6 +624,15 @@ async function refreshFieldMap({keepLayer = false} = {}) {
       }
       params.set('mode', 'combined')
       if ($('water').value) params.set('irrigation_m3_ha', number('water'))
+      if (!$('salt').validity.valid) {
+        status.textContent = 'Correct the soil salinity in Planting inputs.'
+        return
+      }
+      const {salinity, salinity_method} = readSalinity()
+      if (salinity != null) {
+        params.set('salinity', salinity)
+        params.set('salinity_method', salinity_method)
+      }
     }
     if (scenario?.adjustments) {
       params.set('scenario_group', JSON.stringify(scenario))
@@ -643,9 +652,12 @@ async function refreshFieldMap({keepLayer = false} = {}) {
     if (combined) {
       const waterFit = data.factors.Water
       const water = waterFit == null
-        ? `Irrigation unknown. Rain-only gap ${data.water_gap_mm.join('–')} mm.`
+        ? `Irrigation unknown. Rain-only gap ${data.water_gap_mm?.join('–') ?? '—'} mm.`
         : `Water fit ${waterFit}/100 with ${fmt(data.irrigation_m3_ha)} m³/ha irrigation.`
-      basis = `Combined historical score. Temperature fit ${data.factors.Temperature}/100. ${water} Temperature and water apply across the field. Soil pH varies by mapped cell.`
+      const saltFit = data.factors['Soil salinity']
+      const salt = saltFit == null ? 'Soil salinity not scored.' :
+        `Soil salinity fit ${saltFit}/100 (ECe ${data.salinity_evidence.field_ec_e} dS/m).`
+      basis = `Combined historical score. Temperature fit ${data.factors.Temperature}/100. ${water} ${salt} Soil pH varies by mapped cell. Other factors apply across the field.`
     }
     const range = data.image ? ` Field values ${data.min} to ${data.max}. ${fmt(Math.round(data.coverage * 100))}% coverage.` : ' No usable pixels inside the field.'
     const baseline = data.scenario?.baseline
@@ -712,9 +724,13 @@ $('openFieldMap').onclick = async () => {
   }
 }
 $('fieldMapLayer').onchange = $('fieldMapMonth').onchange = refreshFieldMap
-$('water').addEventListener('change', () => {
-  if (mapTask && $('fieldMapLayer').value.endsWith(' · combined')) refreshFieldMap()
-})
+for (const id of ['water', 'salt', 'saltMethod', 'unknown']) {
+  $(id).addEventListener('change', () => {
+    if (mapTask && $('fieldMapLayer').value.endsWith(' · combined')) {
+      refreshFieldMap({keepLayer: true})
+    }
+  })
+}
 $('fieldMapDownload').onclick = async () => {
   const version = ++mapVersion
   const month = $('fieldMapMonth').value
@@ -942,6 +958,11 @@ const cropOptionsReady = request('/crop-options').then(options => {
   }
   restoreCrops(field.selected_crops)
 })
+function readSalinity() {
+  const salinity = $('unknown').checked || !$('salt').value ? null : Number($('salt').value)
+  return {salinity, salinity_method: salinity == null ? null : $('saltMethod').value}
+}
+
 function read() {
   return {
     points: field.points,
@@ -949,8 +970,7 @@ function read() {
     water: $('water').value ? number('water') : null,
     budget: $('budget').value ? number('budget') : null,
     selected_crops: [...$('cropChoices').querySelectorAll('input:checked')].map(input => input.value),
-    salinity: $('unknown').checked || !$('salt').value ? null : Number($('salt').value),
-    salinity_method: $('unknown').checked ? null : $('saltMethod').value,
+    ...readSalinity(),
   }
 }
 

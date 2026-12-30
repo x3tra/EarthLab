@@ -44,8 +44,10 @@ Irrigation for this crop cycle (optional)|Полив за цикл выращи�
 Unknown|Неизвестно|Nomaʼlum
 Unavailable|Недоступно|Mavjud emas
 Rank a rain-only scenario when irrigation is unknown|Если объём полива неизвестен, сравнить культуры без полива|Sugʻorish hajmi nomaʼlum boʻlsa, ekinlarni sugʻorishsiz taqqoslash
-Optional records & sample economics|Дополнительные параметры и пример расчёта|Qoʻshimcha parametrlar va hisob-kitob namunasi
-Budget and salinity are saved for reference. They do not affect screening.|Бюджет и засолённость сохраняются для справки и не влияют на оценку.|Byudjet va shoʻrlanish maʼlumot uchun saqlanadi va baholashga taʼsir qilmaydi.
+Sample economics|Пример экономического расчёта|Iqtisodiy hisob-kitob namunasi
+Measured root-zone ECe affects suitability for crops with a reference threshold.|Измеренное ECe корневой зоны влияет на оценку культур, для которых известен порог солеустойчивости.|Ildiz zonasida oʻlchangan ECe shoʻrga chidamlilik chegarasi maʼlum ekinlarning yaroqlilik bahosiga taʼsir qiladi.
+Use a root-zone laboratory result in dS/m and select Saturated paste extract (ECe). Choose Unknown if you do not have a result.|Введите лабораторное значение для корневой зоны в дС/м и выберите «Вытяжка из насыщенной пасты (ECe)». Если результата нет, отметьте «Неизвестно».|Ildiz zonasi uchun laboratoriya natijasini dS/m da kiriting va «Toʻyingan pasta ekstrakti (ECe)»ni tanlang. Natija boʻlmasa, «Nomaʼlum»ni belgilang.
+Correct the soil salinity in Planting inputs.|Исправьте значение засолённости в параметрах посева.|Ekish parametrlarida tuproq shoʻrlanishi qiymatini tuzating.
 Cash budget|Доступный бюджет|Mavjud byudjet
 Soil salinity (ECe)|Засолённость почвы (ECe)|Tuproq shoʻrlanishi (ECe)
 About soil salinity|О засолённости почвы|Tuproq shoʻrlanishi haqida

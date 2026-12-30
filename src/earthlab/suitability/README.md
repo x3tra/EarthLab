@@ -49,6 +49,12 @@ without this explicit method the measured-input score is omitted. A known
 non-cropland class is a current-land-use mask, not an agronomic penalty.
 Unknown labels do not score.
 
+The combined map accepts the same salinity inputs as query parameters.
+It uses the field-level salinity fit as a ceiling on the cell scores.
+A `salinity` scenario sets absolute ECe in dS/m in both views. The map
+response includes `salinity_evidence` with the applied ECe or the reason
+the factor was omitted.
+
 ## What-if sensitivity
 
 `POST /suitability` accepts an optional `scenario` object with `factor` and
