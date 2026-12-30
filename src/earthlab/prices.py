@@ -57,11 +57,14 @@ def price_rows(folder=None):
             replacement = fallback.get(key[:2]) or replacement
             if replacement and replacement.get("base_uzs_t"):
                 row = {**replacement, "snapshot_origin": "bundled_gap_fill"}
-        elif (not row.get("low_uzs_t") or not row.get("high_uzs_t")) and replacement:
-            # Never mix extrema from a different historical sample.
-            if all(str(row.get(k)) == str(replacement.get(k))
-                   for k in ("years", "n", "base_uzs_t")):
-                row = {**replacement, "snapshot_origin": "bundled_gap_fill"}
+        # Never mix extrema from a different historical sample.
+        elif (
+            (not row.get("low_uzs_t") or not row.get("high_uzs_t"))
+            and replacement
+            and all(str(row.get(k)) == str(replacement.get(k))
+                    for k in ("years", "n", "base_uzs_t"))
+        ):
+            row = {**replacement, "snapshot_origin": "bundled_gap_fill"}
         represented.add((row["crop"], str(row["sale_month"])))
         result.append(row)
     for key, row in fallback.items():
