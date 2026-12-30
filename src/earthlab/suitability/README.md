@@ -28,7 +28,8 @@ records. These observations have no locally validated crop suitability weights.
 ## Environmental factor inventory
 
 The JSON `factor_context` array reports the full analysis surface:
-soil pH, texture, salinity, organic carbon, total nitrogen, available NPK,
+soil pH, texture, salinity, organic carbon, total nitrogen, CEC, coarse fragments,
+water retention difference, the gap in plant-available NPK,
 air temperature, precipitation, soil moisture,
 irrigation availability, solar radiation, elevation, slope, NDVI, EVI, SAVI,
 NDMI, LST, actual evapotranspiration and land cover. Every entry names direct,
@@ -68,7 +69,14 @@ nitrogen in g/kg over 0–30 cm. The thickness-weighted means require full
 valid coverage at 0–5, 5–15 and 15–30 cm. FAO GAEZ marks organic carbon below
 2 g/kg (0.2%) as very poor. These mapped indicators describe nutrient context
 without estimating plant-available N, P or K. Existing snapshots can supply
-organic carbon. New soil downloads also request total nitrogen, when available.
+organic carbon. New downloads also request total nitrogen and pH 7 cation
+exchange capacity (`cec_cmolc_kg`). The `soil_physics` block reports coarse
+fragment volume percentage and the 33–1500 kPa retention difference in mm.
+This difference describes the top 30 cm only. It never augments water supply.
+The `topsoil_layers` list retains units, dates where provided, source URLs,
+coverage and checksums from the field report. Climate diagnostics include
+daily air temperature extremes and counts of subzero minima when both
+ERA5-Land series cover the entire crop window.
 
 The combined map accepts the same salinity inputs as query parameters.
 It uses the field-level salinity fit as a ceiling on the cell scores.

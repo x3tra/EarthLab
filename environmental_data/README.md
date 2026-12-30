@@ -13,6 +13,14 @@ named with a field ID represents one boundary and season.
 | status.json | Collection status and missing sources |
 | soil-inputs/ | Downloaded rasters when the field needs a new soil request |
 
+Soil downloads use 20 base rasters and up to 15 additional SoilGrids rasters
+(three depths each for nitrogen, CEC, coarse fragments and water content at
+33 and 1500 kPa). Within a multi-season download the server shares WCS
+responses for identical URLs. `soil.json` lists missing optional files.
+Retry **Download field data** to complete an older raster-backed archive.
+The server retains earlier price snapshots and verifies the updated soil
+manifest against the raster files before publishing it.
+
 A partial collection may contain only some of these files. The optional [offline example](../pilot/urgench-example.json) is independent of this cache.
 
 Open `weather.seasonal` in field-report.json for inclusive dates, missing

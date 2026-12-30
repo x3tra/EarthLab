@@ -137,7 +137,8 @@ When Git metadata is unavailable, the header shows the release alone.
 
 ### Land cover and fertility
 
-The analysis lists mapped organic carbon and total nitrogen for 0–30 cm
+The analysis lists mapped organic carbon, total nitrogen, CEC, coarse fragments
+and the water retention difference for 0–30 cm
 under **All suitability factors**. Very low organic carbon is flagged.
 Available N, P and K require field soil tests.
 
