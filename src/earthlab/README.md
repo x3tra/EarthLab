@@ -9,7 +9,7 @@ From the checkout root, run `uv run earthlab`. Open [the planner](http://127.0.0
 - POST /compare takes points, season (October start year as a string), water (seasonal m³/ha), budget (whole-field UZS) and salinity (root-zone ECe in dS/m or null). Returns ha and each selected ready crop with water minimum, salinity limit, reasons, missing evidence flag, suitability, affordability, yield (tonnes per ha), price (UZS/t), cost (UZS/ha), cash (whole-field UZS), expected revenue, gross margin and downside yield/revenue loss. The browser demo currently covers wheat, barley, onion and potato with explicitly fictional values.
 - [Browser](web/README.md) computes scenario revenue, gross margin and differences from budget in whole-field UZS for immediate comparison. Demo assumptions are isolated in prototype.py and web/app.js. Replace with validated shared model functions in M4–M7.
 
-POST /field-data collects or reuses soil and weather for the submitted polygon and season. It saves a portable field-report.json under environmental_data/fields/<field_id>/ and returns coverage status and display values. POST /field-export combines the cached data with the submitted planning inputs. Use only non-sensitive example data. Run [tests](../../tests/README.md) before changes.
+POST /field-data collects or reuses soil, GIS salinity and weather for the submitted polygon and season. POST /downloads runs the same collection in the background. Both save the GIS estimate as salinity.json and include it in the portable field-report.json under environmental_data/fields/<field_id>/. POST /field-export combines the cached data with the submitted planning inputs. Use only non-sensitive example data. Run [tests](../../tests/README.md) before changes.
 
 ## Background collection API
 

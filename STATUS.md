@@ -8,6 +8,8 @@ Updated 2026-12-30 · Historical screening prototype · Independent field valida
 - Show the estimate when a field is selected. Use the area-weighted estimate
   in analysis and on the combined map when laboratory ECe is unavailable.
 - Export the raster year, depth, resolution, source and field coverage.
+- Save salinity during field downloads and let completed legacy collections add
+  it without re-fetching existing data.
 
 ## Soil salinity in crop suitability · 2026-12-30
 

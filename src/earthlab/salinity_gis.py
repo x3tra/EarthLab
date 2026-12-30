@@ -2,6 +2,7 @@
 
 import logging
 from math import isfinite
+from pathlib import Path
 
 import numpy as np
 import rasterio
@@ -13,7 +14,8 @@ from earthlab.soil import overlaps
 
 SOURCE = "Wang et al. GIS estimate"
 URL = "https://doi.org/10.5281/zenodo.16430116"
-RASTER = "data/salinity/ece-2024-central-asia.tif"
+RASTER = Path(__file__).resolve().parents[2] / "data/salinity/ece-2024-central-asia.tif"
+FILENAME = "salinity.json"
 MIN_COVERAGE = 0.999999
 logger = logging.getLogger(__name__)
 

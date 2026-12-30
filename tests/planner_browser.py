@@ -138,9 +138,14 @@ def exercise_all_season_downloads(page, width, collection_requests, download_ite
     expect(loc("#stats")).to_contain_text("26 °C")
     page.select_option("#season", "2025")
     expect(loc("#stats")).to_contain_text("25 °C")
+    expect(loc("#gisSalinity")).to_contain_text("3.1 dS/m")
     expect(loc("#collect")).to_be_disabled()
     page.click("#downloads")
     expect(page.locator("#content")).to_contain_text("South field")
+    downloaded_season = page.locator(".download-season").filter(has_text="2025-10-01")
+    downloaded_season.get_by_text("View downloaded data").click()
+    salinity_file = downloaded_season.get_by_role("link", name="salinity.json", exact=False)
+    expect(salinity_file).to_have_attribute("href", "/downloads/browser-2025/file?name=salinity.json")
     page.keyboard.press("Escape")
     page.fill("#water", "4200")
     page.click("#selection > summary")
@@ -205,7 +210,8 @@ def exercise(page, width):
             download_items[:] = [
                 {"name": route.request.post_data_json["name"], "field_id": f"browser-{year}",
                  "field_group": "browser-field",
-                 "state": "running", "season": f"{year}-10-01", "issues": {}, "files": []}
+                 "state": "running", "season": f"{year}-10-01", "issues": {},
+                 "files": [{"name": "salinity.json", "bytes": 210}]}
                 for year in ("2024", "2025", "2026")
             ]
             route.fulfill(json=season_status())
@@ -248,7 +254,10 @@ def exercise(page, width):
     page.route("**/downloads", downloads_route)
     page.route("**/downloads/field/browser-*/*", control_route)
     page.route("**/downloads/browser-*/snapshot", lambda route: route.fulfill(
-        json={"temp": int(route.request.url.split("/")[-2][-4:]) - 2000}
+        json={
+            "temp": int(route.request.url.split("/")[-2][-4:]) - 2000,
+            "salinity_gis": {"ece_ds_m": 3.1, "year": 2024, "depth_cm": [0, 30], "resolution_m": 1000},
+        }
     ))
     page.route(
         "**/downloads/browser-test/file?*",

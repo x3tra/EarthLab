@@ -50,7 +50,6 @@ Season = Literal["2024", "2025", "2026"]
 
 WEB = Path(__file__).with_name("web")
 PROJECT = Path(__file__).resolve().parents[2]
-SALINITY_RASTER = PROJECT / salinity_gis.RASTER
 EXAMPLE = PROJECT / "pilot/urgench-example.json"
 app = FastAPI(title="EarthLab prototype")
 app.mount("/static", StaticFiles(directory=WEB), name="static")
@@ -175,8 +174,15 @@ def describe_area(field: Boundary):
     return size | {"salinity_gis": gis_salinity(boundary)}
 
 
-def gis_salinity(boundary):
-    return salinity_gis.summarize(boundary, SALINITY_RASTER)
+def gis_salinity(boundary, folder=None):
+    if folder is not None and not folder.is_symlink():
+        path = folder / salinity_gis.FILENAME
+        try:
+            if not path.is_symlink():
+                return json.loads(path.read_text())
+        except FileNotFoundError:
+            pass
+    return salinity_gis.summarize(boundary, salinity_gis.RASTER)
 
 
 @app.get("/demo")
@@ -198,7 +204,7 @@ def demo():
     }
 
 
-def snapshot(soil, weather, record):
+def snapshot(soil, weather, record, folder=None):
     top = next(
         (
             v["mean"]
@@ -220,7 +226,7 @@ def snapshot(soil, weather, record):
         "ph": round(top, 2) if top is not None else None,
         "temp": round(temperature, 1) if temperature is not None else None,
         "rain": round(rain) if rain is not None else None,
-        "salinity_gis": gis_salinity(record["boundary"]),
+        "salinity_gis": gis_salinity(record["boundary"], folder),
     }
 
 
@@ -407,7 +413,7 @@ def export_field(plan: ExportPlan):
         selected_crops=plan.selected_crops,
         missing_field_evidence=missing,
         salinity_method=plan.salinity_method if plan.salinity is not None else None,
-        salinity_gis=gis_salinity(boundary),
+        salinity_gis=gis_salinity(boundary, cache_root() / field_key(record_for(plan))),
         schema="earthlab.planner-export.v1",
         budget_uzs=plan.budget,
         salinity_ece_ds_m=plan.salinity,
@@ -483,10 +489,11 @@ def suitability(plan: ScreeningPlan):
             422, "Select at least one crop and include only ready crops."
         )
     record = record_for(plan)
+    folder = cache_root() / field_key(record)
     salinity = {
         "salinity_ece_ds_m": plan.salinity,
         "salinity_method": plan.salinity_method,
-        "salinity_gis": gis_salinity(record["boundary"]),
+        "salinity_gis": gis_salinity(record["boundary"], folder),
     }
     if plan.pilot_example and EXAMPLE.is_file():
         pilot = json.loads(EXAMPLE.read_text())
@@ -499,7 +506,6 @@ def suitability(plan: ScreeningPlan):
                 plan.scenario, rain_only=plan.rain_only
             )
             return with_reference_economics(report, plan)
-    folder = cache_root() / field_key(record)
     for source in ("soil", "weather", "vegetation", "surface"):
         record[source] = stored_source(plan, source)
     from earthlab.sentinel import cached_observations
@@ -516,11 +522,13 @@ def suitability(plan: ScreeningPlan):
 @app.post("/field-data")
 def collect_field(plan: CollectionInput):
     record = record_for(plan)
-    status = collect(record, cache_root())
+    root = cache_root()
+    status = collect(record, root)
     weather = stored_source(plan, "weather")
+    folder = root / field_key(record)
     return {
         **status,
-        "snapshot": snapshot(stored_source(plan, "soil"), weather, record),
+        "snapshot": snapshot(stored_source(plan, "soil"), weather, record, folder),
     }
 
 
@@ -574,6 +582,8 @@ def download_status(boundary: Boundary):
             "state": state,
             **downloads.archive_info(record, state),
         }
+        if state == "collected" and not (root / key / salinity_gis.FILENAME).is_file():
+            statuses[season]["needs_salinity"] = True
     return statuses
 
 
@@ -627,7 +637,7 @@ def download_snapshot(key: str):
         def source(name):
             path = folder / f"{name}.json"
             return json.loads(path.read_text()) if path.exists() else None
-        return snapshot(source("soil"), source("weather"), record)
+        return snapshot(source("soil"), source("weather"), record, folder)
     except (ValueError, FileNotFoundError):
         raise HTTPException(404, "Download not found.") from None
 
@@ -805,7 +815,7 @@ def map_layer(
                 salinity_record = {
                     "salinity_ece_ds_m": salinity,
                     "salinity_method": salinity_method,
-                    "salinity_gis": gis_salinity(record["boundary"]),
+                    "salinity_gis": gis_salinity(record["boundary"], folder),
                 }
                 baseline_salt, _ = salinity_response(layer, salinity_record, {})
                 if baseline_salt is not None:

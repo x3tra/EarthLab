@@ -1035,7 +1035,10 @@ function renderCollection() {
     const job = collection.jobs?.[season]
     return job?.state === 'partial' && !job.archive_ready_on
   })
-  const complete = states.every(state => state === 'collected')
+  const complete = seasons.every(season => {
+    const job = collection.jobs?.[season]
+    return job?.state === 'collected' && !job.needs_salinity
+  })
   const active = states.some(state => collectionActive.has(state))
   const button = $('collect')
   button.disabled = drawing || !field.points.length || collection.starting ||
@@ -1081,7 +1084,8 @@ function updateCollection(jobs) {
   for (const [season, job] of Object.entries(jobs)) {
     const prior = collection.jobs?.[season]
     if (prior?.state === job.state && prior.field_id === job.field_id &&
-        prior.archive_ready_on === job.archive_ready_on) jobs[season] = prior
+        prior.archive_ready_on === job.archive_ready_on &&
+        prior.needs_salinity === job.needs_salinity) jobs[season] = prior
     if (['missing', 'deleting'].includes(job.state)) delete collection.snapshots[season]
   }
   collection.jobs = jobs

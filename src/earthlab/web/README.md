@@ -45,6 +45,11 @@ the GIS salinity source and coverage alongside any user-entered ECe and method.
 
 ## Downloads
 
+**Download field data** calculates salinity from the bundled GIS raster and
+saves `salinity.json` with the field and season. The estimate and its coverage
+are also included in `field-report.json`. Older completed downloads can add
+salinity through the same button while reusing their existing sources.
+
 Open **Downloads** in the header to see server collections by field name and
 season. Names are kept on the server with the collection, so they survive page
 reloads. Use **Delete** on the named collection to remove its data. Older
