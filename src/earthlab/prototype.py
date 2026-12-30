@@ -24,6 +24,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError, field_validator
 from shapely.geometry import Polygon, shape
 
+from earthlab import salinity_gis
 from earthlab.collection import collect, field_key
 from earthlab.field_report import area_hectares, field_record
 from earthlab.prices import PRICE_TABLE, price_rows, reference_economics
@@ -49,6 +50,7 @@ Season = Literal["2024", "2025", "2026"]
 
 WEB = Path(__file__).with_name("web")
 PROJECT = Path(__file__).resolve().parents[2]
+SALINITY_RASTER = PROJECT / salinity_gis.RASTER
 EXAMPLE = PROJECT / "pilot/urgench-example.json"
 app = FastAPI(title="EarthLab prototype")
 app.mount("/static", StaticFiles(directory=WEB), name="static")
@@ -156,7 +158,6 @@ def regional_market_prices():
     return FileResponse(path, media_type="text/csv", filename=path.name)
 
 
-@app.post("/area")
 def area(field: Boundary):
     polygon = Polygon(field.points)
     hectares = area_hectares(polygon)
@@ -165,6 +166,17 @@ def area(field: Boundary):
     if not 0.01 <= hectares <= 10000:
         raise HTTPException(422, "Choose a field between 0.01 and 10,000 ha.")
     return {"ha": hectares}
+
+
+@app.post("/area")
+def describe_area(field: Boundary):
+    size = area(field)
+    boundary = Polygon(field.points).__geo_interface__
+    return size | {"salinity_gis": gis_salinity(boundary)}
+
+
+def gis_salinity(boundary):
+    return salinity_gis.summarize(boundary, SALINITY_RASTER)
 
 
 @app.get("/demo")
@@ -208,6 +220,7 @@ def snapshot(soil, weather, record):
         "ph": round(top, 2) if top is not None else None,
         "temp": round(temperature, 1) if temperature is not None else None,
         "rain": round(rain) if rain is not None else None,
+        "salinity_gis": gis_salinity(record["boundary"]),
     }
 
 
@@ -394,6 +407,7 @@ def export_field(plan: ExportPlan):
         selected_crops=plan.selected_crops,
         missing_field_evidence=missing,
         salinity_method=plan.salinity_method if plan.salinity is not None else None,
+        salinity_gis=gis_salinity(boundary),
         schema="earthlab.planner-export.v1",
         budget_uzs=plan.budget,
         salinity_ece_ds_m=plan.salinity,
@@ -469,7 +483,11 @@ def suitability(plan: ScreeningPlan):
             422, "Select at least one crop and include only ready crops."
         )
     record = record_for(plan)
-    salinity = {"salinity_ece_ds_m": plan.salinity, "salinity_method": plan.salinity_method}
+    salinity = {
+        "salinity_ece_ds_m": plan.salinity,
+        "salinity_method": plan.salinity_method,
+        "salinity_gis": gis_salinity(record["boundary"]),
+    }
     if plan.pilot_example and EXAMPLE.is_file():
         pilot = json.loads(EXAMPLE.read_text())
         if (
@@ -787,6 +805,7 @@ def map_layer(
                 salinity_record = {
                     "salinity_ece_ds_m": salinity,
                     "salinity_method": salinity_method,
+                    "salinity_gis": gis_salinity(record["boundary"]),
                 }
                 baseline_salt, _ = salinity_response(layer, salinity_record, {})
                 if baseline_salt is not None:

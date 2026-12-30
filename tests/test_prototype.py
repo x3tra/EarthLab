@@ -20,13 +20,18 @@ def demo():
 def test_pilot(demo):
     assert client.get("/").status_code == 200
     assert demo["ha"] == pytest.approx(14.823866)
-    assert demo["snapshot"] == {
+    assert {k: v for k, v in demo["snapshot"].items() if k != "salinity_gis"} == {
         "land_cover": "Cropland",
         "ph": 7.53,
         "rain": 76,
         "temp": 15.6,
     }
-    assert client.post("/area", json=demo).json()["ha"] == demo["ha"]
+    area = client.post("/area", json=demo).json()
+    assert area["ha"] == demo["ha"]
+    mapped = area["salinity_gis"]
+    assert mapped == demo["snapshot"]["salinity_gis"]
+    assert mapped["ece_ds_m"] == pytest.approx(2.850)
+    assert mapped["valid_field_fraction"] == pytest.approx(1)
 
 
 @pytest.mark.parametrize(
@@ -136,6 +141,7 @@ def test_export_preserves_field_evidence(demo):
 def test_pilot_export_reuses_bundled_data(demo):
     report = client.post("/field-export", json=demo).json()
     assert report["input_scope"] == "illustrative pilot"
+    assert report["salinity_gis"] == demo["snapshot"]["salinity_gis"]
     assert len(report["soil"]["layers"]) == 20
     assert report["weather"]["seasonal"]["precipitation_mm"] == pytest.approx(75.7)
 

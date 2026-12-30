@@ -2,6 +2,13 @@
 
 Updated 2026-12-30 · Historical screening prototype · Independent field validation remains open
 
+## Automatic GIS salinity · 2026-12-30
+
+- Bundle the Wang et al. 2024 topsoil ECe raster clipped to the planner area.
+- Show the estimate when a field is selected. Use the area-weighted estimate
+  in analysis and on the combined map when laboratory ECe is unavailable.
+- Export the raster year, depth, resolution, source and field coverage.
+
 ## Soil salinity in crop suitability · 2026-12-30
 
 - Expose optional root-zone ECe and the laboratory method in Planting inputs.

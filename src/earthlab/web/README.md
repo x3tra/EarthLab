@@ -14,9 +14,10 @@
    data is available.
 2. Open **Available crops** to change the selection. Expand a disabled
    **(Not ready)** row to see missing evidence. Enter a water supply in m³/ha
-   if known. Enter root-zone laboratory ECe in dS/m under **Planting inputs**
-   and select **Saturated paste extract (ECe)**. The crop screening and combined
-   map use the same crop-specific salinity response for supported crops.
+   if known. EarthLab estimates ECe automatically from the 2024 topsoil layer
+   for the field polygon. To override it, enter root-zone laboratory ECe in
+   dS/m under **Planting inputs** and select **Saturated paste extract (ECe)**.
+   The crop screening and combined map use the same crop-specific response.
 3. Select **Analyze field** for a historical comparison. Open **Conditions & sources**
    to inspect reference values. **Download analysis** exports the scored JSON.
    The optional cash budget is under **Sample economics**.
@@ -39,9 +40,8 @@ Street map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyrig
 Vendored Leaflet 1.9.4, Lucide Static 1.94.0 SVG symbols and DM Sans variable Latin from Fontsource 5.3.1 include their respective licence files here.
 
 **Download field report** includes available cached GIS inputs and the
-current form values. Unentered irrigation remains null. If ECe is available,
-select the method shown on the lab report. An unspecified method remains
-a gap in the evidence.
+current form values. Unentered irrigation remains null. The report includes
+the GIS salinity source and coverage alongside any user-entered ECe and method.
 
 ## Downloads
 

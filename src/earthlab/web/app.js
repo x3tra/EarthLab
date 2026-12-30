@@ -30,7 +30,7 @@ $('help').onclick = () =>
 $('info').onclick = () =>
   modal(
     'Soil salinity',
-    '<p>Use a root-zone laboratory result in dS/m and select Saturated paste extract (ECe). Choose Unknown if you do not have a result.</p>',
+    '<p>The GIS layer estimates topsoil ECe (0–30 cm) for 2024 on a 1 km grid. It provides a field-average screening value.</p><p>For a laboratory override, enter a root-zone result in dS/m and select Saturated paste extract (ECe).</p>',
   )
 $('sources').onclick = () =>
   modal(
@@ -655,8 +655,10 @@ async function refreshFieldMap({keepLayer = false} = {}) {
         ? `Irrigation unknown. Rain-only gap ${data.water_gap_mm?.join('–') ?? '—'} mm.`
         : `Water fit ${waterFit}/100 with ${fmt(data.irrigation_m3_ha)} m³/ha irrigation.`
       const saltFit = data.factors['Soil salinity']
+      const evidence = data.salinity_evidence
       const salt = saltFit == null ? 'Soil salinity not scored.' :
-        `Soil salinity fit ${saltFit}/100 (ECe ${data.salinity_evidence.field_ec_e} dS/m).`
+        `Soil salinity fit ${saltFit}/100 (ECe ${evidence.field_ec_e} dS/m).` +
+        (evidence.input === 'gis' ? ' GIS estimate · 2024 · 0–30 cm · 1 km.' : '')
       basis = `Combined historical score. Temperature fit ${data.factors.Temperature}/100. ${water} ${salt} Soil pH varies by mapped cell. Other factors apply across the field.`
     }
     const range = data.image ? ` Field values ${data.min} to ${data.max}. ${fmt(Math.round(data.coverage * 100))}% coverage.` : ' No usable pixels inside the field.'
@@ -797,7 +799,7 @@ function askFieldName() {
 $('finish').onclick = async () => {
   const points = corners.slice()
   try {
-    const { ha } = await request('/area', { points })
+    const { ha, salinity_gis } = await request('/area', { points })
     const name = await askFieldName()
     if (!name) return
     load({
@@ -809,16 +811,27 @@ $('finish').onclick = async () => {
       water: null,
       budget: null,
       salinity: null,
+      salinity_gis,
     })
   } catch (e) {
     $('hint').textContent = e.message
   }
 }
 
+function showGisSalinity(element, salinity) {
+  element.hidden = !salinity
+  if (!salinity) return
+  element.textContent = Number.isFinite(salinity.ece_ds_m) ?
+    `GIS estimate · ${salinity.ece_ds_m} dS/m · ${salinity.year} · ${salinity.depth_cm.join('–')} cm · ${salinity.resolution_m / 1000} km` :
+    'GIS salinity unavailable for this field.'
+}
+
 function snapshot() {
   const selected = $('season').value
   const downloaded = collection.snapshots[selected]?.data
   const data = downloaded ?? field.snapshot
+  const salinity = data?.salinity_gis ?? field.salinity_gis ?? field.snapshot?.salinity_gis
+  showGisSalinity($('gisSalinity'), salinity)
   const season = downloaded != null || selected === (field.snapshotSeason ?? field.season)
   const stats = [
     ['layers', 'Land cover', data?.land_cover ?? field.snapshot?.land_cover ?? 'Unknown'],
@@ -893,6 +906,14 @@ function load(saved) {
   $('saltMethod').value = field.salinity_method ?? 'unknown'
   saltState()
   snapshot()
+  if (field.salinity_gis == null && field.snapshot?.salinity_gis == null) {
+    const loaded = field
+    request('/area', {points: loaded.points}).then(({salinity_gis}) => {
+      if (field !== loaded) return
+      loaded.salinity_gis = salinity_gis
+      snapshot()
+    }).catch(() => {})
+  }
   draw(false)
   refreshCollection()
   center()
@@ -1487,6 +1508,8 @@ function renderAnalysis(report, input) {
   $('basis').textContent = top == null ? 'Download field data or choose a completed season. Missing observations are listed below.' :
     report.basis + (report.irrigation_m3_ha == null ? '' : ' · ' + fmt(report.irrigation_m3_ha) + ' m³/ha') + '. The lowest factor sets the index. This is a historical comparison, not a forecast. Only scored crops are compared.'
   $('profile').textContent = 'SoilGrids pH in water · ' + (Object.entries(report.ph_by_depth_cm).map(([depth, value]) => depth + ' cm: ' + value.toFixed(2)).join(' · ') || 'Unavailable')
+  const hasLabEce = input.salinity != null && input.salinity_method === 'saturated_paste_extract'
+  showGisSalinity($('salinitySummary'), hasLabEce ? null : report.salinity_gis)
   const factorTable = $('factorTable')
   factorTable.replaceChildren()
   for (const factor of report.factor_context || []) {

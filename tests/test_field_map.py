@@ -141,7 +141,8 @@ def test_combined_map_matches_climate_screen_and_distinguishes_unknown_water():
     irrigated = CLIENT.get(url, params={**params, "irrigation_m3_ha": 4000}).json()
 
     assert unknown["irrigation_m3_ha"] is None
-    assert unknown["factors"] == {"Temperature": 63.5}
+    assert unknown["factors"] == {"Temperature": 63.5, "Soil salinity": 100}
+    assert unknown["salinity_evidence"]["input"] == "gis"
     assert unknown["water_gap_mm"] == [391.0, 391.0]
     assert rain_only["factors"]["Water"] == 14.5
     assert rain_only["max"] == pytest.approx(100 * 66.4 / 457.4, abs=0.01)
@@ -165,11 +166,12 @@ def test_combined_map_applies_measured_and_scenario_salinity():
     assert measured["factors"]["Soil salinity"] == 40
     assert measured["max"] == 40
     assert measured["salinity_evidence"]["field_ec_e"] == 20
+    assert measured["salinity_evidence"]["input"] == "laboratory"
 
     unknown = CLIENT.get(url, params=params | {"salinity_method": "unknown"}).json()
-    assert "Soil salinity" not in unknown["factors"]
+    assert unknown["factors"]["Soil salinity"] == 100
     assert unknown["max"] > measured["max"]
-    assert unknown["salinity_evidence"]["excluded"]
+    assert unknown["salinity_evidence"]["input"] == "gis"
     assert "factors" not in CLIENT.get(url, params=params | {"mode": "ph"}).json()
     assert CLIENT.get(url, params=params | {"salinity": -1}).status_code == 422
 

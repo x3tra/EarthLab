@@ -11,8 +11,8 @@ from statistics import fmean
 from earthlab.soil import DEPTHS
 from earthlab.suitability import salinity as salt
 from earthlab.suitability.demand import CURVES, crop_demand, radiation_days
-from earthlab.suitability.scenario import scenario_adjustments
 from earthlab.suitability.qualities import FRAMEWORK, crop_quality_audit
+from earthlab.suitability.scenario import scenario_adjustments
 from earthlab.weather import RAIN, TEMPERATURE, summarize_weather
 
 RULES = json.loads(
@@ -455,10 +455,14 @@ def environmental_context(report, weather, profile, water, irrigation_assumed=Fa
             f"{key} {texture[key]:.1f} g/kg" for key in ("sand", "silt", "clay")
         ) if texture else "No valid 0–5 cm sand, silt and clay composition.")
     salinity = salt.field_ece(report)
-    add("Soil salinity", "direct",
-        "Available" if type(salinity) in (int, float) and salinity >= 0 else "Missing",
-        salinity, "dS/m", "Measured field record",
-        "Requires saturated-paste ECe; SoilGrids pH cannot replace it." if salinity is None else None)
+    if salinity is None:
+        add("Soil salinity", "direct", "Missing", None, "dS/m", None,
+            "No verified laboratory ECe or fully covered GIS estimate.")
+    elif salt.measured_ece(report) is not None:
+        add("Soil salinity", "direct", "Available", salinity, "dS/m", "Measured field record")
+    else:
+        add("Soil salinity", "direct", "Estimated", salinity, "dS/m",
+            report["salinity_gis"]["source"], "Topsoil GIS proxy for root-zone ECe.")
     add("NPK", "direct", "Missing", None, None, None,
         "Available soil N, P and K measurements are not collected as comparable field evidence.")
     add("Air temperature", "direct", "Available" if seasonal.get("mean_temperature_c") is not None else "Missing",
@@ -693,6 +697,7 @@ def analyze(report, crops, water=None, scenario=None, *, rain_only=False):
         "ph_by_depth_cm": profile,
         "irrigation_m3_ha": water,
         "crops": rows,
+        "salinity_gis": report.get("salinity_gis"),
         "factor_context": environmental_context(
             report, weather, profile, water, assumed_rain_only
         ),
