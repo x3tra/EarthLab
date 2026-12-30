@@ -122,6 +122,18 @@ Factor|Фактор|Omil
 Remove factor|Убрать фактор|Omilni olib tashlash
 Close|Закрыть|Yopish
 Soil salinity|Засолённость почвы|Tuproq shoʻrlanishi
+Soil organic carbon|Органический углерод почвы|Tuproqdagi organik uglerod
+Total nitrogen|Общий азот|Umumiy azot
+Estimated|Оценка по данным карты|Xarita boʻyicha baho
+Context|Справочные данные|Maʼlumot uchun
+Bare/sparse vegetation|Голая поверхность или редкая растительность|Ochiq yer yoki siyrak oʻsimlik
+Very low organic carbon (below 2 g/kg in 0–30 cm). Irrigation alone does not address soil fertility.|Очень низкое содержание органического углерода в слое 0–30 см (ниже 2 г/кг). Полив сам по себе не повышает плодородие почвы.|0–30 sm qatlamda organik uglerod juda kam (2 g/kg dan past). Sugʻorishning oʻzi tuproq unumdorligini oshirmaydi.
+SoilGrids estimate for 0–30 cm.|Оценка SoilGrids для слоя 0–30 см.|0–30 sm qatlam uchun SoilGrids bahosi.
+Total nitrogen in 0–30 cm. Available nitrogen requires a soil test.|Общий азот в слое 0–30 см. Для определения доступного азота нужен анализ почвы.|0–30 sm qatlamdagi umumiy azot. Oʻsimlik oʻzlashtira oladigan azot uchun tuproq tahlili kerak.
+nutrient indicator|показатель плодородия|unumdorlik ko‘rsatkichi
+Land cover limits current cultivation|Покров ограничивает использование участка под посевы|Yer qoplami ekin ekishni cheklaydi
+Mapped bare or sparse land limits current cultivation even with irrigation.|Участок отмечен как голая поверхность или редкая растительность. Полив сам по себе не снимает это ограничение.|Xaritada ochiq yoki siyrak oʻsimlikli yer. Sugʻorishning oʻzi bu cheklovni bartaraf etmaydi.
+Mapped land cover limits current cultivation even with irrigation.|Покров участка ограничивает посевы даже при поливе.|Yer qoplami sugʻorishda ham ekin ekishni cheklaydi.
 Check your plan|Проверьте параметры|Parametrlarni tekshiring
 Save field|Сохранить поле|Dalani saqlash
 Field name|Название поля|Dala nomi

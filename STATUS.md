@@ -2,6 +2,18 @@
 
 Updated 2026-12-30 · Historical screening prototype · Independent field validation remains open
 
+## Land cover and fertility · 2026-12-30
+
+- Apply the historical WorldCover bare/sparse class to fields fully covered
+  by it in the bundled overview. The ranking and combined map share this
+  restriction in baseline and irrigation scenarios.
+- Report organic carbon and total nitrogen for 0–30 cm with full coverage.
+  Flag very low organic carbon and show available NPK as a data gap.
+- Keep legacy SoilGrids snapshots readable. New downloads request total nitrogen.
+- Verified a Kyzylkum polygon with live soil and weather inputs. Its water
+  factor reached 100 and the baseline land-cover restriction held the crop
+  score at zero. The planner passed five Chrome viewport and theme combinations.
+
 ## Automatic GIS salinity · 2026-12-30
 
 - Bundle the Wang et al. 2024 topsoil ECe raster clipped to the planner area.

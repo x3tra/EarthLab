@@ -141,7 +141,7 @@ def test_combined_map_matches_climate_screen_and_distinguishes_unknown_water():
     irrigated = CLIENT.get(url, params={**params, "irrigation_m3_ha": 4000}).json()
 
     assert unknown["irrigation_m3_ha"] is None
-    assert unknown["factors"] == {"Temperature": 63.5, "Soil salinity": 100}
+    assert unknown["factors"] == {"Temperature": 63.5, "Soil salinity": 100, "Land cover": 100}
     assert unknown["salinity_evidence"]["input"] == "gis"
     assert unknown["water_gap_mm"] == [391.0, 391.0]
     assert rain_only["factors"]["Water"] == 14.5
@@ -222,3 +222,24 @@ def test_combined_map_scenario_accepts_multiple_compatible_factors():
     assert result["factors"]["Temperature"] == 66
     assert result["scenario"]["change"]["min"] == 6
     assert CLIENT.get(url, params=params).status_code == 422
+
+
+def test_combined_map_keeps_mapped_bare_field_at_zero_with_adequate_water(monkeypatch):
+    from earthlab import prototype
+
+    original = prototype.map_record
+
+    def bare_record(key):
+        record, folder = original(key)
+        return {**record, "land_cover": "Bare/sparse vegetation"}, folder
+
+    monkeypatch.setattr(prototype, "map_record", bare_record)
+    url = "/field-map/pilot/layer"
+    params = {"layer": "Barley", "mode": "combined", "irrigation_m3_ha": 0,
+              "scenario_factor": "irrigation", "scenario_value": 10000}
+    response = CLIENT.get(url, params=params)
+    assert response.status_code == 200
+    result = response.json()
+    assert result["factors"]["Water"] == 100
+    assert result["factors"]["Land cover"] == result["max"] == 0
+    assert result["scenario"]["baseline"]["max"] == 0

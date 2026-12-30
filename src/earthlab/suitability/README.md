@@ -28,7 +28,8 @@ records. These observations have no locally validated crop suitability weights.
 ## Environmental factor inventory
 
 The JSON `factor_context` array reports the full analysis surface:
-soil pH, texture, salinity, NPK, air temperature, precipitation, soil moisture,
+soil pH, texture, salinity, organic carbon, total nitrogen, available NPK,
+air temperature, precipitation, soil moisture,
 irrigation availability, solar radiation, elevation, slope, NDVI, EVI, SAVI,
 NDMI, LST, actual evapotranspiration and land cover. Every entry names direct,
 indirect or availability influence and whether the observation is available.
@@ -51,9 +52,21 @@ when valid pixels cover the entire field within a 0.000001 area-fraction
 tolerance. It uses the modelled 0–30 cm value as a proxy for root-zone ECe.
 The estimate has a nominal 1 km resolution and its year is independent of
 the planner season. The JSON distinguishes GIS, laboratory and scenario
-inputs. A known
-non-cropland class is a current-land-use mask, not an agronomic penalty.
-Unknown labels do not score.
+inputs.
+
+The planner applies a current-land-use screen with the [bundled ESA WorldCover
+overview](../../../data/land_cover/README.md). An entirely bare or sparse field
+receives a zero land-cover factor even with sufficient irrigation. The same
+factor applies to the combined map. The report exports GIS class coverage.
+An explicit land-cover record takes precedence. The rating describes screening
+of land in its mapped condition. Land development requires a separate assessment.
+
+The `soil_fertility` object records SoilGrids organic carbon and total
+nitrogen in g/kg over 0–30 cm. The thickness-weighted means require full
+valid coverage at 0–5, 5–15 and 15–30 cm. FAO GAEZ marks organic carbon below
+2 g/kg (0.2%) as very poor. These mapped indicators describe nutrient context
+without estimating plant-available N, P or K. Existing snapshots can supply
+organic carbon. New soil downloads also request total nitrogen, when available.
 
 The combined map accepts the same salinity inputs as query parameters.
 It uses the field-level salinity fit as a ceiling on the cell scores.

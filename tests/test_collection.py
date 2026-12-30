@@ -35,7 +35,8 @@ def test_remote_collection_and_retry(cache, monkeypatch):
         if url.startswith(collection.SOIL):
             query = parse_qs(urlsplit(url).query)
             assert query["SUBSET"][0].startswith("Long(60.796000,")
-            return (PILOT / "snapshot" / (query["COVERAGEID"][0] + ".tif")).read_bytes()
+            layer = query["COVERAGEID"][0].replace("nitrogen_", "soc_")
+            return (PILOT / "snapshot" / (layer + ".tif")).read_bytes()
         if fail_weather:
             raise requests.Timeout
         return json.dumps(json.loads((PROJECT / "pilot/urgench-example.json").read_text())["weather"]["data"]).encode()
@@ -61,7 +62,7 @@ def test_remote_collection_and_retry(cache, monkeypatch):
     assert salinity["ece_ds_m"] > 0
     assert first["snapshot"]["salinity_gis"] == salinity
     assert (folder / "soil-inputs/manifest.json").is_file()
-    assert len(json.loads((folder / "soil.json").read_text())["layers"]) == 20
+    assert len(json.loads((folder / "soil.json").read_text())["layers"]) == 23
     assert not (folder / "weather.json").exists()
     fail_weather = False
     second = client.post("/field-data", json=plan).json()
@@ -70,7 +71,10 @@ def test_remote_collection_and_retry(cache, monkeypatch):
     assert report["salinity_gis"] == salinity
     assert report["collection"] == {k: v for k, v in second.items() if k != "snapshot"}
     assert report["weather"]["valid_days"]["precipitation_sum_era5"] == 365
-    assert len(report["soil"]["layers"]) == 20
+    assert len(report["soil"]["layers"]) == 23
+    nitrogen = next(v for v in report["soil"]["layers"] if v["property"] == "nitrogen")
+    assert nitrogen["unit"] == "g/kg total nitrogen"
+    assert nitrogen["raw_divisor"] == 100
     assert "Wheat" in report["gaez"]["layers"]
     assert report["vegetation"]["complete"]
     assert report["surface"]["complete"] and report["sentinel2"]["complete"]
@@ -78,10 +82,10 @@ def test_remote_collection_and_retry(cache, monkeypatch):
         f"2025-{i:02d}" for i in range(1, 10)
     ]
     assert "weather" not in second["issues"]
-    assert len(calls) == 22
+    assert len(calls) == 25
     assert json.loads((folder / "weather.json").read_text())["complete"]
     assert client.post("/field-data", json=plan).json() == second
-    assert len(calls) == 22
+    assert len(calls) == 25
 
 
 @pytest.mark.parametrize("location", ["../outside", "/tmp", "linked"])

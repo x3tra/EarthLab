@@ -134,3 +134,14 @@ technical details retain their original text.
 The planner and crop prices show the installed EarthLab release and the short
 Git revision in their shared header. The `-dirty` suffix indicates local changes.
 When Git metadata is unavailable, the header shows the release alone.
+
+### Land cover and fertility
+
+The analysis lists mapped organic carbon and total nitrogen for 0–30 cm
+under **All suitability factors**. Very low organic carbon is flagged.
+Available N, P and K require field soil tests.
+
+A field wholly mapped as bare or sparse by the coarse 2021 WorldCover
+overview receives 0 in the current cultivation screen. This restriction
+appears in both **Analyze field** and the combined crop map. The irrigation
+slider can fill the water gap while the land-use factor still limits the score.

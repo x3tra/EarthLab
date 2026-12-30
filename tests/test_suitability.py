@@ -216,7 +216,7 @@ def test_weather_coverage_and_hash(pilot):
 def test_custom_boundary_and_season_isolation(monkeypatch, tmp_path, pilot):
     monkeypatch.setattr(prototype, "cache_root", lambda: tmp_path)
     plan = client.get("/demo").json() | {
-        "points": [[60, 41], [60.003, 41], [60, 41.002]],
+        "points": [[60.8001, 41.5601], [60.801, 41.5601], [60.8001, 41.561]],
         "selected_crops": ["Onion"],
     }
 
@@ -602,3 +602,41 @@ def test_unrecognized_land_cover_is_not_a_zero_score(pilot):
     assert "Land cover" not in row["factors"]
     assert row["direct_factor_evidence"]["Land cover"]["recognized"] is False
     assert row["score"] == 60
+
+
+def test_worldcover_desert_cannot_rank_high_after_irrigation(pilot):
+    from shapely.geometry import box, mapping
+
+    pilot.pop("land_cover")
+    pilot["boundary"] = mapping(box(63.5, 42, 63.501, 42.001))
+    from earthlab.suitability.scenario import IrrigationScenario
+
+    scenario = IrrigationScenario(factor="irrigation", value=10000)
+    screened = analyze(pilot, ["Barley"], 0, scenario)
+    row = screened["scenario"]["crops"][0]
+    assert screened["land_cover_gis"]["bare_fraction"] == pytest.approx(1)
+    assert row["factors"]["Water"] == 100
+    assert screened["crops"][0]["score"] == row["score"] == 0
+    assert row["limiting"] == ["Land cover"]
+    assert row["status"] == "Land cover limits current cultivation"
+
+
+def test_topsoil_indicators_respect_thickness_and_coverage(pilot):
+    layers = pilot["soil"]["layers"]
+    for layer in list(layers):
+        if layer["property"] == "soc":
+            layer["mean"] = 1
+            layers.append({**layer, "property": "nitrogen", "unit": "g/kg total nitrogen",
+                           "mean": {"0-5": 2, "5-15": 1, "15-30": 0.4, "30-60": 0}[layer["depth_cm"]]})
+    result = analyze(pilot, ["Barley"], 10000)
+    assert result["soil_fertility"] == {
+        "depth_cm": [0, 30], "organic_carbon_g_kg": 1,
+        "very_low_organic_carbon": True, "total_nitrogen_g_kg": 0.867,
+    }
+    context = {item["key"]: item for item in result["factor_context"]}
+    assert context["NPK"]["status"] == "Missing"
+    assert context["Total nitrogen"]["status"] == "Estimated"
+    assert "Very low organic carbon" in context["Soil organic carbon"]["note"]
+    assert result["crops"][0]["score"] > 0
+    next(layer for layer in layers if layer["property"] == "nitrogen")["valid_field_fraction"] = 0.5
+    assert analyze(pilot, ["Barley"])["soil_fertility"]["total_nitrogen_g_kg"] is None

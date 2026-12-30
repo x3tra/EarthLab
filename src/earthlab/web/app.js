@@ -659,7 +659,10 @@ async function refreshFieldMap({keepLayer = false} = {}) {
       const salt = saltFit == null ? 'Soil salinity not scored.' :
         `Soil salinity fit ${saltFit}/100 (ECe ${evidence.field_ec_e} dS/m).` +
         (evidence.input === 'gis' ? ' GIS estimate · 2024 · 0–30 cm · 1 km.' : '')
-      basis = `Combined historical score. Temperature fit ${data.factors.Temperature}/100. ${water} ${salt} Soil pH varies by mapped cell. Other factors apply across the field.`
+      const cover = data.factors['Land cover'] === 0
+        ? ' Mapped land cover limits current cultivation even with irrigation.'
+        : ''
+      basis = `Combined historical score. Temperature fit ${data.factors.Temperature}/100. ${water} ${salt}${cover} Soil pH varies by mapped cell. Other factors apply across the field.`
     }
     const range = data.image ? ` Field values ${data.min} to ${data.max}. ${fmt(Math.round(data.coverage * 100))}% coverage.` : ' No usable pixels inside the field.'
     const baseline = data.scenario?.baseline
@@ -1511,6 +1514,9 @@ function renderAnalysis(report, input) {
   const top = report.crops[0]?.score
   $('basis').textContent = top == null ? 'Download field data or choose a completed season. Missing observations are listed below.' :
     report.basis + (report.irrigation_m3_ha == null ? '' : ' · ' + fmt(report.irrigation_m3_ha) + ' m³/ha') + '. The lowest factor sets the index. This is a historical comparison, not a forecast. Only scored crops are compared.'
+  if (report.land_cover_gis?.class === 'Bare/sparse vegetation') {
+    $('basis').append(' Mapped bare or sparse land limits current cultivation even with irrigation.')
+  }
   $('profile').textContent = 'SoilGrids pH in water · ' + (Object.entries(report.ph_by_depth_cm).map(([depth, value]) => depth + ' cm: ' + value.toFixed(2)).join(' · ') || 'Unavailable')
   const hasLabEce = input.salinity != null && input.salinity_method === 'saturated_paste_extract'
   showGisSalinity($('salinitySummary'), hasLabEce ? null : report.salinity_gis)

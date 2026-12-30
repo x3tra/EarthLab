@@ -8,9 +8,11 @@ from math import isfinite
 from pathlib import Path
 from statistics import fmean
 
+from earthlab import land_cover as cover
 from earthlab.soil import DEPTHS
 from earthlab.suitability import salinity as salt
 from earthlab.suitability.demand import CURVES, crop_demand, radiation_days
+from earthlab.suitability.fertility import FAO_SOURCE, SOILGRIDS_SOURCE, indicators
 from earthlab.suitability.qualities import FRAMEWORK, crop_quality_audit
 from earthlab.suitability.scenario import scenario_adjustments
 from earthlab.weather import RAIN, TEMPERATURE, summarize_weather
@@ -197,7 +199,7 @@ def evaluate(
         missing.insert(0, "Full SoilGrids pH coverage at all four depths")
     factors.update(climate)
     direct_factors, evidence = direct_field_factors(
-        crop, report or {}, ph, adjustments
+        crop, report or {}, adjustments
     )
     factors.update(direct_factors)
     score = None if missing else round(100 * min(factors.values()), 1)
@@ -208,6 +210,8 @@ def evaluate(
     )
     if missing:
         status = "Insufficient field data"
+    elif factors.get("Land cover") == 0:
+        status = "Land cover limits current cultivation"
     elif min(factors.values()) == 0:
         status = "Outside screening range"
     elif water is not None and details["gap_mm"][0] > 0:
@@ -229,6 +233,9 @@ def evaluate(
         "direct_factor_evidence": evidence,
         "sources": {
             "FAO land qualities Table 1A": FRAMEWORK,
+            "FAO soil organic carbon": FAO_SOURCE,
+            "ISRIC SoilGrids": SOILGRIDS_SOURCE,
+            "ESA WorldCover": cover.URL,
             "FAO salt tolerance A1.1": salt.SOURCE,
             "FAO EcoCrop": ECO + str(rule["id"]),
             **({"FAO Table 5": WATER} if rule["water"] else {}),
@@ -342,18 +349,18 @@ def crop_profile(crop):
     return json.loads(path.read_text())
 
 
-def direct_field_factors(crop, report, profile, adjustments=None):
+def direct_field_factors(crop, report, adjustments=None):
     """Add available crop-specific factors to the index when reviewed thresholds exist."""
     values = {}
     evidence = {}
     adjustments = adjustments or {}
     texture = soil_texture(report)
-    crop_texture = (
-        (crop_profile(crop).get("requirements") or {})
-        .get("soil", {})
-        .get("texture", [])
-    )
     if texture:
+        crop_texture = (
+            (crop_profile(crop).get("requirements") or {})
+            .get("soil", {})
+            .get("texture", [])
+        )
         field_texture = texture["class"]
         if crop_texture and "texture" in adjustments:
             values["Soil texture"] = adjustments["texture"] / 100
@@ -370,7 +377,8 @@ def direct_field_factors(crop, report, profile, adjustments=None):
     if factor is not None:
         values["Soil salinity"] = factor
 
-    land_cover = report.get("land_cover")
+    cover_gis = report.get("land_cover_gis") or {}
+    land_cover = report.get("land_cover") or cover_gis.get("class")
     if "land_cover" in adjustments:
         land_cover = "Cropland" if adjustments["land_cover"] >= 0.5 else "Non-cropland"
     if land_cover:
@@ -387,6 +395,8 @@ def direct_field_factors(crop, report, profile, adjustments=None):
         elif label in non_cropland:
             values["Land cover"] = 0.0
         evidence["Land cover"] = {"field": land_cover, "recognized": label == "cropland" or label in non_cropland}
+    if cover_gis:
+        evidence.setdefault("Land cover", {})["gis"] = cover_gis
     return values, evidence
 
 
@@ -463,6 +473,16 @@ def environmental_context(report, weather, profile, water, irrigation_assumed=Fa
     else:
         add("Soil salinity", "direct", "Estimated", salinity, "dS/m",
             report["salinity_gis"]["source"], "Topsoil GIS proxy for root-zone ECe.")
+    fertility = indicators(report)
+    carbon = fertility["organic_carbon_g_kg"]
+    nitrogen = fertility["total_nitrogen_g_kg"]
+    add("Soil organic carbon", "nutrient indicator", "Estimated" if carbon is not None else "Missing",
+        carbon, "g/kg", "ISRIC SoilGrids",
+        "Very low organic carbon (below 2 g/kg in 0–30 cm). Irrigation alone does not address soil fertility."
+        if fertility["very_low_organic_carbon"] else "SoilGrids estimate for 0–30 cm.")
+    add("Total nitrogen", "nutrient indicator", "Estimated" if nitrogen is not None else "Missing",
+        nitrogen, "g/kg", "ISRIC SoilGrids",
+        "Total nitrogen in 0–30 cm. Available nitrogen requires a soil test.")
     add("NPK", "direct", "Missing", None, None, None,
         "Available soil N, P and K measurements are not collected as comparable field evidence.")
     add("Air temperature", "direct", "Available" if seasonal.get("mean_temperature_c") is not None else "Missing",
@@ -512,13 +532,17 @@ def environmental_context(report, weather, profile, water, irrigation_assumed=Fa
         "MOD11A2 Land Surface Temperature is not collected.")
     add("Actual evapotranspiration", "indirect", "Missing", None, "mm", None,
         "Reference and estimated crop demand are used for water; MOD16 actual ET is not collected.")
-    land_cover = report.get("land_cover")
-    if land_cover is None:
-        gaez = report.get("gaez") or {}
-        land_cover = gaez.get("land_cover")
-    add("Land cover", "availability restriction", "Available" if land_cover else "Missing",
-        land_cover, None, "ESA WorldCover" if land_cover else None,
-        "A cropland class is contextual and does not prove current field use.")
+    cover_gis = report.get("land_cover_gis") or {}
+    land_cover = report.get("land_cover") or cover_gis.get("class")
+    cover_note = "Mapped current-use restriction. Irrigation changes water supply only."
+    cover_status = "Estimated" if land_cover else "Missing"
+    if cover_gis.get("valid_field_fraction", 0) > 0:
+        if not land_cover:
+            cover_status = "Context"
+        bare_share = 100 * cover_gis["bare_fraction"]
+        cover_note += f" Mapped bare or sparse cover: {bare_share:.1f}% of the field."
+    add("Land cover", "availability restriction", cover_status, land_cover,
+        None, cover.SOURCE if cover_gis else "ESA WorldCover", cover_note)
     crop_dependent = {
         "Soil pH",
         "Soil salinity",
@@ -584,6 +608,8 @@ def analyze(report, crops, water=None, scenario=None, *, rain_only=False):
         raise ValueError("Expected October through June or September.")
     if not crops or len(set(crops)) != len(crops):
         raise ValueError("Select distinct crops.")
+    if not report.get("land_cover") and report.get("land_cover_gis") is None:
+        report = {**report, "land_cover_gis": cover.summarize(report.get("boundary"))}
     profile = soil_profile(report.get("soil"))
     weather = weather_data(report, year)
     if any(gaps(RULES.get(name, {})) for name in crops):
@@ -698,6 +724,8 @@ def analyze(report, crops, water=None, scenario=None, *, rain_only=False):
         "irrigation_m3_ha": water,
         "crops": rows,
         "salinity_gis": report.get("salinity_gis"),
+        "land_cover_gis": report.get("land_cover_gis"),
+        "soil_fertility": indicators(report),
         "factor_context": environmental_context(
             report, weather, profile, water, assumed_rain_only
         ),

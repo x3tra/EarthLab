@@ -379,3 +379,23 @@ than the field, and the selected weather season does not change the raster
 year. This component cannot resolve within-field variation below the native
 grid or represent deeper soil salinity by itself.
 [Raster and attribution](data/salinity/README.md)
+
+## M4 · Land cover and fertility
+
+The current-land-use restriction uses class 60 (bare or sparse vegetation)
+from ESA WorldCover 2021 v200 where it covers the entire field in the bundled
+overview. A zero indicates a mapped restriction on current cultivation.
+The class can include dunes, bare rock and exposed soil. It cannot resolve
+recent conversion or isolated fields below the overview resolution. Irrigation
+scenarios change only the supply term. They do not model site preparation,
+soil amendment, drainage or conveyance infrastructure.
+[ESA WorldCover 2021 v200](https://doi.org/10.5281/zenodo.7254221)
+
+The field report displays thickness-weighted means of 0–5, 5–15 and 15–30 cm
+SoilGrids predictions for organic carbon and total nitrogen. Carbon below
+2 g/kg (0.2%) is flagged using the very-poor organic carbon description in
+GAEZ 2009, section 6.3. The threshold flags a soil property. Crop response and
+fertilizer rates depend on locally comparable measurements of available
+nutrients, crop demand and management. Both mapped indicators are diagnostic.
+[FAO GAEZ model documentation](https://www.fao.org/fileadmin/user_upload/gaez/docs/GAEZ_Model_Documentation.pdf)
+· [ISRIC SoilGrids layer units](https://dev-docs.isric.containers.wur.nl/globaldata/soilgrids/SoilGrids_faqs_01.html)

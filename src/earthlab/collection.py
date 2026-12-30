@@ -19,7 +19,7 @@ from shapely.geometry import shape
 
 from earthlab import salinity_gis, sentinel
 from earthlab.indicators import regional_classes, vegetation
-from earthlab.soil import DEPTHS, LAYERS, soil_summary
+from earthlab.soil import DEPTHS, LAYERS, TOPSOIL_DEPTHS, soil_summary
 from earthlab.weather import summarize_weather
 
 LOCKS = [Lock() for _ in range(32)]
@@ -84,8 +84,8 @@ def acquire_soil(field, folder):
     with TemporaryDirectory(dir=folder) as temp:
         stage = Path(temp)
         manifest = {"urls": {}, "sha256": {}}
-        for prop in LAYERS:
-            for depth in DEPTHS:
+        for prop in (*LAYERS, "nitrogen"):
+            for depth in TOPSOIL_DEPTHS if prop == "nitrogen" else DEPTHS:
                 layer = f"{prop}_{depth}cm_mean"
                 name = layer + ".tif"
                 crs = "http://www.opengis.net/def/crs/EPSG/0/4326"
@@ -108,7 +108,12 @@ def acquire_soil(field, folder):
                     doseq=True,
                 )
                 url = f"{SOIL}?{query}"
-                data = download(url)
+                try:
+                    data = download(url)
+                except requests.RequestException:
+                    if prop != "nitrogen":
+                        raise
+                    continue
                 (stage / name).write_bytes(data)
                 manifest["urls"][name] = url
                 manifest["sha256"][name] = hashlib.sha256(data).hexdigest()
@@ -360,7 +365,8 @@ def _collect(record, root, checkpoint):
         soil_path = folder / "soil.json"
         if soil_path.exists():
             layers = json.loads(soil_path.read_text())["layers"]
-            if any(layer["valid_field_fraction"] < 0.999999 for layer in layers):
+            if any(layer["valid_field_fraction"] < 0.999999
+                   for layer in layers if layer["property"] in LAYERS):
                 errors["soil"] = "Some soil layers have incomplete field coverage."
         status = {
             "field_id": key,
