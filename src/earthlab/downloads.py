@@ -14,13 +14,21 @@ from threading import Condition, Thread
 
 from shapely.geometry import mapping, shape
 
-from earthlab.collection import archive_ready_on, collect, field_key, write_json
+from earthlab.collection import (
+    archive_ready_on,
+    collect,
+    field_key,
+    field_lock,
+    save_salinity,
+    write_json,
+)
 from earthlab.prices import (
     PRICE_SNAPSHOT,
     REFERENCE_TABLE,
     price_rows,
     reference_economics,
 )
+from earthlab.salinity_gis import FILENAME as SALINITY_FILE
 
 
 class Cancelled(Exception):
@@ -94,6 +102,9 @@ def start(root, key, record, name=None):
         if previous and previous.state in {"running", "pausing", "paused", "deleting"}:
             return previous
         if state_for(root, key) == "collected":
+            if not (folder / SALINITY_FILE).is_file():
+                with field_lock(folder, key):
+                    save_salinity(folder, record)
             return previous or Job(state="collected")
         job = Job()
         JOBS[root, key] = job

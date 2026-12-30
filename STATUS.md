@@ -1,6 +1,24 @@
 # EarthLab roadmap
 
-Updated 2026-12-25 · Historical screening prototype · Independent field validation remains open
+Updated 2026-12-30 · Historical screening prototype · Independent field validation remains open
+
+## Automatic GIS salinity · 2026-12-30
+
+- Bundle the Wang et al. 2024 topsoil ECe raster clipped to the planner area.
+- Show the estimate when a field is selected. Use the area-weighted estimate
+  in analysis and on the combined map when laboratory ECe is unavailable.
+- Export the raster year, depth, resolution, source and field coverage.
+- Save salinity during field downloads and let completed legacy collections add
+  it without re-fetching existing data.
+
+## Soil salinity in crop suitability · 2026-12-30
+
+- Expose optional root-zone ECe and the laboratory method in Planting inputs.
+- Use the same FAO crop response in the field analysis and the combined
+  suitability map. The map applies one field-level salinity factor to all
+  cells and supports absolute ECe in What if.
+- Keep the salinity factor unavailable for unknown methods and crops without
+  supported ECe parameters.
 
 ## Field download reliability · 2026-12-25
 

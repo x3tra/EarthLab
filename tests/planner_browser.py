@@ -138,9 +138,14 @@ def exercise_all_season_downloads(page, width, collection_requests, download_ite
     expect(loc("#stats")).to_contain_text("26 °C")
     page.select_option("#season", "2025")
     expect(loc("#stats")).to_contain_text("25 °C")
+    expect(loc("#gisSalinity")).to_contain_text("3.1 dS/m")
     expect(loc("#collect")).to_be_disabled()
     page.click("#downloads")
     expect(page.locator("#content")).to_contain_text("South field")
+    downloaded_season = page.locator(".download-season").filter(has_text="2025-10-01")
+    downloaded_season.get_by_text("View downloaded data").click()
+    salinity_file = downloaded_season.get_by_role("link", name="salinity.json", exact=False)
+    expect(salinity_file).to_have_attribute("href", "/downloads/browser-2025/file?name=salinity.json")
     page.keyboard.press("Escape")
     page.fill("#water", "4200")
     page.click("#selection > summary")
@@ -205,7 +210,8 @@ def exercise(page, width):
             download_items[:] = [
                 {"name": route.request.post_data_json["name"], "field_id": f"browser-{year}",
                  "field_group": "browser-field",
-                 "state": "running", "season": f"{year}-10-01", "issues": {}, "files": []}
+                 "state": "running", "season": f"{year}-10-01", "issues": {},
+                 "files": [{"name": "salinity.json", "bytes": 210}]}
                 for year in ("2024", "2025", "2026")
             ]
             route.fulfill(json=season_status())
@@ -248,7 +254,10 @@ def exercise(page, width):
     page.route("**/downloads", downloads_route)
     page.route("**/downloads/field/browser-*/*", control_route)
     page.route("**/downloads/browser-*/snapshot", lambda route: route.fulfill(
-        json={"temp": int(route.request.url.split("/")[-2][-4:]) - 2000}
+        json={
+            "temp": int(route.request.url.split("/")[-2][-4:]) - 2000,
+            "salinity_gis": {"ece_ds_m": 3.1, "year": 2024, "depth_cm": [0, 30], "resolution_m": 1000},
+        }
     ))
     page.route(
         "**/downloads/browser-test/file?*",
@@ -337,6 +346,16 @@ def exercise(page, width):
     )
     page.select_option("#fieldMapLayer", "Barley · combined")
     expect(loc("#fieldMapStatus")).to_contain_text("Irrigation unknown")
+    expect(loc("#salt")).to_be_visible()
+    expect(loc("#gisSalinity")).to_contain_text("GIS estimate")
+    loc("#unknown").uncheck()
+    loc("#salt").fill("20")
+    loc("#saltMethod").select_option("saturated_paste_extract")
+    expect(loc("#fieldMapStatus")).to_contain_text("Soil salinity fit 40/100")
+    loc("#unknown").press("Space")
+    expect(loc("#unknown")).to_be_checked()
+    expect(loc("#fieldMapStatus")).to_contain_text("Soil salinity fit 100/100")
+    expect(loc("#fieldMapStatus")).to_contain_text("GIS estimate")
     page.fill("#water", "0")
     page.locator("#water").press("Tab")
     expect(loc("#fieldMapStatus")).to_contain_text("Water fit 14.5/100")
@@ -442,6 +461,7 @@ def exercise(page, width):
     page.click("#selection > summary")
     page.click("#submit")
     expect(loc("#basis")).to_contain_text("Rain-only scenario")
+    expect(loc("#salinitySummary")).to_contain_text("GIS estimate")
     expect(loc(".match h2")).to_have_text(["Barley", "Wheat", "Potato", "Onion"])
     page.click("#revise")
     loc("#rainOnlyRank").uncheck()
@@ -479,7 +499,8 @@ def exercise(page, width):
     expect(barley.locator(".factors b").first).to_have_text("60 → 100")
     expect(barley.get_by_role("meter", name="Soil pH")).to_have_attribute("value", "100")
     expect(barley.locator(".crop-condition")).to_contain_text("Limiting factor: Temperature")
-    expect(loc("#best")).to_contain_text("Highest scenario fit")
+    # The comparison heading retains the same label while ranking scenario scores.
+    expect(loc("#best")).to_have_text("Highest model fit: Onion")
     entry.fill("4.07")
     expect(ph_slider).to_have_attribute("max", "5")
     expect(ph_slider).to_have_value("4.07")
@@ -515,6 +536,14 @@ def exercise(page, width):
         page.click("#exportAnalysis")
     assert download.value.suggested_filename == "earthlab-suitability.json"
     page.click("#revise")
+    loc("#unknown").uncheck()
+    loc("#salt").fill("20")
+    loc("#saltMethod").select_option("saturated_paste_extract")
+    page.click("#submit")
+    expect(barley.locator(".crop-score-current")).to_have_text("40 / 100")
+    expect(barley.locator(".crop-condition")).to_contain_text("Limiting factor: Soil salinity")
+    expect(loc("#salinitySummary")).to_be_hidden()
+    page.click("#revise")
     page.fill("#water", "4500")
     page.click(".extra summary")
     page.fill("#budget", "150000000")
@@ -543,7 +572,7 @@ def exercise(page, width):
     page.click("#back")
     exercise_all_season_downloads(page, width, collection_requests, download_items)
     page.click("#submit")
-    expect(loc("#best")).to_contain_text("Insufficient field data")
+    expect(loc("#best")).to_have_text("Insufficient data for this comparison")
     expect(loc("#ranking")).not_to_contain_text("Wheat")
     expect(page.get_by_role("heading", name="Cotton", exact=True)).to_be_visible()
     expect(loc(".match")).to_have_count(16)

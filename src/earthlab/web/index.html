@@ -13,9 +13,9 @@
     <link rel="stylesheet" href="/static/style.css?v=crop-comparison-2" />
     <script defer src="/static/leaflet.js"></script>
     <script defer src="/static/crop-comparison.js?v=1"></script>
-    <script defer src="/static/app.js?v=crop-comparison-1"></script>
+    <script defer src="/static/app.js?v=soil-salinity-download-1"></script>
   <script src="/static/preferences.js"></script>
-<script defer src="/static/localization.js?v=crop-comparison-1"></script>
+<script defer src="/static/localization.js?v=soil-salinity-gis-1"></script>
 </head>
   <body>
 <script src="/static/header.js?v=header-preferences-2"></script>
@@ -127,19 +127,9 @@
               ></label
             >
             <label><input type="checkbox" id="rainOnlyRank" checked /> Rank a rain-only scenario when irrigation is unknown</label>
-            <details class="extra"><summary>Optional records &amp; sample economics</summary>
-            <p>Budget and salinity are saved for reference. They do not affect screening.</p>
-            <label
-              >Cash budget<span class="control"
-                ><i data-i="wallet"></i
-                ><input id="budget" inputmode="numeric" /><span
-                  >UZS</span
-                ></span
-              ></label
-            >
             <div>
               <div class="row">
-                <label for="salt">Soil salinity (ECe)</label
+                <label for="salt">Laboratory salinity (ECe)</label
                 ><button
                   id="info"
                   type="button"
@@ -147,7 +137,7 @@
                 >
                   <i data-i="info"></i></button
                 ><label class="unknown"
-                  ><input id="unknown" type="checkbox" />Unknown</label
+                  ><input id="unknown" type="checkbox" />No lab result</label
                 >
               </div>
               <span class="control"
@@ -159,6 +149,7 @@
                   min="0"
                   max="100"
                   inputmode="decimal"
+                  aria-describedby="saltHelp"
                 /><span>dS/m</span></span
               >
             </div>
@@ -168,7 +159,17 @@
                 <option value="saturated_paste_extract">Saturated paste extract (ECe)</option>
               </select></span>
             </label>
-            <button id="sampleDemo" class="outline" type="button">Fictional economics demo</button>
+            <small id="saltHelp">The GIS estimate is used unless a verified laboratory result is entered.</small>
+            <small id="gisSalinity" hidden></small>
+            <details class="extra">
+              <summary>Sample economics</summary>
+              <label>Cash budget
+                <span class="control">
+                  <i data-i="wallet"></i>
+                  <input id="budget" inputmode="numeric" /><span>UZS</span>
+                </span>
+              </label>
+              <button id="sampleDemo" class="outline" type="button">Fictional economics demo</button>
             </details>
             <button id="downloadReport" class="outline" type="button" disabled>Download field report</button>
             <details id="selection"><summary>Available crops <span id="count"></span></summary>
@@ -197,7 +198,7 @@
         <div class="intro"><div><h1>Crop suitability</h1><p id="fieldSummary"></p></div>
         <button id="exportAnalysis" class="outline">Download analysis</button></div>
         <div class="card evidence">
-          <h2 id="best"></h2><p id="basis"></p><p id="profile"></p>
+          <h2 id="best"></h2><p id="basis"></p><p id="profile"></p><p id="salinitySummary" hidden></p>
           <details id="factorContext"><summary>All suitability factors</summary><div id="factorTable"></div></details>
         </div>
         <div id="analysisWhatIf"></div>

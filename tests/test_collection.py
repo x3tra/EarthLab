@@ -57,6 +57,9 @@ def test_remote_collection_and_retry(cache, monkeypatch):
     first = client.post("/field-data", json=plan).json()
     assert first["status"] == "partial" and "weather" in first["issues"]
     folder = cache / first["field_id"]
+    salinity = json.loads((folder / "salinity.json").read_text())
+    assert salinity["ece_ds_m"] > 0
+    assert first["snapshot"]["salinity_gis"] == salinity
     assert (folder / "soil-inputs/manifest.json").is_file()
     assert len(json.loads((folder / "soil.json").read_text())["layers"]) == 20
     assert not (folder / "weather.json").exists()
@@ -64,6 +67,7 @@ def test_remote_collection_and_retry(cache, monkeypatch):
     second = client.post("/field-data", json=plan).json()
     assert second["field_id"] == first["field_id"]
     report = json.loads((folder / "field-report.json").read_text())
+    assert report["salinity_gis"] == salinity
     assert report["collection"] == {k: v for k, v in second.items() if k != "snapshot"}
     assert report["weather"]["valid_days"]["precipitation_sum_era5"] == 365
     assert len(report["soil"]["layers"]) == 20

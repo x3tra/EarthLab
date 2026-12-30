@@ -44,10 +44,22 @@ different; the ranking must not be interpreted as a certified FAO class.
 Texture is diagnostic; only a user-selected hypothetical texture-fit scenario
 introduces a numerical texture factor. Saturated-paste ECe is scored using
 FAO Annex 1, Table A1.1, only for the supported species. The baseline API
-accepts `salinity` (dS/m) and `salinity_method: "saturated_paste_extract"`;
-without this explicit method the measured-input score is omitted. A known
+accepts `salinity` (dS/m) and `salinity_method: "saturated_paste_extract"`.
+Without a verified laboratory value, the planner API uses the area-weighted
+mean from the [bundled 2024 ECe raster](../../../data/salinity/README.md)
+when valid pixels cover the entire field within a 0.000001 area-fraction
+tolerance. It uses the modelled 0–30 cm value as a proxy for root-zone ECe.
+The estimate has a nominal 1 km resolution and its year is independent of
+the planner season. The JSON distinguishes GIS, laboratory and scenario
+inputs. A known
 non-cropland class is a current-land-use mask, not an agronomic penalty.
 Unknown labels do not score.
+
+The combined map accepts the same salinity inputs as query parameters.
+It uses the field-level salinity fit as a ceiling on the cell scores.
+A `salinity` scenario sets absolute ECe in dS/m in both views. The map
+response includes `salinity_evidence` with the applied ECe or the reason
+the factor was omitted.
 
 ## What-if sensitivity
 

@@ -44,8 +44,15 @@ Irrigation for this crop cycle (optional)|Полив за цикл выращи�
 Unknown|Неизвестно|Nomaʼlum
 Unavailable|Недоступно|Mavjud emas
 Rank a rain-only scenario when irrigation is unknown|Если объём полива неизвестен, сравнить культуры без полива|Sugʻorish hajmi nomaʼlum boʻlsa, ekinlarni sugʻorishsiz taqqoslash
-Optional records & sample economics|Дополнительные параметры и пример расчёта|Qoʻshimcha parametrlar va hisob-kitob namunasi
-Budget and salinity are saved for reference. They do not affect screening.|Бюджет и засолённость сохраняются для справки и не влияют на оценку.|Byudjet va shoʻrlanish maʼlumot uchun saqlanadi va baholashga taʼsir qilmaydi.
+Sample economics|Пример экономического расчёта|Iqtisodiy hisob-kitob namunasi
+Laboratory salinity (ECe)|Лабораторное засоление (ECe)|Laboratoriya shoʻrlanishi (ECe)
+No lab result|Нет анализа|Laboratoriya natijasi yoʻq
+The GIS estimate is used unless a verified laboratory result is entered.|Если лабораторного анализа нет, в расчёт берётся оценка по ГИС.|Tasdiqlangan laboratoriya natijasi kiritilmasa, GIS bahosi qoʻllanadi.
+GIS estimate|Оценка по ГИС|GIS bahosi
+GIS salinity unavailable for this field.|Оценка засолённости по ГИС для этого поля недоступна.|Bu dala uchun shoʻrlanish boʻyicha GIS bahosi mavjud emas.
+The GIS layer estimates topsoil ECe (0–30 cm) for 2024 on a 1 km grid. It provides a field-average screening value.|Слой ГИС даёт оценку ECe верхнего слоя почвы (0–30 см) за 2024 год на сетке 1 км. Для расчёта берётся среднее по полю.|GIS qatlami 2024-yil uchun 1 km panjarada ustki tuproq ECe qiymatini (0–30 sm) baholaydi. Hisobda dala boʻyicha oʻrtacha qiymat olinadi.
+For a laboratory override, enter a root-zone result in dS/m and select Saturated paste extract (ECe).|Чтобы использовать лабораторные данные, введите ECe корневой зоны в дС/м и выберите «Вытяжка из насыщенной пасты (ECe)».|Laboratoriya maʼlumotidan foydalanish uchun ildiz zonasi ECe qiymatini dS/m da kiriting va «Toʻyingan pasta ekstrakti (ECe)»ni tanlang.
+Correct the soil salinity in Planting inputs.|Исправьте значение засолённости в параметрах посева.|Ekish parametrlarida tuproq shoʻrlanishi qiymatini tuzating.
 Cash budget|Доступный бюджет|Mavjud byudjet
 Soil salinity (ECe)|Засолённость почвы (ECe)|Tuproq shoʻrlanishi (ECe)
 About soil salinity|О засолённости почвы|Tuproq shoʻrlanishi haqida

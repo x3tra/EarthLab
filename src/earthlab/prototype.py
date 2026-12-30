@@ -24,6 +24,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError, field_validator
 from shapely.geometry import Polygon, shape
 
+from earthlab import salinity_gis
 from earthlab.collection import collect, field_key
 from earthlab.field_report import area_hectares, field_record
 from earthlab.prices import PRICE_TABLE, price_rows, reference_economics
@@ -36,6 +37,7 @@ from earthlab.suitability import (
     window,
 )
 from earthlab.suitability.demand import radiation_days
+from earthlab.suitability.salinity import response as salinity_response
 from earthlab.suitability.scenario import (
     Scenario,
     ScenarioGroup,
@@ -155,7 +157,6 @@ def regional_market_prices():
     return FileResponse(path, media_type="text/csv", filename=path.name)
 
 
-@app.post("/area")
 def area(field: Boundary):
     polygon = Polygon(field.points)
     hectares = area_hectares(polygon)
@@ -164,6 +165,24 @@ def area(field: Boundary):
     if not 0.01 <= hectares <= 10000:
         raise HTTPException(422, "Choose a field between 0.01 and 10,000 ha.")
     return {"ha": hectares}
+
+
+@app.post("/area")
+def describe_area(field: Boundary):
+    size = area(field)
+    boundary = Polygon(field.points).__geo_interface__
+    return size | {"salinity_gis": gis_salinity(boundary)}
+
+
+def gis_salinity(boundary, folder=None):
+    if folder is not None and not folder.is_symlink():
+        path = folder / salinity_gis.FILENAME
+        try:
+            if not path.is_symlink():
+                return json.loads(path.read_text())
+        except FileNotFoundError:
+            pass
+    return salinity_gis.summarize(boundary, salinity_gis.RASTER)
 
 
 @app.get("/demo")
@@ -185,7 +204,7 @@ def demo():
     }
 
 
-def snapshot(soil, weather, record):
+def snapshot(soil, weather, record, folder=None):
     top = next(
         (
             v["mean"]
@@ -207,6 +226,7 @@ def snapshot(soil, weather, record):
         "ph": round(top, 2) if top is not None else None,
         "temp": round(temperature, 1) if temperature is not None else None,
         "rain": round(rain) if rain is not None else None,
+        "salinity_gis": gis_salinity(record["boundary"], folder),
     }
 
 
@@ -393,6 +413,7 @@ def export_field(plan: ExportPlan):
         selected_crops=plan.selected_crops,
         missing_field_evidence=missing,
         salinity_method=plan.salinity_method if plan.salinity is not None else None,
+        salinity_gis=gis_salinity(boundary, cache_root() / field_key(record_for(plan))),
         schema="earthlab.planner-export.v1",
         budget_uzs=plan.budget,
         salinity_ece_ds_m=plan.salinity,
@@ -468,7 +489,12 @@ def suitability(plan: ScreeningPlan):
             422, "Select at least one crop and include only ready crops."
         )
     record = record_for(plan)
-    salinity = {"salinity_ece_ds_m": plan.salinity, "salinity_method": plan.salinity_method}
+    folder = cache_root() / field_key(record)
+    salinity = {
+        "salinity_ece_ds_m": plan.salinity,
+        "salinity_method": plan.salinity_method,
+        "salinity_gis": gis_salinity(record["boundary"], folder),
+    }
     if plan.pilot_example and EXAMPLE.is_file():
         pilot = json.loads(EXAMPLE.read_text())
         if (
@@ -480,7 +506,6 @@ def suitability(plan: ScreeningPlan):
                 plan.scenario, rain_only=plan.rain_only
             )
             return with_reference_economics(report, plan)
-    folder = cache_root() / field_key(record)
     for source in ("soil", "weather", "vegetation", "surface"):
         record[source] = stored_source(plan, source)
     from earthlab.sentinel import cached_observations
@@ -497,11 +522,13 @@ def suitability(plan: ScreeningPlan):
 @app.post("/field-data")
 def collect_field(plan: CollectionInput):
     record = record_for(plan)
-    status = collect(record, cache_root())
+    root = cache_root()
+    status = collect(record, root)
     weather = stored_source(plan, "weather")
+    folder = root / field_key(record)
     return {
         **status,
-        "snapshot": snapshot(stored_source(plan, "soil"), weather, record),
+        "snapshot": snapshot(stored_source(plan, "soil"), weather, record, folder),
     }
 
 
@@ -555,6 +582,8 @@ def download_status(boundary: Boundary):
             "state": state,
             **downloads.archive_info(record, state),
         }
+        if state == "collected" and not (root / key / salinity_gis.FILENAME).is_file():
+            statuses[season]["needs_salinity"] = True
     return statuses
 
 
@@ -608,7 +637,7 @@ def download_snapshot(key: str):
         def source(name):
             path = folder / f"{name}.json"
             return json.loads(path.read_text()) if path.exists() else None
-        return snapshot(source("soil"), source("weather"), record)
+        return snapshot(source("soil"), source("weather"), record, folder)
     except (ValueError, FileNotFoundError):
         raise HTTPException(404, "Download not found.") from None
 
@@ -703,6 +732,8 @@ def map_layer(
     month: str | None = None,
     mode: Literal["ph", "combined"] = "ph",
     irrigation_m3_ha: Annotated[int | None, Field(ge=0, le=100000)] = None,
+    salinity: Annotated[float | None, Field(ge=0, le=100)] = None,
+    salinity_method: Literal["saturated_paste_extract", "unknown"] | None = None,
     scenario_factor: str | None = None,
     scenario_value: float | None = None,
     scenario_group: Annotated[str | None, Field(max_length=1024)] = None,
@@ -728,7 +759,7 @@ def map_layer(
     adjustments = scenario_adjustments(scenario)
     supported = {layer} if layer in INDEX_NAMES else {"ph"}
     if layer not in INDEX_NAMES and mode == "combined":
-        supported.update(("irrigation", "temperature"))
+        supported.update(("irrigation", "temperature", "salinity"))
     if adjustments.keys() - supported:
         raise HTTPException(
             422, "A What if factor is unavailable for the selected layer."
@@ -781,12 +812,25 @@ def map_layer(
                         "Select its pH layer or collect weather for this season.",
                     )
                 baseline_ceiling = 100 * min(factors.values())
+                salinity_record = {
+                    "salinity_ece_ds_m": salinity,
+                    "salinity_method": salinity_method,
+                    "salinity_gis": gis_salinity(record["boundary"], folder),
+                }
+                baseline_salt, _ = salinity_response(layer, salinity_record, {})
+                if baseline_salt is not None:
+                    baseline_ceiling = min(baseline_ceiling, 100 * baseline_salt)
                 adjusted_water = adjustments.get("irrigation", irrigation_m3_ha)
                 if adjustments.keys() & {"irrigation", "temperature"}:
                     factors, _, details = climate_factors(
                         layer, year, weather, adjusted_water,
                         adjustments.get("temperature", 0), radiation,
                     )
+                adjusted_salt, salt_evidence = salinity_response(
+                    layer, salinity_record, adjustments
+                )
+                if adjusted_salt is not None:
+                    factors["Soil salinity"] = adjusted_salt
                 ceiling = 100 * min(factors.values())
                 metadata = {
                     "factors": {
@@ -795,6 +839,7 @@ def map_layer(
                     "irrigation_m3_ha": adjusted_water,
                     "rain_mm": details["rain_mm"],
                     "water_gap_mm": details["gap_mm"],
+                    "salinity_evidence": salt_evidence,
                 }
             source = soil_fit(soil, layer)
             values, affine, crs = source

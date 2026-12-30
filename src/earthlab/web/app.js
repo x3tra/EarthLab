@@ -30,7 +30,7 @@ $('help').onclick = () =>
 $('info').onclick = () =>
   modal(
     'Soil salinity',
-    '<p>ECe is the electrical conductivity of a saturated soil paste extract at 25 °C. Use a root-zone lab result in dS/m. Soil pH cannot supply this measurement.</p><p>3.5 is a sample value. Choose Unknown to see how missing evidence affects the comparison.</p>',
+    '<p>The GIS layer estimates topsoil ECe (0–30 cm) for 2024 on a 1 km grid. It provides a field-average screening value.</p><p>For a laboratory override, enter a root-zone result in dS/m and select Saturated paste extract (ECe).</p>',
   )
 $('sources').onclick = () =>
   modal(
@@ -602,7 +602,7 @@ async function refreshFieldMap({keepLayer = false} = {}) {
   const needsScene = vegetation && !mapTask.cached_months.includes(month)
   const status = $('fieldMapStatus')
   mapScenario.configure(vegetation ? (needsScene ? [] : [layer]) :
-    combined ? ['ph', 'temperature', 'irrigation'] : layer ? ['ph'] : [])
+    combined ? ['ph', 'temperature', 'irrigation', 'salinity'] : layer ? ['ph'] : [])
   const scenario = mapScenario.active
   if (!keepLayer) clearMapLayer()
   $('fieldMapMonthWrap').hidden = !vegetation
@@ -614,7 +614,7 @@ async function refreshFieldMap({keepLayer = false} = {}) {
     status.textContent = (month ? 'Download imagery for the selected month.' : 'Imagery is unavailable for this season yet.') + soilMessage
     return
   }
-  status.textContent = keepLayer ? 'Updating map…' : 'Loading map layer…'
+  if (!keepLayer) status.textContent = 'Loading map layer…'
   try {
     const params = new URLSearchParams({layer, ...(vegetation ? {month} : {})})
     if (combined) {
@@ -624,6 +624,15 @@ async function refreshFieldMap({keepLayer = false} = {}) {
       }
       params.set('mode', 'combined')
       if ($('water').value) params.set('irrigation_m3_ha', number('water'))
+      if (!$('salt').validity.valid) {
+        status.textContent = 'Correct the soil salinity in Planting inputs.'
+        return
+      }
+      const {salinity, salinity_method} = readSalinity()
+      if (salinity != null) {
+        params.set('salinity', salinity)
+        params.set('salinity_method', salinity_method)
+      }
     }
     if (scenario?.adjustments) {
       params.set('scenario_group', JSON.stringify(scenario))
@@ -643,9 +652,14 @@ async function refreshFieldMap({keepLayer = false} = {}) {
     if (combined) {
       const waterFit = data.factors.Water
       const water = waterFit == null
-        ? `Irrigation unknown. Rain-only gap ${data.water_gap_mm.join('–')} mm.`
+        ? `Irrigation unknown. Rain-only gap ${data.water_gap_mm?.join('–') ?? '—'} mm.`
         : `Water fit ${waterFit}/100 with ${fmt(data.irrigation_m3_ha)} m³/ha irrigation.`
-      basis = `Combined historical score. Temperature fit ${data.factors.Temperature}/100. ${water} Temperature and water apply across the field. Soil pH varies by mapped cell.`
+      const saltFit = data.factors['Soil salinity']
+      const evidence = data.salinity_evidence
+      const salt = saltFit == null ? 'Soil salinity not scored.' :
+        `Soil salinity fit ${saltFit}/100 (ECe ${evidence.field_ec_e} dS/m).` +
+        (evidence.input === 'gis' ? ' GIS estimate · 2024 · 0–30 cm · 1 km.' : '')
+      basis = `Combined historical score. Temperature fit ${data.factors.Temperature}/100. ${water} ${salt} Soil pH varies by mapped cell. Other factors apply across the field.`
     }
     const range = data.image ? ` Field values ${data.min} to ${data.max}. ${fmt(Math.round(data.coverage * 100))}% coverage.` : ' No usable pixels inside the field.'
     const baseline = data.scenario?.baseline
@@ -712,9 +726,13 @@ $('openFieldMap').onclick = async () => {
   }
 }
 $('fieldMapLayer').onchange = $('fieldMapMonth').onchange = refreshFieldMap
-$('water').addEventListener('change', () => {
-  if (mapTask && $('fieldMapLayer').value.endsWith(' · combined')) refreshFieldMap()
-})
+for (const id of ['water', 'salt', 'saltMethod', 'unknown']) {
+  $(id).addEventListener('change', () => {
+    if (mapTask && $('fieldMapLayer').value.endsWith(' · combined')) {
+      refreshFieldMap({keepLayer: true})
+    }
+  })
+}
 $('fieldMapDownload').onclick = async () => {
   const version = ++mapVersion
   const month = $('fieldMapMonth').value
@@ -781,7 +799,7 @@ function askFieldName() {
 $('finish').onclick = async () => {
   const points = corners.slice()
   try {
-    const { ha } = await request('/area', { points })
+    const { ha, salinity_gis } = await request('/area', { points })
     const name = await askFieldName()
     if (!name) return
     load({
@@ -793,16 +811,27 @@ $('finish').onclick = async () => {
       water: null,
       budget: null,
       salinity: null,
+      salinity_gis,
     })
   } catch (e) {
     $('hint').textContent = e.message
   }
 }
 
+function showGisSalinity(element, salinity) {
+  element.hidden = !salinity
+  if (!salinity) return
+  element.textContent = Number.isFinite(salinity.ece_ds_m) ?
+    `GIS estimate · ${salinity.ece_ds_m} dS/m · ${salinity.year} · ${salinity.depth_cm.join('–')} cm · ${salinity.resolution_m / 1000} km` :
+    'GIS salinity unavailable for this field.'
+}
+
 function snapshot() {
   const selected = $('season').value
   const downloaded = collection.snapshots[selected]?.data
   const data = downloaded ?? field.snapshot
+  const salinity = data?.salinity_gis ?? field.salinity_gis ?? field.snapshot?.salinity_gis
+  showGisSalinity($('gisSalinity'), salinity)
   const season = downloaded != null || selected === (field.snapshotSeason ?? field.season)
   const stats = [
     ['layers', 'Land cover', data?.land_cover ?? field.snapshot?.land_cover ?? 'Unknown'],
@@ -877,6 +906,14 @@ function load(saved) {
   $('saltMethod').value = field.salinity_method ?? 'unknown'
   saltState()
   snapshot()
+  if (field.salinity_gis == null && field.snapshot?.salinity_gis == null) {
+    const loaded = field
+    request('/area', {points: loaded.points}).then(({salinity_gis}) => {
+      if (field !== loaded) return
+      loaded.salinity_gis = salinity_gis
+      snapshot()
+    }).catch(() => {})
+  }
   draw(false)
   refreshCollection()
   center()
@@ -942,6 +979,11 @@ const cropOptionsReady = request('/crop-options').then(options => {
   }
   restoreCrops(field.selected_crops)
 })
+function readSalinity() {
+  const salinity = $('unknown').checked || !$('salt').value ? null : Number($('salt').value)
+  return {salinity, salinity_method: salinity == null ? null : $('saltMethod').value}
+}
+
 function read() {
   return {
     points: field.points,
@@ -949,8 +991,7 @@ function read() {
     water: $('water').value ? number('water') : null,
     budget: $('budget').value ? number('budget') : null,
     selected_crops: [...$('cropChoices').querySelectorAll('input:checked')].map(input => input.value),
-    salinity: $('unknown').checked || !$('salt').value ? null : Number($('salt').value),
-    salinity_method: $('unknown').checked ? null : $('saltMethod').value,
+    ...readSalinity(),
   }
 }
 
@@ -994,7 +1035,10 @@ function renderCollection() {
     const job = collection.jobs?.[season]
     return job?.state === 'partial' && !job.archive_ready_on
   })
-  const complete = states.every(state => state === 'collected')
+  const complete = seasons.every(season => {
+    const job = collection.jobs?.[season]
+    return job?.state === 'collected' && !job.needs_salinity
+  })
   const active = states.some(state => collectionActive.has(state))
   const button = $('collect')
   button.disabled = drawing || !field.points.length || collection.starting ||
@@ -1040,7 +1084,8 @@ function updateCollection(jobs) {
   for (const [season, job] of Object.entries(jobs)) {
     const prior = collection.jobs?.[season]
     if (prior?.state === job.state && prior.field_id === job.field_id &&
-        prior.archive_ready_on === job.archive_ready_on) jobs[season] = prior
+        prior.archive_ready_on === job.archive_ready_on &&
+        prior.needs_salinity === job.needs_salinity) jobs[season] = prior
     if (['missing', 'deleting'].includes(job.state)) delete collection.snapshots[season]
   }
   collection.jobs = jobs
@@ -1467,6 +1512,8 @@ function renderAnalysis(report, input) {
   $('basis').textContent = top == null ? 'Download field data or choose a completed season. Missing observations are listed below.' :
     report.basis + (report.irrigation_m3_ha == null ? '' : ' · ' + fmt(report.irrigation_m3_ha) + ' m³/ha') + '. The lowest factor sets the index. This is a historical comparison, not a forecast. Only scored crops are compared.'
   $('profile').textContent = 'SoilGrids pH in water · ' + (Object.entries(report.ph_by_depth_cm).map(([depth, value]) => depth + ' cm: ' + value.toFixed(2)).join(' · ') || 'Unavailable')
+  const hasLabEce = input.salinity != null && input.salinity_method === 'saturated_paste_extract'
+  showGisSalinity($('salinitySummary'), hasLabEce ? null : report.salinity_gis)
   const factorTable = $('factorTable')
   factorTable.replaceChildren()
   for (const factor of report.factor_context || []) {

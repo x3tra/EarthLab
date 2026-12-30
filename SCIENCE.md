@@ -369,3 +369,13 @@ Where ranges exist, demand.py fixes a scenario value. For carrot, cucumber,
 chickpea and sesame there is no fallback water range. Missing radiation or
 temperature precludes a score. Rice ET excludes seepage and initial flooding.
 Historical demand is unsuitable for sizing irrigation infrastructure.
+## GIS estimate of soil salinity
+
+The planner uses the 2024 modelled ECe of the 0–30 cm soil layer as a screening
+proxy when a laboratory root-zone measurement is unavailable. It weights each
+pixel by its intersection with the field in EPSG:6933 and omits the GIS factor
+when valid pixels do not cover the field. The nominal 1 km grid can be coarser
+than the field, and the selected weather season does not change the raster
+year. This component cannot resolve within-field variation below the native
+grid or represent deeper soil salinity by itself.
+[Raster and attribution](data/salinity/README.md)

@@ -4,6 +4,7 @@ import fcntl
 import hashlib
 import json
 import os
+from contextlib import contextmanager
 from datetime import date, datetime, timedelta
 from math import isfinite
 from pathlib import Path
@@ -16,7 +17,7 @@ from zoneinfo import ZoneInfo
 import requests
 from shapely.geometry import shape
 
-from earthlab import sentinel
+from earthlab import salinity_gis, sentinel
 from earthlab.indicators import regional_classes, vegetation
 from earthlab.soil import DEPTHS, LAYERS, soil_summary
 from earthlab.weather import summarize_weather
@@ -268,16 +269,39 @@ def collect(record, root, checkpoint=lambda: None):
         del CONTEXT.checkpoint
 
 
-def _collect(record, root, checkpoint):
-    key = field_key(record)
-    folder = root / key
+@contextmanager
+def field_lock(folder, key):
     if folder.is_symlink() or (folder / ".lock").is_symlink():
         raise ValueError("Field storage must stay within the configured cache.")
     folder.mkdir(parents=True, exist_ok=True)
-    field = shape(record["boundary"])
     with LOCKS[int(key[:2], 16) % len(LOCKS)], (folder / ".lock").open("a") as lockfile:
         fcntl.flock(lockfile, fcntl.LOCK_EX)
+        yield
+
+
+def save_salinity(folder, record):
+    """Capture the GIS value once under the field lock and update any older report."""
+    path = folder / salinity_gis.FILENAME
+    if path.is_file():
+        return json.loads(path.read_text())
+    result = salinity_gis.summarize(record["boundary"], salinity_gis.RASTER)
+    report_path = folder / "field-report.json"
+    if report_path.is_file():
+        report = json.loads(report_path.read_text())
+        report["salinity_gis"] = result
+        write_json(report_path, report)
+    write_json(path, result)
+    return result
+
+
+def _collect(record, root, checkpoint):
+    key = field_key(record)
+    folder = root / key
+    field = shape(record["boundary"])
+    with field_lock(folder, key):
         write_json(folder / "field.json", record)
+        checkpoint()
+        salinity = save_salinity(folder, record)
         errors = {}
         start = date.fromisoformat(record["season_start"])
         end = date.fromisoformat(record["season_end"])
@@ -343,8 +367,10 @@ def _collect(record, root, checkpoint):
             "status": "partial" if errors else "collected",
             "issues": errors,
         }
-        # Publish one portable review file after both acquisitions have finished.
-        report = {**record, "schema": "earthlab.field-report.v1", "collection": status}
+        report = {
+            **record, "schema": "earthlab.field-report.v1", "collection": status,
+            "salinity_gis": salinity,
+        }
         for source in SOURCES:
             path = folder / f"{source}.json"
             report[source] = json.loads(path.read_text()) if path.exists() else None

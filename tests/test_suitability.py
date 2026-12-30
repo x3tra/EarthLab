@@ -144,6 +144,7 @@ def test_what_if_combines_factors_and_rejects_duplicates():
     assert row["factors"] == {
         "Soil pH": 100,
         "Temperature": 66,
+        "Soil salinity": 100,
         "Land cover": 100,
     }
     assert row["satellite"] and all("scenario_value" in item for item in row["satellite"])
@@ -567,14 +568,22 @@ def test_partial_texture_is_not_diagnostic(pilot):
 
 def test_salinity_api_explicit_method_and_comparability():
     plan = client.get("/demo").json() | {
-        "selected_crops": ["Barley", "Rice"], "irrigation_m3_ha": 4000,
+        "selected_crops": ["Barley", "Onion", "Rice"], "irrigation_m3_ha": 4000,
         "salinity": 16,
     }
     result = client.post("/suitability", json=plan | {"salinity_method": "unknown"}).json()
-    assert all("Soil salinity" not in row["factors"] for row in result["crops"])
+    barley = next(row for row in result["crops"] if row["crop"] == "Barley")
+    onion = next(row for row in result["crops"] if row["crop"] == "Onion")
+    rice = next(row for row in result["crops"] if row["crop"] == "Rice")
+    assert barley["factors"]["Soil salinity"] == 100
+    assert barley["direct_factor_evidence"]["Soil salinity"]["input"] == "gis"
+    ece = result["salinity_gis"]["ece_ds_m"]
+    assert onion["factors"]["Soil salinity"] == round(100 - (ece - 1.2) * 16, 1)
+    assert "Soil salinity" not in rice["factors"]
     result = client.post("/suitability", json=plan | {"salinity_method": "saturated_paste_extract"}).json()
     barley = next(row for row in result["crops"] if row["crop"] == "Barley")
     assert barley["factors"]["Soil salinity"] == 60
+    assert barley["direct_factor_evidence"]["Soil salinity"]["input"] == "laboratory"
     assert result["score_comparison"]["same_factor_set"] is False
     assert "Soil salinity" not in result["score_comparison"]["common_factors"]
 

@@ -14,10 +14,13 @@
    data is available.
 2. Open **Available crops** to change the selection. Expand a disabled
    **(Not ready)** row to see missing evidence. Enter a water supply in m³/ha
-   if known. Leave it blank to see rain-only gaps without scoring water.
+   if known. EarthLab estimates ECe automatically from the 2024 topsoil layer
+   for the field polygon. To override it, enter root-zone laboratory ECe in
+   dS/m under **Planting inputs** and select **Saturated paste extract (ECe)**.
+   The crop screening and combined map use the same crop-specific response.
 3. Select **Analyze field** for a historical comparison. Open **Conditions & sources**
    to inspect reference values. **Download analysis** exports the scored JSON.
-   Budget and salinity are optional records. Sample economics are isolated.
+   The optional cash budget is under **Sample economics**.
    The fictional economics view shows ready wheat, barley, onion and potato rows
    with variable cost, sale price, expected revenue, gross margin or loss, and
    downside yield/revenue losses. These values do not replace local evidence.
@@ -37,11 +40,15 @@ Street map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyrig
 Vendored Leaflet 1.9.4, Lucide Static 1.94.0 SVG symbols and DM Sans variable Latin from Fontsource 5.3.1 include their respective licence files here.
 
 **Download field report** includes available cached GIS inputs and the
-current form values. Unentered irrigation remains null. If ECe is available,
-select the method shown on the lab report. An unspecified method remains
-a gap in the evidence.
+current form values. Unentered irrigation remains null. The report includes
+the GIS salinity source and coverage alongside any user-entered ECe and method.
 
 ## Downloads
+
+**Download field data** calculates salinity from the bundled GIS raster and
+saves `salinity.json` with the field and season. The estimate and its coverage
+are also included in `field-report.json`. Older completed downloads can add
+salinity through the same button while reusing their existing sources.
 
 Open **Downloads** in the header to see server collections by field name and
 season. Names are kept on the server with the collection, so they survive page

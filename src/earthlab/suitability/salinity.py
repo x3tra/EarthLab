@@ -23,7 +23,7 @@ PARAMETERS = {
 }
 
 
-def field_ece(report):
+def measured_ece(report):
     # Legacy reports identify the method only via the ECe key.
     if report.get("salinity_method", "saturated_paste_extract") != "saturated_paste_extract":
         return None
@@ -33,9 +33,24 @@ def field_ece(report):
     return None
 
 
+def field_ece(report):
+    measured = measured_ece(report)
+    if measured is not None:
+        return measured
+    return (report.get("salinity_gis") or {}).get("ece_ds_m")
+
+
 def response(crop, report, adjustments):
     ece = adjustments.get("salinity", field_ece(report))
-    evidence = {"field_ec_e": ece, "scenario": "salinity" in adjustments}
+    evidence = {"field_ec_e": ece, "scenario": "salinity" in adjustments, "input": None}
+    if "salinity" in adjustments:
+        evidence["input"] = "scenario"
+    elif measured_ece(report) is not None:
+        evidence["input"] = "laboratory"
+    elif ece is not None:
+        evidence["input"] = "gis"
+    if "salinity_gis" in report:
+        evidence["gis"] = report["salinity_gis"]
     if crop not in PARAMETERS:
         evidence["excluded"] = (
             "Flooded rice requires submerged soil-water EC, not ECe."
@@ -45,6 +60,6 @@ def response(crop, report, adjustments):
     threshold, slope = PARAMETERS[crop]
     evidence.update(reference_threshold_ec_e=threshold, slope_pct_per_ds_m=slope)
     if ece is None:
-        evidence["excluded"] = "Missing or unverified saturated-paste ECe."
+        evidence["excluded"] = "No verified laboratory ECe or fully covered GIS estimate."
         return None, evidence
     return max(0.0, 1 - slope * max(0.0, ece - threshold) / 100), evidence
