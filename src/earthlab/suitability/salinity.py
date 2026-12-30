@@ -37,7 +37,13 @@ def field_ece(report):
     measured = measured_ece(report)
     if measured is not None:
         return measured
-    return (report.get("salinity_gis") or {}).get("ece_ds_m")
+    mapped = report.get("salinity_gis") or {}
+    coverage = mapped.get("valid_field_fraction", 1)
+    value = mapped.get("ece_ds_m")
+    if (type(coverage) in (int, float) and 0.999999 <= coverage <= 1
+            and type(value) in (float, int) and isfinite(value) and value >= 0):
+        return value
+    return None
 
 
 def response(crop, report, adjustments):

@@ -21,7 +21,18 @@ LAYERS = {
 }
 DEPTHS = ("0-5", "5-15", "15-30", "30-60")
 TOPSOIL_DEPTHS = DEPTHS[:3]
-NITROGEN_LAYER = ("g/kg total nitrogen", 100)
+# SoilGrids WCS coverage names and conversion from stored integer units.
+TOPSOIL_LAYERS = {
+    "nitrogen": ("g/kg total nitrogen", 100),
+    "cec": ("cmol(c)/kg", 10),
+    "cfvo": ("vol%", 10),
+    "wv0033": ("m³/m³", 1000),
+    "wv1500": ("m³/m³", 1000),
+}
+OPTIONAL_FILES = {
+    f"{prop}_{depth}cm_mean.tif"
+    for prop in TOPSOIL_LAYERS for depth in TOPSOIL_DEPTHS
+}
 
 
 def overlaps(field, raster):
@@ -48,7 +59,7 @@ def statistics(values, ph, weights, divisor):
     valid = []
     for row, col, weight in weights:
         raw = values[row, col]
-        if ph[row, col] > 0 and raw > 0 and isfinite(raw):
+        if 0 < ph[row, col] <= 140 and raw > 0 and isfinite(raw):
             value = float(raw) / divisor
             total += value * weight
             coverage += weight
@@ -70,8 +81,10 @@ def soil_summary(field, snapshot):
     for depth in DEPTHS:
         arrays = {}
         properties = dict(LAYERS)
-        if depth in TOPSOIL_DEPTHS and f"nitrogen_{depth}cm_mean.tif" in manifest["sha256"]:
-            properties["nitrogen"] = NITROGEN_LAYER
+        if depth in TOPSOIL_DEPTHS:
+            for prop, info in TOPSOIL_LAYERS.items():
+                if f"{prop}_{depth}cm_mean.tif" in manifest["sha256"]:
+                    properties[prop] = info
         for prop in properties:
             name = f"{prop}_{depth}cm_mean.tif"
             path = snapshot / name
@@ -128,5 +141,6 @@ def soil_summary(field, snapshot):
         < 250**2,
         "overlapping_export_pixels": len(weights),
         "snapshot_field_fraction": min(sum(w for _, _, w in weights), 1.0),
+        "missing_optional_files": sorted(OPTIONAL_FILES.difference(manifest["sha256"])),
         "layers": summaries,
     }

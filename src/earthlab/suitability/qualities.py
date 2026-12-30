@@ -5,7 +5,7 @@ from statistics import fmean
 
 from shapely.geometry import shape
 
-from earthlab.suitability.fertility import indicators
+from earthlab.suitability.fertility import indicators, physical_indicators
 
 FRAMEWORK = "https://www.fao.org/4/X5310E/x5310e03.htm"
 METEOROLOGY = "https://www.fao.org/4/X0490e/x0490e07.htm"
@@ -42,6 +42,32 @@ def _complete(values, *, nonnegative=False):
 def _range(values):
     return {"min": round(min(values), 3), "mean": round(fmean(values), 3),
             "max": round(max(values), 3)}
+
+
+def _extremes(report, days, weather):
+    """Use only the validated historical weather archive and complete crop cycles."""
+    if not weather:
+        return {}
+    low = "temperature_2m_min_era5_land"
+    high = "temperature_2m_max_era5_land"
+    try:
+        raw = report["weather"]["data"]
+        if any(raw["daily_units"][key] != "°C" for key in (low, high)):
+            return {}
+        daily = raw["daily"]
+        pairs = {day: (lo, hi) for day, lo, hi in zip(
+            daily["time"], daily[low], daily[high], strict=True
+        )}
+        records = [pairs[day.isoformat()] for day in days]
+        if not all(_complete(pair) and pair[0] <= pair[1] for pair in records):
+            return {}
+    except (KeyError, TypeError, ValueError):
+        return {}
+    return {
+        "cycle_tmin_c": min(lo for lo, _ in records),
+        "cycle_tmax_c": max(hi for _, hi in records),
+        "days_tmin_below_zero_c": sum(lo < 0 for lo, _ in records),
+    }
 
 
 def crop_quality_audit(report, row, weather, radiation):
@@ -81,28 +107,33 @@ def crop_quality_audit(report, row, weather, radiation):
                      "score_factors": list(scored),
                      "observations": observations or {}})
 
+    physics = physical_indicators(report)
+    retention = physics["retention_33_1500_mm"]
     add("crop_yield", "outcome", "Independent measured yield is needed for validation; index is not yield.")
     add("moisture_availability", "partial" if "Water" in factors else
-        ("context" if row["rain_mm"] is not None else "missing"),
+        ("context" if row["rain_mm"] is not None or retention is not None else "missing"),
         "Gross seasonal supply only; no root-zone balance, usable irrigation or timing.",
         ("Water",) if "Water" in factors else (),
         {"rain_mm": row["rain_mm"], "demand_mm": row["estimated_demand_mm"],
+         "topsoil_retention_33_1500_mm": retention,
          "reference_need_mm": row["need_mm"], "method": row["water_demand_method"], "gap_mm": row["gap_mm"]})
     fertility = indicators(report)
     has_fertility = any(fertility[key] is not None for key in (
-        "organic_carbon_g_kg", "total_nitrogen_g_kg"
+        "organic_carbon_g_kg", "total_nitrogen_g_kg", "cec_cmolc_kg"
     ))
     add("nutrient_availability", "context" if has_fertility or "Soil pH" in factors else "missing",
-        "Organic carbon, total nitrogen and pH describe fertility. Available N, P and K require comparable soil tests.",
+        "Organic carbon, total nitrogen, CEC and pH describe fertility. Available N, P and K require comparable soil tests.",
         ("Soil pH",) if "Soil pH" in factors else (), fertility if has_fertility else None)
     add("root_zone_oxygen", "missing", "Need drainage, water table duration or root-zone redox observations.")
-    texture = evidence.get("Soil texture")
+    texture = dict(evidence.get("Soil texture") or {})
+    if physics["coarse_fragments_vol_pct"] is not None:
+        texture["coarse_fragments_vol_pct_0_30_cm"] = physics["coarse_fragments_vol_pct"]
     add("root_anchorage", "context" if texture else "missing",
-        "Surface texture alone cannot determine effective root depth, compaction or rooting barriers.",
+        "Topsoil properties alone cannot determine effective root depth, compaction or rooting barriers.",
         ("Soil texture",) if "Soil texture" in factors else (), texture)
     add("germination_conditions", "missing", "Need seed-zone temperature, moisture, salinity and cultivar-specific emergence response.")
     add("workability", "context" if texture else "missing",
-        "Surface texture is context; need slope, stones, soil structure and moisture during operations.", observations=texture)
+        "Topsoil context only. Need slope, structure and moisture during operations.", observations=texture)
     add("salinity_alkalinity", "partial" if "Soil salinity" in factors else
         ("context" if "Soil pH" in factors or evidence.get("Soil salinity", {}).get("field_ec_e") is not None else "missing"),
         "ECe response only for supported species; sodicity requires ESP/SAR, not pH alone.",
@@ -118,7 +149,10 @@ def crop_quality_audit(report, row, weather, radiation):
     add("radiation_photoperiod", "context" if light else "missing",
         "Day length and shortwave radiation are diagnostic; radiation also enters water demand; no direct light response.",
         observations=light)
-    add("climatic_hazards", "missing", "Need daily minima/maxima, wind/gusts, hail and crop-stage thresholds.")
+    extremes = _extremes(report, days, weather)
+    add("climatic_hazards", "context" if extremes else "missing",
+        "Historical 2 m air extremes. Subzero days do not establish crop damage.",
+        observations=extremes)
     add("air_humidity", "missing", "Need hourly air/dewpoint temperature or relative humidity; NDMI is not air humidity.")
     add("ripening_drying", "context" if rain_context else "missing",
         "Rain-free days across the cycle only; no validated ripening dates, humidity or drying requirement.",

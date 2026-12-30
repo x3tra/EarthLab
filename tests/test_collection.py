@@ -35,7 +35,10 @@ def test_remote_collection_and_retry(cache, monkeypatch):
         if url.startswith(collection.SOIL):
             query = parse_qs(urlsplit(url).query)
             assert query["SUBSET"][0].startswith("Long(60.796000,")
-            layer = query["COVERAGEID"][0].replace("nitrogen_", "soc_")
+            layer = query["COVERAGEID"][0]
+            prop, depth = layer.split("_", 1)
+            if prop in collection.TOPSOIL_LAYERS:
+                layer = "soc_" + depth
             return (PILOT / "snapshot" / (layer + ".tif")).read_bytes()
         if fail_weather:
             raise requests.Timeout
@@ -62,7 +65,7 @@ def test_remote_collection_and_retry(cache, monkeypatch):
     assert salinity["ece_ds_m"] > 0
     assert first["snapshot"]["salinity_gis"] == salinity
     assert (folder / "soil-inputs/manifest.json").is_file()
-    assert len(json.loads((folder / "soil.json").read_text())["layers"]) == 23
+    assert len(json.loads((folder / "soil.json").read_text())["layers"]) == 35
     assert not (folder / "weather.json").exists()
     fail_weather = False
     second = client.post("/field-data", json=plan).json()
@@ -71,21 +74,21 @@ def test_remote_collection_and_retry(cache, monkeypatch):
     assert report["salinity_gis"] == salinity
     assert report["collection"] == {k: v for k, v in second.items() if k != "snapshot"}
     assert report["weather"]["valid_days"]["precipitation_sum_era5"] == 365
-    assert len(report["soil"]["layers"]) == 23
+    assert len(report["soil"]["layers"]) == 35
     nitrogen = next(v for v in report["soil"]["layers"] if v["property"] == "nitrogen")
     assert nitrogen["unit"] == "g/kg total nitrogen"
     assert nitrogen["raw_divisor"] == 100
     assert "Wheat" in report["gaez"]["layers"]
     assert report["vegetation"]["complete"]
     assert report["surface"]["complete"] and report["sentinel2"]["complete"]
-    assert months[:12] == [f"2024-{i}" for i in (10, 11, 12)] + [
+    assert months == [f"2024-{i}" for i in (10, 11, 12)] + [
         f"2025-{i:02d}" for i in range(1, 10)
     ]
     assert "weather" not in second["issues"]
-    assert len(calls) == 25
+    assert len(calls) == 37
     assert json.loads((folder / "weather.json").read_text())["complete"]
     assert client.post("/field-data", json=plan).json() == second
-    assert len(calls) == 25
+    assert len(calls) == 37
 
 
 @pytest.mark.parametrize("location", ["../outside", "/tmp", "linked"])
@@ -170,3 +173,41 @@ def test_download_retries_transient_errors_but_not_missing_data(monkeypatch):
     with pytest.raises(requests.ConnectionError):
         collection.download("https://example.test")
     assert get.call_count == 3
+
+
+def test_optional_soil_gaps_are_retryable_without_replacing_inputs(cache, monkeypatch):
+    from shapely.geometry import Polygon
+
+    field = Polygon([[60.8, 41.56], [60.803, 41.56], [60.803, 41.563]])
+    calls = []
+    failed = {"cec_0-5cm_mean", "wv1500_5-15cm_mean"}
+
+    def fetch(url):
+        layer = parse_qs(urlsplit(url).query)["COVERAGEID"][0]
+        calls.append(layer)
+        if layer in failed:
+            if layer.startswith("cec"):
+                return b"<ExceptionReport/>"
+            raise requests.Timeout
+        prop, suffix = layer.split("_", 1)
+        if prop in collection.TOPSOIL_LAYERS:
+            layer = "soc_" + suffix
+        return (PILOT / "snapshot" / (layer + ".tif")).read_bytes()
+
+    monkeypatch.setattr(collection, "download", fetch)
+    first = collection.acquire_soil(field, cache)
+    collection.write_json(cache / "soil.json", first)
+    assert collection.needs_soil_update(cache)
+    assert first["missing_optional_files"] == [layer + ".tif" for layer in sorted(failed)]
+    assert len(first["layers"]) == 33
+    calls.clear()
+    expected = failed.copy()
+    failed.clear()
+    second = collection.acquire_soil(field, cache)
+    assert set(calls) == expected
+    assert len(second["layers"]) == 35
+    assert second["missing_optional_files"] == []
+    assert all(layer in second["layers"] for layer in first["layers"])
+    collection.write_json(cache / "soil.json", second)
+    assert not collection.needs_soil_update(cache)
+    assert collection.soil_summary(field, cache / "soil-inputs") == second

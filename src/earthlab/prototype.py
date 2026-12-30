@@ -25,7 +25,7 @@ from pydantic import BaseModel, Field, TypeAdapter, ValidationError, field_valid
 from shapely.geometry import Polygon, shape
 
 from earthlab import land_cover, salinity_gis
-from earthlab.collection import collect, field_key
+from earthlab.collection import collect, field_key, soil_batch
 from earthlab.field_report import area_hectares, field_record
 from earthlab.prices import PRICE_TABLE, price_rows, reference_economics
 from earthlab.suitability import (
@@ -547,9 +547,11 @@ def start_download(plan: DownloadInput):
     from earthlab import downloads
     root = cache_root()
 
+    fetch = soil_batch() if plan.season is None else None
+
     def start_season(record):
         key = field_key(record)
-        job = downloads.start(root, key, record, name=plan.name)
+        job = downloads.start(root, key, record, name=plan.name, soil_fetch=fetch)
         state = job.state
         return {"field_id": key, "state": state, **downloads.archive_info(record, state)}
 
@@ -584,6 +586,8 @@ def download_status(boundary: Boundary):
         }
         if state == "collected" and not (root / key / salinity_gis.FILENAME).is_file():
             statuses[season]["needs_salinity"] = True
+        if state == "collected" and downloads.needs_soil_update(root / key):
+            statuses[season]["needs_soil"] = True
     return statuses
 
 

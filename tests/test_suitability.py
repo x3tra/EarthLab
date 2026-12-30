@@ -632,6 +632,7 @@ def test_topsoil_indicators_respect_thickness_and_coverage(pilot):
     assert result["soil_fertility"] == {
         "depth_cm": [0, 30], "organic_carbon_g_kg": 1,
         "very_low_organic_carbon": True, "total_nitrogen_g_kg": 0.867,
+        "cec_cmolc_kg": None,
     }
     context = {item["key"]: item for item in result["factor_context"]}
     assert context["NPK"]["status"] == "Missing"
@@ -640,3 +641,73 @@ def test_topsoil_indicators_respect_thickness_and_coverage(pilot):
     assert result["crops"][0]["score"] > 0
     next(layer for layer in layers if layer["property"] == "nitrogen")["valid_field_fraction"] = 0.5
     assert analyze(pilot, ["Barley"])["soil_fertility"]["total_nitrogen_g_kg"] is None
+
+
+def test_optional_indicators_use_physical_units_without_changing_scores(pilot):
+    original = analyze(pilot, ["Barley"], 0)["crops"][0]
+    for depth, wet in zip(("0-5", "5-15", "15-30"), (0.25, 0.30, 0.35), strict=True):
+        for prop, unit, value in (
+            ("cec", "cmol(c)/kg", 17.5), ("cfvo", "vol%", 5),
+            ("wv0033", "m³/m³", wet), ("wv1500", "m³/m³", 0.15),
+        ):
+            pilot["soil"]["layers"].append({
+                "depth_cm": depth, "property": prop, "mean": value, "unit": unit,
+                "valid_field_fraction": 1.0,
+            })
+    result = analyze(pilot, ["Barley"], 0)
+    assert result["soil_fertility"]["cec_cmolc_kg"] == 17.5
+    assert result["soil_physics"] == {
+        "depth_cm": [0, 30], "coarse_fragments_vol_pct": 5, "retention_33_1500_mm": 50,
+    }
+    assert len(result["topsoil_layers"]) == 15
+    row = result["crops"][0]
+    assert row["score"] == original["score"]
+    assert row["factors"] == original["factors"]
+    audit = {q["key"]: q["observations"] for q in row["quality_audit"]}
+    assert audit["nutrient_availability"]["cec_cmolc_kg"] == 17.5
+    assert audit["root_anchorage"]["coarse_fragments_vol_pct_0_30_cm"] == 5
+    assert audit["moisture_availability"]["topsoil_retention_33_1500_mm"] == 50
+    # Inverted retention at one depth must not be hidden by averaging.
+    pilot["soil"]["layers"][-1]["mean"] = 0.36
+    pilot["soil"]["layers"][-4]["unit"] = "mmol(c)/kg"
+    bad = analyze(pilot, ["Barley"], 0)
+    assert bad["soil_physics"]["retention_33_1500_mm"] is None
+    assert bad["soil_fertility"]["cec_cmolc_kg"] is None
+
+
+def test_cycle_extremes_use_complete_historical_data(pilot):
+    def extremes():
+        row = analyze(pilot, ["Barley"])["crops"][0]
+        return next(q for q in row["quality_audit"] if q["key"] == "climatic_hazards")
+
+    daily = pilot["weather"]["data"]["daily"]
+    low = "temperature_2m_min_era5_land"
+    high = "temperature_2m_max_era5_land"
+    indices = [i for i, day in enumerate(daily["time"]) if "2024-10-15" <= day <= "2025-06-06"]
+    assert extremes()["observations"] == {
+        "cycle_tmin_c": min(daily[low][i] for i in indices),
+        "cycle_tmax_c": max(daily[high][i] for i in indices),
+        "days_tmin_below_zero_c": sum(daily[low][i] < 0 for i in indices),
+    }
+    daily[low][0] = None
+    assert extremes()["status"] == "missing"  # stale archive checksum
+    del pilot["weather"]["data_sha256"]
+    assert extremes()["status"] == "context"  # before sowing
+    daily[low][indices[0]] = None
+    assert extremes()["status"] == "missing"
+
+
+def test_reject_duplicate_ph_and_partial_salinity(pilot):
+    pilot["salinity_gis"] = {"valid_field_fraction": 0.4, "ece_ds_m": 30}
+    row = analyze(pilot, ["Barley"])["crops"][0]
+    assert "Soil salinity" not in row["factors"]
+    pilot["soil"]["layers"].append(pilot["soil"]["layers"][0].copy())
+    assert analyze(pilot, ["Barley"])["crops"][0]["score"] is None
+
+
+def test_latest_index_uses_date_across_sensors(pilot):
+    pilot["vegetation"] = {"observations": [{"date": "2025-03-10", "ndvi": 0.25}]}
+    pilot["sentinel2"] = {"observations": [{"date": "2025-03-12", "means": {"ndvi": 0.7}}]}
+    context = analyze(pilot, ["Barley"])["factor_context"]
+    latest = next(item for item in context if item["key"] == "NDVI")
+    assert latest["value"] == 0.7 and latest["source"].startswith("Sentinel")
