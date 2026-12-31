@@ -121,6 +121,24 @@ Reset scenario|Сбросить сценарий|Ssenariyni tiklash
 Factor|Фактор|Omil
 Remove factor|Убрать фактор|Omilni olib tashlash
 Close|Закрыть|Yopish
+GAEZ fertility reference (optional)|Оценка плодородия GAEZ (необязательно)|GAEZ unumdorlik bahosi (ixtiyoriy)
+Not selected|Не выбрано|Tanlanmagan
+Rain-fed · low inputs|Без полива · низкий уровень затрат|Lalmi · past agrotexnika darajasi
+Rain-fed · intermediate inputs|Без полива · средний уровень затрат|Lalmi · oʻrta agrotexnika darajasi
+Rain-fed · high inputs|Без полива · высокий уровень затрат|Lalmi · yuqori agrotexnika darajasi
+Gravity irrigation · intermediate inputs|Поверхностный полив · средний уровень затрат|Yer usti sugʻorish · oʻrta agrotexnika darajasi
+Gravity irrigation · high inputs|Поверхностный полив · высокий уровень затрат|Yer usti sugʻorish · yuqori agrotexnika darajasi
+Sprinkler · low inputs|Дождевание · низкий уровень затрат|Yomgʻirlatib sugʻorish · past agrotexnika darajasi
+Sprinkler · intermediate inputs|Дождевание · средний уровень затрат|Yomgʻirlatib sugʻorish · oʻrta agrotexnika darajasi
+Sprinkler · high inputs|Дождевание · высокий уровень затрат|Yomgʻirlatib sugʻorish · yuqori agrotexnika darajasi
+Drip · intermediate inputs|Капельный полив · средний уровень затрат|Tomchilatib sugʻorish · oʻrta agrotexnika darajasi
+Drip · high inputs|Капельный полив · высокий уровень затрат|Tomchilatib sugʻorish · yuqori agrotexnika darajasi
+Topsoil fertility (GAEZ reference)|Плодородие верхнего слоя (GAEZ)|Ustki tuproq unumdorligi (GAEZ)
+Conditional topsoil attribute screening only; not a full SQ1 or SQ2 assessment.|Частичная условная оценка верхнего слоя; не полный расчёт SQ1 или SQ2.|Ustki qatlamning shartli qisman bahosi; toʻliq SQ1 yoki SQ2 bahosi emas.
+No verified GAEZ row for this crop and water system.|Нет подтверждённой строки GAEZ для этой культуры и способа полива.|Bu ekin va sugʻorish usuli uchun tasdiqlangan GAEZ qatori yoʻq.
+The GAEZ reference does not match the scenario irrigation amount.|Режим GAEZ не соответствует объёму полива в сценарии.|GAEZ rejimi ssenariydagi sugʻorish hajmiga mos emas.
+Required topsoil data or a verified rating is missing; check SoilGrids coverage and table range.|Не хватает данных верхнего слоя или подтверждённой оценки; проверьте покрытие SoilGrids и диапазон таблицы.|Ustki qatlam maʼlumotlari yoki tasdiqlangan baho yetishmaydi; SoilGrids qamrovi va jadval oraligʻini tekshiring.
+Verified GAEZ topsoil fertility reference data|Подтверждённые данные GAEZ о плодородии верхнего слоя|GAEZ ustki qatlam unumdorligi maʼlumotlari
 Soil salinity|Засолённость почвы|Tuproq shoʻrlanishi
 Soil organic carbon|Органический углерод почвы|Tuproqdagi organik uglerod
 Cation exchange capacity|Ёмкость катионного обмена|Kation almashinish sig‘imi

@@ -38,6 +38,7 @@ from earthlab.suitability import (
     window,
 )
 from earthlab.suitability.demand import radiation_days
+from earthlab.suitability.fertility import FERTILITY_FACTOR, FertilityMode
 from earthlab.suitability.scenario import (
     Scenario,
     ScenarioGroup,
@@ -470,6 +471,7 @@ def stored_source(plan, source):
 
 
 class ScreeningPlan(CropSelection):
+    fertility_mode: FertilityMode | None = None
     rain_only: bool = False
     season: Season
     pilot_example: bool = False
@@ -503,7 +505,7 @@ def suitability(plan: ScreeningPlan):
         ):
             report = analyze(
                 pilot | salinity, plan.selected_crops, plan.irrigation_m3_ha,
-                plan.scenario, rain_only=plan.rain_only
+                plan.scenario, rain_only=plan.rain_only, fertility_mode=plan.fertility_mode
             )
             return with_reference_economics(report, plan)
     for source in ("soil", "weather", "vegetation", "surface"):
@@ -514,7 +516,7 @@ def suitability(plan: ScreeningPlan):
     record.update(salinity)
     report = analyze(
         record, plan.selected_crops, plan.irrigation_m3_ha,
-        plan.scenario, rain_only=plan.rain_only
+        plan.scenario, rain_only=plan.rain_only, fertility_mode=plan.fertility_mode
     )
     return with_reference_economics(report, plan, folder)
 
@@ -738,6 +740,7 @@ def map_layer(
     irrigation_m3_ha: Annotated[int | None, Field(ge=0, le=100000)] = None,
     salinity: Annotated[float | None, Field(ge=0, le=100)] = None,
     salinity_method: Literal["saturated_paste_extract", "unknown"] | None = None,
+    fertility_mode: FertilityMode | None = None,
     scenario_factor: str | None = None,
     scenario_value: float | None = None,
     scenario_group: Annotated[str | None, Field(max_length=1024)] = None,
@@ -823,7 +826,17 @@ def map_layer(
                     "land_cover_gis": None if record.get("land_cover") else
                     land_cover.summarize(record["boundary"]),
                 }
-                baseline_site, _ = direct_field_factors(layer, site)
+                # Use the same field-mean soil report as /suitability, not the
+                # pH cell grid: the reference is a field-level ceiling.
+                if fertility_mode is not None:
+                    if key == "pilot":
+                        site["soil"] = record.get("soil")
+                    else:
+                        soil_path = folder / "soil.json"
+                        site["soil"] = json.loads(soil_path.read_text()) if soil_path.is_file() else None
+                baseline_site, baseline_evidence = direct_field_factors(
+                    layer, site, water=irrigation_m3_ha, fertility_mode=fertility_mode
+                )
                 baseline_ceiling = 100 * min((factors | baseline_site).values())
                 adjusted_water = adjustments.get("irrigation", irrigation_m3_ha)
                 if adjustments.keys() & {"irrigation", "temperature"}:
@@ -831,7 +844,11 @@ def map_layer(
                         layer, year, weather, adjusted_water,
                         adjustments.get("temperature", 0), radiation,
                     )
-                adjusted_site, site_evidence = direct_field_factors(layer, site, adjustments)
+                adjusted_site, site_evidence = direct_field_factors(
+                    layer, site, adjustments, water=adjusted_water, fertility_mode=fertility_mode
+                )
+                if any(e[FERTILITY_FACTOR]["status"] == "missing" for e in (baseline_evidence, site_evidence)):
+                    raise HTTPException(422, "Verified GAEZ topsoil fertility reference data unavailable. Download field data again.")
                 factors.update(adjusted_site)
                 ceiling = 100 * min(factors.values())
                 metadata = {
@@ -842,6 +859,7 @@ def map_layer(
                     "rain_mm": details["rain_mm"],
                     "water_gap_mm": details["gap_mm"],
                     "salinity_evidence": site_evidence["Soil salinity"],
+                    "fertility_evidence": site_evidence[FERTILITY_FACTOR],
                     "land_cover_evidence": site_evidence.get("Land cover"),
                 }
             source = soil_fit(soil, layer)

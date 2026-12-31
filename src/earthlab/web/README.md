@@ -147,3 +147,10 @@ overview shows a notice in **Analyze field** and the combined crop map.
 The notice flags the need to verify rooting depth, water retention, drainage,
 root-zone salinity and available nutrients before interpreting the historical
 score as evidence for cultivation. Irrigation scenarios retain the notice.
+
+Select **GAEZ fertility reference** in Planting inputs to enable the matching
+topsoil SOC and/or CEC screening for a declared water system and input level.
+Use Download field data to fill missing CEC for older fields. The crop card and
+combined map display whether the reference was applied, unavailable or
+inapplicable. The pH map remains unchanged. This optional reference is not
+a full GAEZ SQ1/SQ2 assessment.
