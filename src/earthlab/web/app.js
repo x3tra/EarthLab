@@ -30,7 +30,7 @@ $('help').onclick = () =>
 $('info').onclick = () =>
   modal(
     'Soil salinity',
-    '<p>The GIS layer estimates topsoil ECe (0–30 cm) for 2024 on a 1 km grid. It provides a field-average screening value.</p><p>For a laboratory override, enter a root-zone result in dS/m and select Saturated paste extract (ECe).</p>',
+    '<p>The GIS layer estimates topsoil ECe (0–30 cm) for 2024 on a 1 km grid. It provides a field-average screening value.</p><p>For a laboratory result, select Saturated paste extract (ECe) and enter the root-zone value in dS/m.</p>',
   )
 $('sources').onclick = () =>
   modal(
@@ -628,7 +628,7 @@ async function refreshFieldMap({keepLayer = false} = {}) {
       params.set('mode', 'combined')
       if ($('water').value) params.set('irrigation_m3_ha', number('water'))
       else if ($('rainOnlyRank').checked) params.set('irrigation_m3_ha', 0)
-      if (!$('salt').validity.valid) {
+      if (!$('salt').checkValidity()) {
         status.textContent = 'Correct the soil salinity in Planting inputs.'
         return
       }
@@ -736,7 +736,16 @@ $('openFieldMap').onclick = async () => {
   }
 }
 $('fieldMapLayer').onchange = $('fieldMapMonth').onchange = refreshFieldMap
-for (const id of ['water', 'salt', 'saltMethod', 'unknown', 'rainOnlyRank']) {
+function updateSalinityInput() {
+  const laboratory = $('salinitySource').value === 'saturated_paste_extract'
+  $('labSalinity').hidden = !laboratory
+  $('salt').disabled = !laboratory
+}
+$('salinitySource').onchange = () => {
+  updateSalinityInput()
+  snapshot()
+}
+for (const id of ['water', 'salt', 'salinitySource', 'rainOnlyRank']) {
   $(id).addEventListener('change', () => {
     if (mapTask && $('fieldMapLayer').value.endsWith(' · combined')) {
       refreshFieldMap({keepLayer: true})
@@ -841,7 +850,7 @@ function snapshot() {
   const downloaded = collection.snapshots[selected]?.data
   const data = downloaded ?? field.snapshot
   const salinity = data?.salinity_gis ?? field.salinity_gis ?? field.snapshot?.salinity_gis
-  showGisSalinity($('gisSalinity'), salinity)
+  showGisSalinity($('gisSalinity'), $('salinitySource').value === 'gis' ? salinity : null)
   const season = downloaded != null || selected === (field.snapshotSeason ?? field.season)
   const stats = [
     ['layers', 'Land cover', data?.land_cover ?? field.snapshot?.land_cover ?? 'Unknown'],
@@ -872,13 +881,6 @@ $('season').onchange = () => {
   renderCollection()
   refreshCollectionSnapshot()
 }
-function saltState() {
-  $('salt').disabled = $('unknown').checked
-  $('saltMethod').disabled = $('unknown').checked
-  $('salt').placeholder = $('unknown').checked ? 'Unknown' : 'Enter ECe'
-  if ($('unknown').checked) $('salt').value = ''
-}
-$('unknown').onchange = saltState
 function edit() {
   $('planner').hidden = false
   $('results').hidden = true
@@ -911,10 +913,10 @@ function load(saved) {
     $(key).value = field[key] == null ? '' : fmt(field[key])
     $(key).setCustomValidity('')
   }
-  $('unknown').checked = field.salinity == null
-  $('salt').value = field.salinity ?? ''
-  $('saltMethod').value = field.salinity_method ?? 'unknown'
-  saltState()
+  const hasLabEce = field.salinity != null && field.salinity_method === 'saturated_paste_extract'
+  $('salinitySource').value = hasLabEce ? 'saturated_paste_extract' : 'gis'
+  $('salt').value = hasLabEce ? field.salinity : ''
+  updateSalinityInput()
   snapshot()
   if (field.salinity_gis == null && field.snapshot?.salinity_gis == null) {
     const loaded = field
@@ -990,8 +992,9 @@ const cropOptionsReady = request('/crop-options').then(options => {
   restoreCrops(field.selected_crops)
 })
 function readSalinity() {
-  const salinity = $('unknown').checked || !$('salt').value ? null : Number($('salt').value)
-  return {salinity, salinity_method: salinity == null ? null : $('saltMethod').value}
+  const method = $('salinitySource').value
+  const salinity = method === 'gis' || !$('salt').value ? null : Number($('salt').value)
+  return {salinity, salinity_method: salinity == null ? null : method}
 }
 
 function read() {
@@ -1008,13 +1011,10 @@ function read() {
 $('downloadReport').onclick = async () => {
   for (const id of ['water', 'budget', 'salt']) {
     const input = $(id)
-    if (!input.validity.valid && !input.validity.valueMissing && !input.reportValidity()) return
+    if (!input.reportValidity()) return
   }
   try {
     const data = { ...read(), pilot_example: field.pilot_example === true }
-    for (const [key, id] of [['water', 'water'], ['budget', 'budget'], ['salinity', 'salt']]) {
-      if (!$(id).value) data[key] = null
-    }
     const report = await request('/field-export', data)
     downloadJSON(report, 'earthlab-field-report.json')
   } catch (e) {
@@ -1769,8 +1769,7 @@ $('sampleDemo').onclick = async (e) => {
 $('name').textContent = 'Draw your field'
 $('region').textContent = 'Uzbekistan'
 $('size').textContent = '—'
-$('unknown').checked = true
-saltState()
+updateSalinityInput()
 center()
 view(tiles)
 draw(false)
