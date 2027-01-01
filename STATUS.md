@@ -2,6 +2,15 @@
 
 Updated 2026-12-30 · Historical screening prototype · Independent field validation remains open
 
+## Land cover and fertility · 2026-12-30
+
+- Show historical WorldCover classification as context. Entirely bare or
+  sparse fields show a field verification warning in the rating and combined map.
+  Test irrigation scenarios against the same warning and the scored crop factors.
+- Report organic carbon and total nitrogen for 0–30 cm with full coverage.
+  Flag very low organic carbon and show available NPK as a data gap.
+- Keep legacy SoilGrids snapshots readable. New downloads request total nitrogen.
+
 ## Automatic GIS salinity · 2026-12-30
 
 - Bundle the Wang et al. 2024 topsoil ECe raster clipped to the planner area.

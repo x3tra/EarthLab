@@ -20,6 +20,8 @@ LAYERS = {
     "clay": ("g/kg", 1),
 }
 DEPTHS = ("0-5", "5-15", "15-30", "30-60")
+TOPSOIL_DEPTHS = DEPTHS[:3]
+NITROGEN_LAYER = ("g/kg total nitrogen", 100)
 
 
 def overlaps(field, raster):
@@ -67,7 +69,10 @@ def soil_summary(field, snapshot):
     summaries = []
     for depth in DEPTHS:
         arrays = {}
-        for prop in LAYERS:
+        properties = dict(LAYERS)
+        if depth in TOPSOIL_DEPTHS and f"nitrogen_{depth}cm_mean.tif" in manifest["sha256"]:
+            properties["nitrogen"] = NITROGEN_LAYER
+        for prop in properties:
             name = f"{prop}_{depth}cm_mean.tif"
             path = snapshot / name
             if (
@@ -92,7 +97,7 @@ def soil_summary(field, snapshot):
                 elif signature != grid:
                     raise ValueError(f"Misaligned soil grid in {name}")
                 arrays[prop] = raster.read(1, masked=True)
-        for prop, (unit, divisor) in LAYERS.items():
+        for prop, (unit, divisor) in properties.items():
             name = f"{prop}_{depth}cm_mean.tif"
             summaries.append(
                 {

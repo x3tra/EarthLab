@@ -379,3 +379,27 @@ than the field, and the selected weather season does not change the raster
 year. This component cannot resolve within-field variation below the native
 grid or represent deeper soil salinity by itself.
 [Raster and attribution](data/salinity/README.md)
+
+## M4 · Land cover and fertility
+
+Class 60 of ESA WorldCover 2021 v200 indicates bare or sparse vegetation.
+It can include dunes, bare rock and exposed soil. The class triggers a
+site verification warning when it covers the entire field in the bundled
+overview. Land cover has no calibrated crop response in this screen.
+The coarse historical map may miss small fields or recent conversion.
+[ESA WorldCover product manual](https://worldcover2021.esa.int/data/docs/WorldCover_PUM_V2.0.pdf#page=15)
+
+Irrigation scenarios change the gross water supply term. Assessing a proposal
+for irrigated cultivation also requires effective rooting depth, water
+retention, drainage, root-zone salinity, available nutrients, access to usable
+water and the cost of site preparation and operation.
+[FAO land evaluation for irrigated agriculture](https://www.fao.org/4/x5648e/x5648e04.htm)
+
+The field report displays thickness-weighted means of 0–5, 5–15 and 15–30 cm
+SoilGrids predictions for organic carbon and total nitrogen. Carbon below
+2 g/kg (0.2%) is flagged using the very-poor organic carbon description in
+GAEZ 2009, section 6.3. The threshold flags a soil property. Crop response and
+fertilizer rates depend on locally comparable measurements of available
+nutrients, crop demand and management. Both mapped indicators are diagnostic.
+[FAO GAEZ model documentation](https://www.fao.org/fileadmin/user_upload/gaez/docs/GAEZ_Model_Documentation.pdf)
+· [ISRIC SoilGrids layer units](https://dev-docs.isric.containers.wur.nl/globaldata/soilgrids/SoilGrids_faqs_01.html)
