@@ -7,6 +7,7 @@ from datetime import date, timedelta
 from math import isfinite
 from pathlib import Path
 from statistics import fmean
+from typing import get_args
 
 from earthlab import land_cover as cover
 from earthlab.soil import DEPTHS
@@ -14,9 +15,13 @@ from earthlab.suitability import salinity as salt
 from earthlab.suitability.demand import CURVES, crop_demand, radiation_days
 from earthlab.suitability.fertility import (
     FAO_SOURCE,
+    FERTILITY_FACTOR,
+    GAEZ_SOURCE,
     SOILGRIDS_SOURCE,
+    FertilityMode,
     indicators,
     physical_indicators,
+    reference_response,
 )
 from earthlab.suitability.qualities import FRAMEWORK, crop_quality_audit
 from earthlab.suitability.scenario import scenario_adjustments
@@ -184,6 +189,7 @@ def evaluate(
     radiation=None,
     report=None,
     adjustments=None,
+    fertility_mode=None,
 ):
     rule = RULES[crop]
     cal = rule["calendar"]
@@ -206,9 +212,11 @@ def evaluate(
         missing.insert(0, "Full SoilGrids pH coverage at all four depths")
     factors.update(climate)
     direct_factors, evidence = direct_field_factors(
-        crop, report or {}, adjustments
+        crop, report or {}, adjustments, water=water, fertility_mode=fertility_mode
     )
     factors.update(direct_factors)
+    if evidence[FERTILITY_FACTOR]["status"] == "missing":
+        missing.append("Verified GAEZ topsoil fertility reference data")
     score = None if missing else round(100 * min(factors.values()), 1)
     limiting = (
         []
@@ -243,6 +251,7 @@ def evaluate(
         "sources": {
             "FAO land qualities Table 1A": FRAMEWORK,
             "FAO soil organic carbon": FAO_SOURCE,
+            "FAO GAEZ v4 fertility reference": GAEZ_SOURCE,
             "ISRIC SoilGrids": SOILGRIDS_SOURCE,
             "ESA WorldCover": cover.URL,
             "FAO salt tolerance A1.1": salt.SOURCE,
@@ -358,7 +367,7 @@ def crop_profile(crop):
     return json.loads(path.read_text())
 
 
-def direct_field_factors(crop, report, adjustments=None):
+def direct_field_factors(crop, report, adjustments=None, *, water=None, fertility_mode=None):
     """Add available crop-specific factors to the index when reviewed thresholds exist."""
     values = {}
     evidence = {}
@@ -385,6 +394,10 @@ def direct_field_factors(crop, report, adjustments=None):
     factor, evidence["Soil salinity"] = salt.response(crop, report, adjustments)
     if factor is not None:
         values["Soil salinity"] = factor
+
+    fertility, evidence[FERTILITY_FACTOR] = reference_response(crop, report, water, fertility_mode)
+    if fertility is not None:
+        values[FERTILITY_FACTOR] = fertility
 
     evidence["Land cover"] = cover.evidence(report)
     if "land_cover" in adjustments:
@@ -579,8 +592,10 @@ def crop_rank_key(row):
     return row["score"] is None, -(row["score"] or 0), row["crop"]
 
 
-def analyze(report, crops, water=None, scenario=None, *, rain_only=False):
+def analyze(report, crops, water=None, scenario=None, *, rain_only=False, fertility_mode=None):
     """Return a field-specific comparison without reading any sample inputs."""
+    if fertility_mode is not None and fertility_mode not in get_args(FertilityMode):
+        raise ValueError("Expected a supported GAEZ fertility reference mode.")
     assumed_rain_only = rain_only and water is None
     if assumed_rain_only:
         water = 0
@@ -612,6 +627,7 @@ def analyze(report, crops, water=None, scenario=None, *, rain_only=False):
             water,
             radiation=radiation,
             report=report,
+            fertility_mode=fertility_mode,
         )
         for name in crops
     ]
@@ -659,6 +675,7 @@ def analyze(report, crops, water=None, scenario=None, *, rain_only=False):
                     radiation,
                     report,
                     adjustments,
+                    fertility_mode,
                 )
             simulated["satellite"] = [
                 {
@@ -715,6 +732,7 @@ def analyze(report, crops, water=None, scenario=None, *, rain_only=False):
         "land_cover_gis": report.get("land_cover_gis"),
         "land_cover_evidence": cover.evidence(report),
         "soil_fertility": indicators(report),
+        "fertility_mode": fertility_mode,
         "soil_physics": physical_indicators(report),
         "topsoil_layers": [
             layer for layer in (report.get("soil") or {}).get("layers", [])
@@ -727,6 +745,7 @@ def analyze(report, crops, water=None, scenario=None, *, rain_only=False):
         "assumed_rain_only": assumed_rain_only,
         "basis": ("Rain-only scenario (irrigation unknown) · " if assumed_rain_only else "") + "Soil pH, temperature and water"
         + " · texture and land cover are context · salinity scores where supported"
+        + (" · partial GAEZ topsoil reference where applicable" if fertility_mode else "")
         + (
             " · irrigation unknown, rain-only gaps shown"
             if water is None

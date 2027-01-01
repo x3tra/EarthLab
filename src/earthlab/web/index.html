@@ -13,9 +13,9 @@
     <link rel="stylesheet" href="/static/style.css?v=crop-comparison-2" />
     <script defer src="/static/leaflet.js"></script>
     <script defer src="/static/crop-comparison.js?v=1"></script>
-    <script defer src="/static/app.js?v=soil-diagnostics-2"></script>
+    <script defer src="/static/app.js?v=gaez-fertility-1"></script>
   <script src="/static/preferences.js"></script>
-<script defer src="/static/localization.js?v=soil-diagnostics-2"></script>
+<script defer src="/static/localization.js?v=gaez-fertility-1"></script>
 </head>
   <body>
 <script src="/static/header.js?v=header-preferences-2"></script>
@@ -127,6 +127,21 @@
               ></label
             >
             <label><input type="checkbox" id="rainOnlyRank" checked /> Rank a rain-only scenario when irrigation is unknown</label>
+            <label>GAEZ fertility reference (optional)
+              <span class="control"><select id="fertilityMode">
+                <option value="">Not selected</option>
+                <option value="rainfed_low">Rain-fed · low inputs</option>
+                <option value="rainfed_intermediate">Rain-fed · intermediate inputs</option>
+                <option value="rainfed_high">Rain-fed · high inputs</option>
+                <option value="gravity_intermediate">Gravity irrigation · intermediate inputs</option>
+                <option value="gravity_high">Gravity irrigation · high inputs</option>
+                <option value="sprinkler_low">Sprinkler · low inputs</option>
+                <option value="sprinkler_intermediate">Sprinkler · intermediate inputs</option>
+                <option value="sprinkler_high">Sprinkler · high inputs</option>
+                <option value="drip_intermediate">Drip · intermediate inputs</option>
+                <option value="drip_high">Drip · high inputs</option>
+              </select><i data-i="chevron-down"></i></span>
+            </label>
             <div>
               <div class="row">
                 <label for="salt">Laboratory salinity (ECe)</label
