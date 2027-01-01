@@ -28,7 +28,9 @@ records. These observations have no locally validated crop suitability weights.
 ## Environmental factor inventory
 
 The JSON `factor_context` array reports the full analysis surface:
-soil pH, texture, salinity, NPK, air temperature, precipitation, soil moisture,
+soil pH, texture, salinity, organic carbon, total nitrogen, CEC, coarse fragments,
+water retention difference, the gap in plant-available NPK,
+air temperature, precipitation, soil moisture,
 irrigation availability, solar radiation, elevation, slope, NDVI, EVI, SAVI,
 NDMI, LST, actual evapotranspiration and land cover. Every entry names direct,
 indirect or availability influence and whether the observation is available.
@@ -51,9 +53,30 @@ when valid pixels cover the entire field within a 0.000001 area-fraction
 tolerance. It uses the modelled 0–30 cm value as a proxy for root-zone ECe.
 The estimate has a nominal 1 km resolution and its year is independent of
 the planner season. The JSON distinguishes GIS, laboratory and scenario
-inputs. A known
-non-cropland class is a current-land-use mask, not an agronomic penalty.
-Unknown labels do not score.
+inputs.
+
+The [bundled ESA WorldCover overview](../../../data/land_cover/README.md)
+provides historical land-cover context. An entirely bare or sparse field is
+marked for site verification in the ranking and combined map. Scores use
+the available crop and site factors. The report exports observed class,
+GIS coverage and the field verification flag in `land_cover_evidence`.
+An explicit land-cover record takes precedence over the GIS class.
+A `land_cover` What if input sets hypothetical field availability. This
+scenario is independent of the observed land-cover class.
+
+The `soil_fertility` object records SoilGrids organic carbon and total
+nitrogen in g/kg over 0–30 cm. The thickness-weighted means require full
+valid coverage at 0–5, 5–15 and 15–30 cm. FAO GAEZ marks organic carbon below
+2 g/kg (0.2%) as very poor. These mapped indicators describe nutrient context
+without estimating plant-available N, P or K. Existing snapshots can supply
+organic carbon. New downloads also request total nitrogen and pH 7 cation
+exchange capacity (`cec_cmolc_kg`). The `soil_physics` block reports coarse
+fragment volume percentage and the 33–1500 kPa retention difference in mm.
+This difference describes the top 30 cm only. It never augments water supply.
+The `topsoil_layers` list retains units, dates where provided, source URLs,
+coverage and checksums from the field report. Climate diagnostics include
+daily air temperature extremes and counts of subzero minima when both
+ERA5-Land series cover the entire crop window.
 
 The combined map accepts the same salinity inputs as query parameters.
 It uses the field-level salinity fit as a ceiling on the cell scores.

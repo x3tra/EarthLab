@@ -25,7 +25,7 @@ def test_pause_resume_and_delete(tmp_path, monkeypatch):
     key = field_key(record)
     calls = []
 
-    def collect(record, root, checkpoint):
+    def collect(record, root, checkpoint, *, soil_fetch):
         entered.set()
         release.wait(3)
         checkpoint()
@@ -53,7 +53,7 @@ def test_delete_paused_job(tmp_path, monkeypatch):
     record = {"season_start": "2025-10-01"}
     key = field_key(record)
 
-    def collect(record, root, checkpoint):
+    def collect(record, root, checkpoint, *, soil_fetch):
         entered.set()
         release.wait(3)
         checkpoint()
@@ -128,7 +128,11 @@ def test_named_download_validation_persistence_and_identity(tmp_path, monkeypatc
     assert response.status_code == 200
     prices = response.json()
     assert any(row["crop"] == "rice" and row["base_uzs_t"] for row in prices)
-    assert all(not row["base_uzs_t"] for row in prices if row["crop"] == "chickpea")
+    chickpea = [row for row in prices if row["crop"] == "chickpea"]
+    assert len(chickpea) == 12
+    assert {row["price_kind"] for row in chickpea} == {"nonseasonal_wholesale"}
+    assert {row["observed_on"] for row in chickpea} == {"2026-12-25"}
+    assert {row["base_uzs_t"] for row in chickpea} == {"20000000"}
     evidence = client.get(
         f"/downloads/{key}/file", params={"name": "reference-economics.json"}
     ).json()
@@ -167,7 +171,7 @@ def test_all_seasons_reuse_completed_and_restart_missing(tmp_path, monkeypatch):
     calls = []
     release = Event()
 
-    def collect(record, root, checkpoint):
+    def collect(record, root, checkpoint, *, soil_fetch):
         year = record["season_start"][:4]
         calls.append(year)
         assert release.wait(3)
@@ -300,3 +304,54 @@ def test_field_download_controls_cover_only_the_matching_boundary(tmp_path, monk
             downloads.JOBS.pop((root, key), None)
     assert client.post(f"{base}/delete").json()["states"] == dict.fromkeys(keys[:2], "deleted")
     assert [item["field_id"] for item in client.get("/downloads").json()] == keys[2:]
+
+
+def test_multi_season_soil_batch_and_legacy_upgrade(tmp_path, monkeypatch):
+    from urllib.parse import parse_qs, urlsplit
+
+    from earthlab.prototype import PROJECT
+
+    snapshot = PROJECT / "research/urgench/snapshot"
+    monkeypatch.setattr("earthlab.prototype.PROJECT", tmp_path)
+    root = tmp_path / "fields"
+    monkeypatch.setenv("EARTHLAB_FIELD_CACHE", str(root))
+    monkeypatch.setattr(collection, "SOURCES", ("soil",))
+    calls = []
+
+    def download(url):
+        layer = parse_qs(urlsplit(url).query)["COVERAGEID"][0]
+        calls.append(layer)
+        prop, suffix = layer.split("_", 1)
+        if prop in collection.TOPSOIL_LAYERS:
+            layer = "soc_" + suffix
+        return (snapshot / (layer + ".tif")).read_bytes()
+
+    monkeypatch.setattr(collection, "download", download)
+    client = TestClient(app)
+    plan = {"points": [[60.498, 41.56], [60.502, 41.56], [60.502, 41.562]], "name": "Batch"}
+    jobs = client.post("/downloads", json=plan).json()
+    for job in jobs.values():
+        wait_for(lambda job=job: downloads.state_for(root, job["field_id"]) == "collected")
+    assert len(set(calls)) == len(calls) == 35
+
+    folder = root / jobs["2024"]["field_id"]
+    prices = folder / "crop-prices.json"
+    prices.write_text('[{"archived": true}]')
+    soil = json.loads((folder / "soil.json").read_text())
+    soil["layers"] = [layer for layer in soil["layers"] if layer["property"] in collection.LAYERS]
+    write_json(folder / "soil.json", soil)
+    manifest_path = folder / "soil-inputs/manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    for name in collection.OPTIONAL_FILES:
+        (manifest_path.parent / name).unlink()
+        del manifest["urls"][name], manifest["sha256"][name]
+    write_json(manifest_path, manifest)
+    assert client.post("/downloads/status", json=plan).json()["2024"]["needs_soil"]
+    calls.clear()
+    response = client.post("/downloads", json=plan).json()["2024"]
+    wait_for(lambda: downloads.state_for(root, response["field_id"]) == "collected")
+    assert {layer + ".tif" for layer in calls} == collection.OPTIONAL_FILES
+    assert len(calls) == 15
+    assert "needs_soil" not in client.post("/downloads/status", json=plan).json()["2024"]
+    assert json.loads(prices.read_text()) == [{"archived": True}]
+    assert len(json.loads((folder / "field-report.json").read_text())["soil"]["layers"]) == 35

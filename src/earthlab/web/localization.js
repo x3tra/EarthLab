@@ -122,6 +122,29 @@ Factor|Фактор|Omil
 Remove factor|Убрать фактор|Omilni olib tashlash
 Close|Закрыть|Yopish
 Soil salinity|Засолённость почвы|Tuproq shoʻrlanishi
+Soil organic carbon|Органический углерод почвы|Tuproqdagi organik uglerod
+Cation exchange capacity|Ёмкость катионного обмена|Kation almashinish sig‘imi
+Coarse fragments|Крупные фрагменты почвы|Tuproqdagi yirik bo‘laklar
+Water retention difference|Разность водоудержания|Suv tutish farqi
+Retention of nutrient cations at pH 7 in 0–30 cm. This does not measure available NPK.|Характеризует удержание катионов при pH 7 в слое 0–30 см. По этому показателю нельзя определить доступные NPK.|0–30 sm qatlamda pH 7 da kationlarni ushlash qobiliyati. O‘zlashtiriladigan NPK miqdorini ko‘rsatmaydi.
+Volume share in 0–30 cm. Effective rooting depth remains unknown.|Доля по объёму в слое 0–30 см. Доступная корням глубина неизвестна.|0–30 sm qatlamdagi hajm ulushi. Ildizlar uchun mavjud chuqurlik noma’lum.
+Between 33 and 1500 kPa in 0–30 cm. Current water storage is unknown.|Для 33 и 1500 кПа в слое 0–30 см. Текущий запас воды неизвестен.|0–30 sm qatlamda 33 va 1500 kPa orasidagi farq. Joriy suv zaxirasi noma’lum.
+Total nitrogen|Общий азот|Umumiy azot
+Estimated|Оценка по данным карты|Xarita boʻyicha baho
+Context|Справочные данные|Maʼlumot uchun
+Bare/sparse vegetation|Голая поверхность или редкая растительность|Ochiq yer yoki siyrak oʻsimlik
+Very low organic carbon (below 2 g/kg in 0–30 cm). Irrigation alone does not address soil fertility.|Очень низкое содержание органического углерода в слое 0–30 см (ниже 2 г/кг). Полив сам по себе не повышает плодородие почвы.|0–30 sm qatlamda organik uglerod juda kam (2 g/kg dan past). Sugʻorishning oʻzi tuproq unumdorligini oshirmaydi.
+SoilGrids estimate for 0–30 cm.|Оценка SoilGrids для слоя 0–30 см.|0–30 sm qatlam uchun SoilGrids bahosi.
+Total nitrogen in 0–30 cm. Available nitrogen requires a soil test.|Общий азот в слое 0–30 см. Для определения доступного азота нужен анализ почвы.|0–30 sm qatlamdagi umumiy azot. Oʻsimlik oʻzlashtira oladigan azot uchun tuproq tahlili kerak.
+nutrient indicator|показатель плодородия|unumdorlik ko‘rsatkichi
+Field unavailable in this scenario|Участок недоступен в этом сценарии|Bu ssenariyda dala mavjud emas
+Preliminary|Предварительная оценка|Dastlabki baho
+site suitability unverified|пригодность участка не подтверждена|dala yaroqliligi tasdiqlanmagan
+Highest preliminary fit|Наивысшая предварительная оценка|Eng yuqori dastlabki baho
+Bare or sparse cover mapped. Suitability for cultivation is unverified.|На карте голая поверхность или редкая растительность. Пригодность для посевов не подтверждена.|Xaritada ochiq yer yoki siyrak oʻsimlik. Ekin ekishga yaroqlilik tasdiqlanmagan.
+Bare or sparse cover mapped. Suitability for cultivation is unverified. Check rooting depth, water retention, drainage, root-zone salinity and available nutrients on site.|На карте голая поверхность или редкая растительность. Пригодность для посевов не подтверждена. На участке нужно проверить глубину корнеобитаемого слоя, влагоёмкость, дренаж, засоление и доступные питательные вещества.|Xaritada ochiq yer yoki siyrak oʻsimlik. Ekin ekishga yaroqlilik tasdiqlanmagan. Ildiz qatlami chuqurligi, nam saqlash qobiliyati, drenaj, shoʻrlanish va oʻzlashtiriladigan oziqa moddalarini dalada tekshiring.
+Land availability|Доступность участка|Dalaning mavjudligi
+Use 0 to assume the field is unavailable or 1 to assume it is available.|0 — участок недоступен, 1 — участок доступен.|0 — dala mavjud emas, 1 — dala mavjud.
 Check your plan|Проверьте параметры|Parametrlarni tekshiring
 Save field|Сохранить поле|Dalani saqlash
 Field name|Название поля|Dala nomi

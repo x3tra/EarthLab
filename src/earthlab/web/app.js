@@ -308,7 +308,10 @@ function showMapValue(event) {
 }
 map.on('mousemove click', showMapValue)
 map.on('zoomstart dragstart', () => qualityTooltip.remove())
-$('map').addEventListener('mouseleave', () => qualityTooltip.remove())
+// Touch browsers can synthesize mouseleave immediately after a tap.
+$('map').addEventListener('pointerleave', event => {
+  if (event.pointerType === 'mouse') qualityTooltip.remove()
+})
 
 const scenarioFactors = {
   ph: ['Soil pH', 'pH change', -14, 14, 0.01, 'The shift applies to every available depth. Type a larger shift to extend the slider range.'],
@@ -316,7 +319,7 @@ const scenarioFactors = {
   irrigation: ['Irrigation', 'Seasonal irrigation', 0, 100000, 1, 'Use 0 for rain only. With unknown baseline irrigation, the original score uses soil and temperature.'],
   texture: ['Soil texture fit', 'Texture suitability (%)', 0, 100, 1, 'Hypothetical texture preference fit. This is a sensitivity value, not a new texture class.'],
   salinity: ['Soil salinity', 'ECe', 0, 100, 0.1, 'Absolute saturated-paste ECe in dS/m. Crop-specific reference thresholds are applied when available.'],
-  land_cover: ['Land cover', 'Land availability', 0, 1, 0.1, 'Use 0 for unavailable land or 1 for cropland.'],
+  land_cover: ['Land availability', 'Land availability', 0, 1, 1, 'Use 0 to assume the field is unavailable or 1 to assume it is available.'],
   soil_moisture: ['Soil moisture', 'Volumetric moisture', 0, 1, 0.001, 'ERA5-Land volumetric soil moisture context. No crop-specific threshold is calibrated.'],
   precipitation: ['Precipitation', 'Seasonal precipitation (mm)', 0, 10000, 1, 'Hypothetical seasonal precipitation. Irrigation is added to gross supply.'],
   radiation: ['Solar radiation', 'Radiation change (MJ/m²/day)', -30, 30, 0.1, 'Shifts each daily radiation reading and recalculates crop evapotranspiration demand.'],
@@ -534,7 +537,7 @@ const mapScenario = scenarioControls('mapWhatIf', () => refreshFieldMap({keepLay
 const signed = (value, digits = 1) => (value > 0 ? '+' : '') + value.toFixed(digits)
 function scenarioValue(factor, value) {
   if (factor === 'irrigation') return `${fmt(value)} m³/ha`
-  if (factor === 'land_cover') return value >= 0.5 ? 'Cropland' : 'Unavailable'
+  if (factor === 'land_cover') return value >= 0.5 ? 'Available' : 'Unavailable'
   if (factor === 'soil_moisture') return `${value.toFixed(3)} m³/m³`
   if (factor === 'texture') return `${Math.round(value)}%`
   if (factor === 'salinity') return `${value.toFixed(1)} dS/m`
@@ -624,6 +627,7 @@ async function refreshFieldMap({keepLayer = false} = {}) {
       }
       params.set('mode', 'combined')
       if ($('water').value) params.set('irrigation_m3_ha', number('water'))
+      else if ($('rainOnlyRank').checked) params.set('irrigation_m3_ha', 0)
       if (!$('salt').validity.valid) {
         status.textContent = 'Correct the soil salinity in Planting inputs.'
         return
@@ -651,15 +655,21 @@ async function refreshFieldMap({keepLayer = false} = {}) {
       : 'SoilGrids · 250 m · pH at 0–60 cm. This layer rates pH fit only. Yield, salinity and water are outside this score.'
     if (combined) {
       const waterFit = data.factors.Water
+      const assumedRain = !$('water').value && $('rainOnlyRank').checked &&
+        !scenarioItems(scenario).some(item => item.factor === 'irrigation')
       const water = waterFit == null
         ? `Irrigation unknown. Rain-only gap ${data.water_gap_mm?.join('–') ?? '—'} mm.`
+        : assumedRain ? `Rain-only scenario · Water fit ${waterFit}/100.`
         : `Water fit ${waterFit}/100 with ${fmt(data.irrigation_m3_ha)} m³/ha irrigation.`
       const saltFit = data.factors['Soil salinity']
       const evidence = data.salinity_evidence
       const salt = saltFit == null ? 'Soil salinity not scored.' :
         `Soil salinity fit ${saltFit}/100 (ECe ${evidence.field_ec_e} dS/m).` +
         (evidence.input === 'gis' ? ' GIS estimate · 2024 · 0–30 cm · 1 km.' : '')
-      basis = `Combined historical score. Temperature fit ${data.factors.Temperature}/100. ${water} ${salt} Soil pH varies by mapped cell. Other factors apply across the field.`
+      const cover = data.land_cover_evidence?.requires_site_verification
+        ? ' · Bare or sparse cover mapped. Suitability for cultivation is unverified.'
+        : ''
+      basis = `Combined historical score. Temperature fit ${data.factors.Temperature}/100. ${water} ${salt}${cover} Soil pH varies by mapped cell. Other factors apply across the field.`
     }
     const range = data.image ? ` Field values ${data.min} to ${data.max}. ${fmt(Math.round(data.coverage * 100))}% coverage.` : ' No usable pixels inside the field.'
     const baseline = data.scenario?.baseline
@@ -726,7 +736,7 @@ $('openFieldMap').onclick = async () => {
   }
 }
 $('fieldMapLayer').onchange = $('fieldMapMonth').onchange = refreshFieldMap
-for (const id of ['water', 'salt', 'saltMethod', 'unknown']) {
+for (const id of ['water', 'salt', 'saltMethod', 'unknown', 'rainOnlyRank']) {
   $(id).addEventListener('change', () => {
     if (mapTask && $('fieldMapLayer').value.endsWith(' · combined')) {
       refreshFieldMap({keepLayer: true})
@@ -1037,7 +1047,7 @@ function renderCollection() {
   })
   const complete = seasons.every(season => {
     const job = collection.jobs?.[season]
-    return job?.state === 'collected' && !job.needs_salinity
+    return job?.state === 'collected' && !job.needs_salinity && !job.needs_soil
   })
   const active = states.some(state => collectionActive.has(state))
   const button = $('collect')
@@ -1085,7 +1095,7 @@ function updateCollection(jobs) {
     const prior = collection.jobs?.[season]
     if (prior?.state === job.state && prior.field_id === job.field_id &&
         prior.archive_ready_on === job.archive_ready_on &&
-        prior.needs_salinity === job.needs_salinity) jobs[season] = prior
+        prior.needs_salinity === job.needs_salinity && prior.needs_soil === job.needs_soil) jobs[season] = prior
     if (['missing', 'deleting'].includes(job.state)) delete collection.snapshots[season]
   }
   collection.jobs = jobs
@@ -1381,7 +1391,7 @@ function renderCropComparison({reorder = true} = {}) {
   if (top == null) $('best').textContent = 'Insufficient data for this comparison'
   else if (criterion === 'suitability' && top === 0) $('best').textContent = 'No match in the screening range'
   else {
-    const title = criterion === 'suitability' ? 'Highest model fit' :
+    const title = criterion === 'suitability' ? (analysisReport?.land_cover_evidence?.requires_site_verification ? 'Highest preliminary fit' : 'Highest model fit') :
       criterion === 'water' ? 'Lowest seasonal water demand' :
       economicBasis === 'historical' ? 'Highest historical case margin' : 'Highest scenario margin'
     $('best').textContent = title + ': ' + leader.map(entry => entry.row.crop).join(' & ')
@@ -1407,6 +1417,7 @@ function updateCropCard(card, base, row, compare, water) {
   factors.forEach((element) => {
     const key = element.dataset.factor
     const current = row.factors[key]
+    element.hidden = current == null && base.factors[key] == null
     const baseline = base.factors[key]
     const value = element.querySelector('b')
     value.textContent = compare && baseline !== current ?
@@ -1511,6 +1522,9 @@ function renderAnalysis(report, input) {
   const top = report.crops[0]?.score
   $('basis').textContent = top == null ? 'Download field data or choose a completed season. Missing observations are listed below.' :
     report.basis + (report.irrigation_m3_ha == null ? '' : ' · ' + fmt(report.irrigation_m3_ha) + ' m³/ha') + '. The lowest factor sets the index. This is a historical comparison, not a forecast. Only scored crops are compared.'
+  const siteCheck = $('landCoverWarning')
+  siteCheck.hidden = !report.land_cover_evidence?.requires_site_verification
+  siteCheck.textContent = 'Bare or sparse cover mapped. Suitability for cultivation is unverified. Check rooting depth, water retention, drainage, root-zone salinity and available nutrients on site.'
   $('profile').textContent = 'SoilGrids pH in water · ' + (Object.entries(report.ph_by_depth_cm).map(([depth, value]) => depth + ' cm: ' + value.toFixed(2)).join(' · ') || 'Unavailable')
   const hasLabEce = input.salinity != null && input.salinity_method === 'saturated_paste_extract'
   showGisSalinity($('salinitySummary'), hasLabEce ? null : report.salinity_gis)
@@ -1539,9 +1553,11 @@ function renderAnalysis(report, input) {
         <span class="crop-score-delta" hidden></span>
       </div></div>
       <p class="crop-condition"></p>
-      <div class="factors">${Object.keys(row.factors).map(key =>
+      <div class="factors">${Array.from(new Set([...Object.keys(row.factors), 'Water', 'Soil salinity', 'Soil texture'])).filter(key => key !== 'Land cover').map(key =>
         `<div data-factor="${key}">${key} <b></b><meter aria-label="${key}" max="100"></meter></div>`
-      ).join('')}</div>
+      ).join('')}
+        <div data-factor="Land cover" hidden>Land availability <b></b><meter aria-label="Land availability" max="100"></meter></div>
+      </div>
       ${row.economics && !row.economics.fictional ? `
       <div class="crop-economics">
         <div class="economics-heading">

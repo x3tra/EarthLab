@@ -14,12 +14,20 @@ from time import sleep
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
+import rasterio
 import requests
 from shapely.geometry import shape
 
 from earthlab import salinity_gis, sentinel
 from earthlab.indicators import regional_classes, vegetation
-from earthlab.soil import DEPTHS, LAYERS, soil_summary
+from earthlab.soil import (
+    DEPTHS,
+    LAYERS,
+    OPTIONAL_FILES,
+    TOPSOIL_DEPTHS,
+    TOPSOIL_LAYERS,
+    soil_summary,
+)
 from earthlab.weather import summarize_weather
 
 LOCKS = [Lock() for _ in range(32)]
@@ -74,47 +82,109 @@ def download(url, *, read_timeout=30):
         sleep(delay)
 
 
-def acquire_soil(field, folder):
+def needs_soil_update(folder):
+    """Offer missing topsoil downloads for existing raster-backed fields."""
+    path = folder / "soil.json"
+    if not path.is_file() or not (folder / "soil-inputs/manifest.json").is_file():
+        return False
+    layers = json.loads(path.read_text()).get("layers", [])
+    return bool(OPTIONAL_FILES.difference(layer.get("file") for layer in layers))
+
+
+def soil_url(bounds, prop, depth):
+    west, south, east, north = bounds
+    crs = "http://www.opengis.net/def/crs/EPSG/0/4326"
+    query = urlencode(
+        {
+            "map": f"/map/{prop}.map",
+            "SERVICE": "WCS",
+            "VERSION": "2.0.1",
+            "REQUEST": "GetCoverage",
+            "COVERAGEID": f"{prop}_{depth}cm_mean",
+            "FORMAT": "image/tiff",
+            "SUBSETTINGCRS": crs,
+            "OUTPUTCRS": crs,
+            "SUBSET": [
+                f"Long({west - 0.004:.6f},{east + 0.004:.6f})",
+                f"Lat({south - 0.004:.6f},{north + 0.004:.6f})",
+            ],
+        },
+        doseq=True,
+    )
+    return f"{SOIL}?{query}"
+
+
+def soil_batch():
+    """Share identical WCS requests only within one multi-season download."""
+    cache = {}
+    guard = Lock()
+
+    def fetch(url):
+        checkpoint()
+        with guard:
+            if url not in cache:
+                cache[url] = download(url)
+            return cache[url]
+
+    return fetch
+
+
+def acquire_soil(field, folder, fetch=None):
+    """Keep accepted files on retry. Publish new layers only after validation."""
+    fetch = fetch or download
     target = folder / "soil-inputs"
-    if target.exists():
-        return soil_summary(field, target)
+    if target.is_symlink():
+        raise ValueError("Linked soil directories are not supported.")
     west, south, east, north = field.bounds
     if (east - west) * (north - south) > 1:
         raise ValueError("Field extent exceeds the supported soil request size.")
     with TemporaryDirectory(dir=folder) as temp:
         stage = Path(temp)
         manifest = {"urls": {}, "sha256": {}}
-        for prop in LAYERS:
-            for depth in DEPTHS:
-                layer = f"{prop}_{depth}cm_mean"
-                name = layer + ".tif"
-                crs = "http://www.opengis.net/def/crs/EPSG/0/4326"
-                # Include one neighbouring cell on each side, even for small fields.
-                query = urlencode(
-                    {
-                        "map": f"/map/{prop}.map",
-                        "SERVICE": "WCS",
-                        "VERSION": "2.0.1",
-                        "REQUEST": "GetCoverage",
-                        "COVERAGEID": layer,
-                        "FORMAT": "image/tiff",
-                        "SUBSETTINGCRS": crs,
-                        "OUTPUTCRS": crs,
-                        "SUBSET": [
-                            f"Long({west - 0.004:.6f},{east + 0.004:.6f})",
-                            f"Lat({south - 0.004:.6f},{north + 0.004:.6f})",
-                        ],
-                    },
-                    doseq=True,
-                )
-                url = f"{SOIL}?{query}"
-                data = download(url)
-                (stage / name).write_bytes(data)
+        if target.exists():
+            manifest = json.loads((target / "manifest.json").read_text())
+        added = []
+        grid = None
+        for prop in (*LAYERS, *TOPSOIL_LAYERS):
+            optional = prop in TOPSOIL_LAYERS
+            for depth in TOPSOIL_DEPTHS if optional else DEPTHS:
+                name = f"{prop}_{depth}cm_mean.tif"
+                path = stage / name
+                if name in manifest["sha256"]:
+                    if (target / name).is_symlink():
+                        raise ValueError("Linked soil files are not supported.")
+                    os.link(target / name, path)
+                    if grid is None:
+                        with rasterio.open(path) as src:
+                            grid = (src.shape, src.transform, src.crs)
+                    continue
+                url = soil_url(field.bounds, prop, depth)
+                try:
+                    data = fetch(url)
+                    # WCS can return an XML exception with HTTP 200.
+                    with rasterio.io.MemoryFile(data) as mem, mem.open() as src:
+                        signature = (src.shape, src.transform, src.crs)
+                        if (src.driver != "GTiff" or src.count != 1
+                                or (grid is not None and signature != grid)):
+                            raise ValueError("Unexpected SoilGrids raster.")
+                        src.read(1)
+                        grid = signature
+                except (requests.RequestException, rasterio.errors.RasterioError, OSError, ValueError):
+                    if not optional:
+                        raise
+                    continue
+                path.write_bytes(data)
+                added.append(name)
                 manifest["urls"][name] = url
                 manifest["sha256"][name] = hashlib.sha256(data).hexdigest()
         write_json(stage / "manifest.json", manifest)
         result = soil_summary(field, stage)
-        stage.rename(target)
+        if target.exists():
+            for name in added:
+                os.replace(stage / name, target / name)
+            os.replace(stage / "manifest.json", target / "manifest.json")
+        else:
+            stage.rename(target)
         return result
 
 
@@ -261,10 +331,10 @@ def field_key(record):
     return hashlib.sha256(json.dumps(record, sort_keys=True).encode()).hexdigest()
 
 
-def collect(record, root, checkpoint=lambda: None):
+def collect(record, root, checkpoint=lambda: None, *, soil_fetch=None):
     CONTEXT.checkpoint = checkpoint
     try:
-        return _collect(record, root, checkpoint)
+        return _collect(record, root, checkpoint, soil_fetch)
     finally:
         del CONTEXT.checkpoint
 
@@ -294,7 +364,7 @@ def save_salinity(folder, record):
     return result
 
 
-def _collect(record, root, checkpoint):
+def _collect(record, root, checkpoint, soil_fetch):
     key = field_key(record)
     folder = root / key
     field = shape(record["boundary"])
@@ -308,11 +378,13 @@ def _collect(record, root, checkpoint):
         for source in SOURCES:
             checkpoint()
             path = folder / f"{source}.json"
-            if source in {"soil", "gaez"} and path.exists():
+            if path.exists() and (source == "gaez" or (source == "soil" and not needs_soil_update(folder))):
                 continue
             try:
                 if source == "soil":
-                    result = acquire_soil(field, folder)
+                    result = acquire_soil(field, folder, soil_fetch)
+                    if result.get("missing_optional_files"):
+                        errors["topsoil"] = "Some optional SoilGrids layers are unavailable. Retry to fill gaps."
                 elif source == "gaez":
                     result = regional_classes(field.representative_point())
                 elif source == "surface":
@@ -324,6 +396,8 @@ def _collect(record, root, checkpoint):
                             "Seasonal moisture or radiation coverage is incomplete."
                         )
                 elif source == "sentinel2":
+                    if path.exists() and json.loads(path.read_text()).get("complete"):
+                        continue
                     result = acquire_scenes(folder, record["boundary"], start, end)
                     if not result["complete"]:
                         errors[source] = (
@@ -360,7 +434,8 @@ def _collect(record, root, checkpoint):
         soil_path = folder / "soil.json"
         if soil_path.exists():
             layers = json.loads(soil_path.read_text())["layers"]
-            if any(layer["valid_field_fraction"] < 0.999999 for layer in layers):
+            if any(layer["valid_field_fraction"] < 0.999999
+                   for layer in layers if layer["property"] in LAYERS):
                 errors["soil"] = "Some soil layers have incomplete field coverage."
         status = {
             "field_id": key,

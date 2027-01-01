@@ -19,6 +19,7 @@ from earthlab.collection import (
     collect,
     field_key,
     field_lock,
+    needs_soil_update,
     save_salinity,
     write_json,
 )
@@ -84,7 +85,7 @@ def archive_info(record, state):
     return {}
 
 
-def start(root, key, record, name=None):
+def start(root, key, record, name=None, *, soil_fetch=None):
     folder = folder_for(root, key)
     # API calls serialize creation through this shared condition.
     with GUARD:
@@ -101,7 +102,7 @@ def start(root, key, record, name=None):
         previous = JOBS.get((root, key))
         if previous and previous.state in {"running", "pausing", "paused", "deleting"}:
             return previous
-        if state_for(root, key) == "collected":
+        if state_for(root, key) == "collected" and not needs_soil_update(folder):
             if not (folder / SALINITY_FILE).is_file():
                 with field_lock(folder, key):
                     save_salinity(folder, record)
@@ -114,9 +115,12 @@ def start(root, key, record, name=None):
         def run():
             try:
                 job.checkpoint()
-                write_json(folder / PRICE_SNAPSHOT, price_rows())
-                write_json(folder / REFERENCE_TABLE.name, reference_economics())
-                result = collect(record, root, checkpoint=job.checkpoint)
+                # A soil refresh or retry must not replace dated price snapshots.
+                if not (folder / PRICE_SNAPSHOT).exists():
+                    write_json(folder / PRICE_SNAPSHOT, price_rows())
+                if not (folder / REFERENCE_TABLE.name).exists():
+                    write_json(folder / REFERENCE_TABLE.name, reference_economics())
+                result = collect(record, root, checkpoint=job.checkpoint, soil_fetch=soil_fetch)
                 with job.condition:
                     job.checkpoint()
                     job.state = result["status"]

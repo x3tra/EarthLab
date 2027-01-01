@@ -39,16 +39,15 @@ Press `Ctrl+C` in the terminal to stop the server.
 | [pilot](pilot/README.md) | Single optional Urgench test dataset |
 | [environmental_data](environmental_data/README.md) | Local access to soil and weather records saved for drawn fields |
 
-In the development workspace, historical downloads, screenshots and test
-artifacts are indexed in `.local/archive/README.md`. Git worktrees are grouped
-under `.worktrees/`; the active planner runs from this checkout.
-
 ### Field planner
 
 Select **Open pilot example** and **Analyze field** for an offline historical comparison.
 For your own boundary, draw and name the field, then use **Download field data**
 to collect every listed season. Choose a season to analyze and expand
-**Available crops** to see readiness gaps.
+**Available crops** to see readiness gaps. In **Analyze field**, open
+**All suitability factors** for the GIS soil estimates and data gaps.
+For an older saved boundary, **Download field data** also requests missing
+topsoil rasters. The offline pilot keeps its original data.
 See [M4 methods](SCIENCE.md#m4--historical-crop-suitability-screening) for limits.
 
 

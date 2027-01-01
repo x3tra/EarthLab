@@ -134,3 +134,16 @@ technical details retain their original text.
 The planner and crop prices show the installed EarthLab release and the short
 Git revision in their shared header. The `-dirty` suffix indicates local changes.
 When Git metadata is unavailable, the header shows the release alone.
+
+### Land cover and fertility
+
+The analysis lists mapped organic carbon, total nitrogen, CEC, coarse fragments
+and the water retention difference for 0–30 cm
+under **All suitability factors**. Very low organic carbon is flagged.
+Available N, P and K require field soil tests.
+
+A field wholly mapped as bare or sparse by the coarse 2021 WorldCover
+overview shows a notice in **Analyze field** and the combined crop map.
+The notice flags the need to verify rooting depth, water retention, drainage,
+root-zone salinity and available nutrients before interpreting the historical
+score as evidence for cultivation. Irrigation scenarios retain the notice.

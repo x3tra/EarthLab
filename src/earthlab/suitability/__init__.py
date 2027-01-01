@@ -8,9 +8,16 @@ from math import isfinite
 from pathlib import Path
 from statistics import fmean
 
+from earthlab import land_cover as cover
 from earthlab.soil import DEPTHS
 from earthlab.suitability import salinity as salt
 from earthlab.suitability.demand import CURVES, crop_demand, radiation_days
+from earthlab.suitability.fertility import (
+    FAO_SOURCE,
+    SOILGRIDS_SOURCE,
+    indicators,
+    physical_indicators,
+)
 from earthlab.suitability.qualities import FRAMEWORK, crop_quality_audit
 from earthlab.suitability.scenario import scenario_adjustments
 from earthlab.weather import RAIN, TEMPERATURE, summarize_weather
@@ -86,15 +93,17 @@ def soil_profile(soil):
     profile = {}
     for layer in (soil or {}).get("layers", []):
         value = layer.get("mean")
+        depth = layer.get("depth_cm")
+        if layer.get("property") != "phh2o" or depth not in DEPTHS:
+            continue
+        coverage = layer.get("valid_field_fraction")
         if (
-            layer.get("property") == "phh2o"
-            and layer.get("unit") == "pH in water"
-            and layer.get("depth_cm") in DEPTHS
-            and (layer.get("valid_field_fraction") or 0) >= 0.999999
-            and isinstance(value, (int, float))
-            and 0 <= value <= 14
+            depth in profile or layer.get("unit") != "pH in water"
+            or type(coverage) not in (int, float) or not 0.999999 <= coverage <= 1
+            or type(value) not in (int, float) or not 0 < value <= 14
         ):
-            profile[layer["depth_cm"]] = value
+            return {}
+        profile[depth] = value
     return profile
 
 
@@ -197,7 +206,7 @@ def evaluate(
         missing.insert(0, "Full SoilGrids pH coverage at all four depths")
     factors.update(climate)
     direct_factors, evidence = direct_field_factors(
-        crop, report or {}, ph, adjustments
+        crop, report or {}, adjustments
     )
     factors.update(direct_factors)
     score = None if missing else round(100 * min(factors.values()), 1)
@@ -208,12 +217,16 @@ def evaluate(
     )
     if missing:
         status = "Insufficient field data"
+    elif factors.get("Land cover") == 0:
+        status = "Field unavailable in this scenario"
     elif min(factors.values()) == 0:
         status = "Outside screening range"
     elif water is not None and details["gap_mm"][0] > 0:
         status = "Water shortfall"
     elif water is None:
         status = "Conditional · irrigation unverified"
+    elif evidence["Land cover"]["requires_site_verification"]:
+        status = "Preliminary · site suitability unverified"
     else:
         status = "Conditional match"
     row = {
@@ -229,6 +242,9 @@ def evaluate(
         "direct_factor_evidence": evidence,
         "sources": {
             "FAO land qualities Table 1A": FRAMEWORK,
+            "FAO soil organic carbon": FAO_SOURCE,
+            "ISRIC SoilGrids": SOILGRIDS_SOURCE,
+            "ESA WorldCover": cover.URL,
             "FAO salt tolerance A1.1": salt.SOURCE,
             "FAO EcoCrop": ECO + str(rule["id"]),
             **({"FAO Table 5": WATER} if rule["water"] else {}),
@@ -342,18 +358,18 @@ def crop_profile(crop):
     return json.loads(path.read_text())
 
 
-def direct_field_factors(crop, report, profile, adjustments=None):
+def direct_field_factors(crop, report, adjustments=None):
     """Add available crop-specific factors to the index when reviewed thresholds exist."""
     values = {}
     evidence = {}
     adjustments = adjustments or {}
     texture = soil_texture(report)
-    crop_texture = (
-        (crop_profile(crop).get("requirements") or {})
-        .get("soil", {})
-        .get("texture", [])
-    )
     if texture:
+        crop_texture = (
+            (crop_profile(crop).get("requirements") or {})
+            .get("soil", {})
+            .get("texture", [])
+        )
         field_texture = texture["class"]
         if crop_texture and "texture" in adjustments:
             values["Soil texture"] = adjustments["texture"] / 100
@@ -370,56 +386,27 @@ def direct_field_factors(crop, report, profile, adjustments=None):
     if factor is not None:
         values["Soil salinity"] = factor
 
-    land_cover = report.get("land_cover")
+    evidence["Land cover"] = cover.evidence(report)
     if "land_cover" in adjustments:
-        land_cover = "Cropland" if adjustments["land_cover"] >= 0.5 else "Non-cropland"
-    if land_cover:
-        label = str(land_cover).strip().casefold().replace("_", "-")
-        # ESA WorldCover class labels are a current-use mask, not biology.
-        non_cropland = {
-            "non-cropland", "non cropland", "noncropland", "tree cover",
-            "shrubland", "grassland", "built-up", "bare/sparse vegetation",
-            "snow and ice", "permanent water bodies", "herbaceous wetland",
-            "mangroves", "moss and lichen",
-        }
-        if label == "cropland":
-            values["Land cover"] = 1.0
-        elif label in non_cropland:
-            values["Land cover"] = 0.0
-        evidence["Land cover"] = {"field": land_cover, "recognized": label == "cropland" or label in non_cropland}
+        # Only an explicit scenario can set field availability.
+        available = adjustments["land_cover"] >= 0.5
+        values["Land cover"] = float(available)
+        evidence["Land cover"]["scenario_available"] = available
     return values, evidence
 
 
 def latest_indices(report, start, end):
     """Return latest valid vegetation indices inside the season, for context only."""
-    latest = []
-    for key, source in (
-        ("sentinel2", "Sentinel-2 field pixels"),
-        ("vegetation", "MODIS 250 m point"),
-    ):
-        rows = (report.get(key) or {}).get("observations", [])
-        for name in ("ndvi", "evi", "ndmi", "savi"):
-            readings = []
-            for row in rows:
-                day = (row.get("date") or "")[:10]
-                value = row.get("means", row).get(name)
-                if (
-                    start.isoformat() <= day <= end.isoformat()
-                    and type(value) in (int, float)
-                    and isfinite(value)
-                ):
-                    readings.append((day, float(value)))
-            if readings:
-                day, value = max(readings)
-                latest.append(
-                    {
-                        "factor": name.upper(),
-                        "value": round(value, 3),
-                        "date": day,
-                        "source": source,
-                    }
-                )
-    return latest
+    # Sentinel-2 comes first and wins ties with the coarser MODIS point.
+    latest = {}
+    for reading in satellite_guidance(report, start, end):
+        name = reading["index"]
+        if name not in latest or reading["date"] > latest[name]["date"]:
+            latest[name] = {
+                "factor": name, "value": reading["value"],
+                "source": reading["source"], "date": reading["date"],
+            }
+    return list(latest.values())
 
 
 def environmental_context(report, weather, profile, water, irrigation_assumed=False):
@@ -462,7 +449,28 @@ def environmental_context(report, weather, profile, water, irrigation_assumed=Fa
         add("Soil salinity", "direct", "Available", salinity, "dS/m", "Measured field record")
     else:
         add("Soil salinity", "direct", "Estimated", salinity, "dS/m",
-            report["salinity_gis"]["source"], "Topsoil GIS proxy for root-zone ECe.")
+            report["salinity_gis"].get("source", "GIS"), "Topsoil GIS proxy for root-zone ECe.")
+    fertility = indicators(report)
+    carbon = fertility["organic_carbon_g_kg"]
+    nitrogen = fertility["total_nitrogen_g_kg"]
+    add("Soil organic carbon", "nutrient indicator", "Estimated" if carbon is not None else "Missing",
+        carbon, "g/kg", "ISRIC SoilGrids",
+        "Very low organic carbon (below 2 g/kg in 0–30 cm). Irrigation alone does not address soil fertility."
+        if fertility["very_low_organic_carbon"] else "SoilGrids estimate for 0–30 cm.")
+    add("Total nitrogen", "nutrient indicator", "Estimated" if nitrogen is not None else "Missing",
+        nitrogen, "g/kg", "ISRIC SoilGrids",
+        "Total nitrogen in 0–30 cm. Available nitrogen requires a soil test.")
+    physics = physical_indicators(report)
+    for name, value, unit, note in (
+        ("Cation exchange capacity", fertility["cec_cmolc_kg"], "cmol(c)/kg",
+         "Retention of nutrient cations at pH 7 in 0–30 cm. This does not measure available NPK."),
+        ("Coarse fragments", physics["coarse_fragments_vol_pct"], "vol%",
+         "Volume share in 0–30 cm. Effective rooting depth remains unknown."),
+        ("Water retention difference", physics["retention_33_1500_mm"], "mm",
+         "Between 33 and 1500 kPa in 0–30 cm. Current water storage is unknown."),
+    ):
+        add(name, "nutrient indicator" if name == "Cation exchange capacity" else "indirect",
+            "Estimated" if value is not None else "Missing", value, unit, "ISRIC SoilGrids", note)
     add("NPK", "direct", "Missing", None, None, None,
         "Available soil N, P and K measurements are not collected as comparable field evidence.")
     add("Air temperature", "direct", "Available" if seasonal.get("mean_temperature_c") is not None else "Missing",
@@ -488,11 +496,11 @@ def environmental_context(report, weather, profile, water, irrigation_assumed=Fa
     add("Water availability", "direct", water_status,
         None if irrigation_assumed else water, "m³/ha", "User irrigation record",
         "Rain-only assumption; irrigation supply is not measured." if irrigation_assumed else None)
-    radiation = daily.get("shortwave_radiation_sum_era5", [])
-    radiation_values = [v for v in radiation if type(v) in (int, float) and isfinite(v)]
+    radiation_values = [v for v in radiation_days(surface).values()
+                        if type(v) in (int, float) and isfinite(v) and v >= 0]
     add("Solar radiation", "direct", "Available" if radiation_values else "Missing",
         round(fmean(radiation_values), 2) if radiation_values else None,
-        "MJ/m²/day", "ERA5-Land")
+        "MJ/m²/day", "ERA5")
     elevation = surface.get("elevation_m")
     add("Elevation", "indirect", "Available" if isinstance(elevation, (int, float)) else "Missing",
         round(elevation, 1) if isinstance(elevation, (int, float)) else None,
@@ -512,25 +520,29 @@ def environmental_context(report, weather, profile, water, irrigation_assumed=Fa
         "MOD11A2 Land Surface Temperature is not collected.")
     add("Actual evapotranspiration", "indirect", "Missing", None, "mm", None,
         "Reference and estimated crop demand are used for water; MOD16 actual ET is not collected.")
-    land_cover = report.get("land_cover")
-    if land_cover is None:
-        gaez = report.get("gaez") or {}
-        land_cover = gaez.get("land_cover")
-    add("Land cover", "availability restriction", "Available" if land_cover else "Missing",
-        land_cover, None, "ESA WorldCover" if land_cover else None,
-        "A cropland class is contextual and does not prove current field use.")
+    cover_evidence = cover.evidence(report)
+    cover_gis = cover_evidence["gis"] or {}
+    land_cover = cover_evidence["field"]
+    cover_note = "Historical land cover is context for the suitability screen."
+    cover_status = "Context" if cover_evidence["recognized"] else "Missing"
+    if cover_gis.get("valid_field_fraction", 0) > 0:
+        cover_status = "Context"
+        bare_share = 100 * cover_gis["bare_fraction"]
+        cover_note += f" Mapped bare or sparse cover: {bare_share:.1f}% of the field."
+    add("Land cover", "indirect", cover_status, land_cover,
+        None, cover.SOURCE if cover_gis else None, cover_note)
     crop_dependent = {
         "Soil pH",
         "Soil salinity",
         "Air temperature",
         "Precipitation",
         "Water availability",
-        "Land cover",
     }
     for factor in factors:
         factor["role"] = (
             "Scored when crop-specific evidence and field measurement are available"
             if factor["key"] in crop_dependent
+            else "Used in radiation-based water demand" if factor["key"] == "Solar radiation"
             else "Context only; no calibrated crop threshold"
         )
     return factors
@@ -584,6 +596,8 @@ def analyze(report, crops, water=None, scenario=None, *, rain_only=False):
         raise ValueError("Expected October through June or September.")
     if not crops or len(set(crops)) != len(crops):
         raise ValueError("Select distinct crops.")
+    if not report.get("land_cover") and report.get("land_cover_gis") is None:
+        report = {**report, "land_cover_gis": cover.summarize(report.get("boundary"))}
     profile = soil_profile(report.get("soil"))
     weather = weather_data(report, year)
     if any(gaps(RULES.get(name, {})) for name in crops):
@@ -698,12 +712,21 @@ def analyze(report, crops, water=None, scenario=None, *, rain_only=False):
         "irrigation_m3_ha": water,
         "crops": rows,
         "salinity_gis": report.get("salinity_gis"),
+        "land_cover_gis": report.get("land_cover_gis"),
+        "land_cover_evidence": cover.evidence(report),
+        "soil_fertility": indicators(report),
+        "soil_physics": physical_indicators(report),
+        "topsoil_layers": [
+            layer for layer in (report.get("soil") or {}).get("layers", [])
+            if layer.get("property") in {"soc", "nitrogen", "cec", "cfvo", "wv0033", "wv1500"}
+            and layer.get("depth_cm") in DEPTHS[:3]
+        ],
         "factor_context": environmental_context(
             report, weather, profile, water, assumed_rain_only
         ),
         "assumed_rain_only": assumed_rain_only,
         "basis": ("Rain-only scenario (irrigation unknown) · " if assumed_rain_only else "") + "Soil pH, temperature and water"
-        + " · texture is context; salinity and land cover are conditional factors"
+        + " · texture and land cover are context · salinity scores where supported"
         + (
             " · irrigation unknown, rain-only gaps shown"
             if water is None

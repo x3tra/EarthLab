@@ -24,20 +24,20 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError, field_validator
 from shapely.geometry import Polygon, shape
 
-from earthlab import salinity_gis
-from earthlab.collection import collect, field_key
+from earthlab import land_cover, salinity_gis
+from earthlab.collection import collect, field_key, soil_batch
 from earthlab.field_report import area_hectares, field_record
 from earthlab.prices import PRICE_TABLE, price_rows, reference_economics
 from earthlab.suitability import (
     RULES,
     analyze,
     climate_factors,
+    direct_field_factors,
     gaps,
     weather_data,
     window,
 )
 from earthlab.suitability.demand import radiation_days
-from earthlab.suitability.salinity import response as salinity_response
 from earthlab.suitability.scenario import (
     Scenario,
     ScenarioGroup,
@@ -547,9 +547,11 @@ def start_download(plan: DownloadInput):
     from earthlab import downloads
     root = cache_root()
 
+    fetch = soil_batch() if plan.season is None else None
+
     def start_season(record):
         key = field_key(record)
-        job = downloads.start(root, key, record, name=plan.name)
+        job = downloads.start(root, key, record, name=plan.name, soil_fetch=fetch)
         state = job.state
         return {"field_id": key, "state": state, **downloads.archive_info(record, state)}
 
@@ -584,6 +586,8 @@ def download_status(boundary: Boundary):
         }
         if state == "collected" and not (root / key / salinity_gis.FILENAME).is_file():
             statuses[season]["needs_salinity"] = True
+        if state == "collected" and downloads.needs_soil_update(root / key):
+            statuses[season]["needs_soil"] = True
     return statuses
 
 
@@ -811,26 +815,24 @@ def map_layer(
                         "The combined map needs complete weather for this crop cycle. "
                         "Select its pH layer or collect weather for this season.",
                     )
-                baseline_ceiling = 100 * min(factors.values())
-                salinity_record = {
+                site = {
                     "salinity_ece_ds_m": salinity,
                     "salinity_method": salinity_method,
                     "salinity_gis": gis_salinity(record["boundary"], folder),
+                    "land_cover": record.get("land_cover"),
+                    "land_cover_gis": None if record.get("land_cover") else
+                    land_cover.summarize(record["boundary"]),
                 }
-                baseline_salt, _ = salinity_response(layer, salinity_record, {})
-                if baseline_salt is not None:
-                    baseline_ceiling = min(baseline_ceiling, 100 * baseline_salt)
+                baseline_site, _ = direct_field_factors(layer, site)
+                baseline_ceiling = 100 * min((factors | baseline_site).values())
                 adjusted_water = adjustments.get("irrigation", irrigation_m3_ha)
                 if adjustments.keys() & {"irrigation", "temperature"}:
                     factors, _, details = climate_factors(
                         layer, year, weather, adjusted_water,
                         adjustments.get("temperature", 0), radiation,
                     )
-                adjusted_salt, salt_evidence = salinity_response(
-                    layer, salinity_record, adjustments
-                )
-                if adjusted_salt is not None:
-                    factors["Soil salinity"] = adjusted_salt
+                adjusted_site, site_evidence = direct_field_factors(layer, site, adjustments)
+                factors.update(adjusted_site)
                 ceiling = 100 * min(factors.values())
                 metadata = {
                     "factors": {
@@ -839,7 +841,8 @@ def map_layer(
                     "irrigation_m3_ha": adjusted_water,
                     "rain_mm": details["rain_mm"],
                     "water_gap_mm": details["gap_mm"],
-                    "salinity_evidence": salt_evidence,
+                    "salinity_evidence": site_evidence["Soil salinity"],
+                    "land_cover_evidence": site_evidence.get("Land cover"),
                 }
             source = soil_fit(soil, layer)
             values, affine, crs = source
