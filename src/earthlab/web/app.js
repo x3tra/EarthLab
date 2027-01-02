@@ -1443,7 +1443,8 @@ function updateCropCard(card, base, row, compare, water) {
   const fertility = row.direct_factor_evidence?.['Topsoil fertility (GAEZ reference)']
   const fertilityNote = card.querySelector('.crop-fertility')
   fertilityNote.hidden = !fertility?.mode
-  fertilityNote.textContent = fertility?.mode ? fertility.note : ''
+  const fragments = row.direct_factor_evidence?.['Topsoil coarse fragments (GAEZ reference)']
+  fertilityNote.textContent = fertility?.mode ? [fertility.note, fragments?.note].filter(Boolean).join(' ') : ''
 }
 
 function showAnalysisScenario(report) {
@@ -1548,6 +1549,24 @@ function renderAnalysis(report, input) {
     row.textContent = `${factor.key} · ${factor.influence} · ${factor.status} · ${observed}${factor.source ? ' · ' + factor.source : ''}${factor.note ? ' · ' + factor.note : ''}`
     factorTable.append(row)
   }
+  const sq = report.gaez_soil_qualities
+  if (sq) {
+    const appendClasses = (source, key, layer) => {
+      const row = document.createElement('p')
+      const classes = Object.entries(layer.class_fractions || {}).map(([code, fraction]) =>
+        (source.class_labels?.[code] || code) + ': ' + fmt(fraction * 100) + '%')
+      row.textContent = key + ' · regional context only · ' +
+        (classes.length ? classes.join(', ') + ' · coverage ' + fmt(layer.valid_field_fraction * 100) + '%' :
+          layer.status.replaceAll('_', ' ')) +
+        ' · ' + (source.native_resolution_arc_seconds / 60) + ' arc-min'
+      factorTable.append(row)
+    }
+    for (const [key, layer] of Object.entries(sq.layers || {}))
+      appendClasses(sq, key + ' ' + layer.name, layer)
+    if (sq.v4_maize_soil_only && report.crops.some(crop => crop.crop === 'Maize'))
+      for (const [key, layer] of Object.entries(sq.v4_maize_soil_only.layers || {}))
+        appendClasses(sq.v4_maize_soil_only, 'GAEZ v4 Maize ' + key, layer)
+  }
   $('limits').textContent = report.limitations + ' Water gaps assume all rain and irrigation are usable. Actual needs depend on losses and stored soil water.' + (report.score_comparison?.same_factor_set === false ? ' Crops have different scored factors; the ranking is not a like-for-like comparison.' : '')
   $('ranking').replaceChildren()
   for (const row of report.crops) {
@@ -1562,7 +1581,7 @@ function renderAnalysis(report, input) {
         <span class="crop-score-delta" hidden></span>
       </div></div>
       <p class="crop-condition"></p>
-      <div class="factors">${Array.from(new Set([...Object.keys(row.factors), 'Water', 'Soil salinity', 'Soil texture', 'Topsoil fertility (GAEZ reference)'])).filter(key => key !== 'Land cover').map(key =>
+      <div class="factors">${Array.from(new Set([...Object.keys(row.factors), 'Water', 'Soil salinity', 'Soil texture', 'Topsoil fertility (GAEZ reference)', 'Topsoil coarse fragments (GAEZ reference)'])).filter(key => key !== 'Land cover').map(key =>
         `<div data-factor="${key}">${key} <b></b><meter aria-label="${key}" max="100"></meter></div>`
       ).join('')}
         <div data-factor="Land cover" hidden>Land availability <b></b><meter aria-label="Land availability" max="100"></meter></div>

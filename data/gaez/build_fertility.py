@@ -1,4 +1,4 @@
-"""Extract only the reviewed SOC/CEC cells from the official GAEZ workbook.
+"""Extract only the reviewed SOC/CEC/coarse-fragment cells from the official GAEZ workbook.
 
 Run with openpyxl installed: python data/gaez/build_fertility.py GAEZ4_Appendices.xlsx.
 The XLSX is a research input, not a runtime dependency.
@@ -18,7 +18,7 @@ CROPS = {
     "Rice": "Wetland Rice", "Soybean": "Soybean", "Sugar beet": "Sugar Beet",
     "Sunflower": "Sunflower", "Tomato": "Tomato", "Wheat": "Wheat",
 }
-COLUMNS = {"soc": (4, 9), "cec_intermediate": (112, 117), "cec_high": (118, 123)}
+COLUMNS = {"soc": (4, 9), "cec_intermediate": (112, 117), "cec_high": (118, 123), "cfvo": (76, 81)}
 RATINGS = [100, 90, 70, 50, 30, 10]
 
 
@@ -41,12 +41,12 @@ def build(path):
                 raise ValueError(f"Ambiguous row for {crop} in {sheet}")
             i, row = matches[0]
             thresholds = {key: list(row[a-1:b]) for key, (a, b) in COLUMNS.items()}
-            for bounds in thresholds.values():
+            for key, bounds in thresholds.items():
                 if len(bounds) != 6 or not all(type(v) in (float, int) for v in bounds):
                     raise ValueError(f"Unverified row {sheet}:{i}")
                 values = [v for v in bounds if v != 999]
-                if values != sorted(values, reverse=True):
-                    raise ValueError(f"Not a descending threshold row: {sheet}:{i}")
+                if values != sorted(values, reverse=key != "cfvo"):
+                    raise ValueError(f"Unexpected threshold direction: {sheet}:{i}")
             records[system][crop] = {"row": i, "gaez_crop": name, **thresholds}
     result = {"source": SOURCE, "source_sha256": SHA256, "sheets": SHEETS,
               "columns_1_based": COLUMNS, "rating_pct": RATINGS, "rows": records}

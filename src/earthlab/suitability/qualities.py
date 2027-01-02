@@ -7,6 +7,7 @@ from shapely.geometry import shape
 
 from earthlab.suitability.fertility import (
     FERTILITY_FACTOR,
+    FRAGMENT_FACTOR,
     indicators,
     physical_indicators,
 )
@@ -135,12 +136,16 @@ def crop_quality_audit(report, row, weather, radiation):
     texture = dict(evidence.get("Soil texture") or {})
     if physics["coarse_fragments_vol_pct"] is not None:
         texture["coarse_fragments_vol_pct_0_30_cm"] = physics["coarse_fragments_vol_pct"]
-    add("root_anchorage", "context" if texture else "missing",
+    coarse = evidence.get(FRAGMENT_FACTOR, {})
+    if coarse.get("mode"):
+        texture["gaez_coarse_fragments_reference"] = coarse
+    add("root_anchorage", "partial" if FRAGMENT_FACTOR in factors else ("context" if texture else "missing"),
         "Topsoil properties alone cannot determine effective root depth, compaction or rooting barriers.",
-        ("Soil texture",) if "Soil texture" in factors else (), texture)
+        tuple(k for k in ("Soil texture", FRAGMENT_FACTOR) if k in factors), texture)
     add("germination_conditions", "missing", "Need seed-zone temperature, moisture, salinity and cultivar-specific emergence response.")
-    add("workability", "context" if texture else "missing",
-        "Topsoil context only. Need slope, structure and moisture during operations.", observations=texture)
+    add("workability", "partial" if FRAGMENT_FACTOR in factors else ("context" if texture else "missing"),
+        "Topsoil coarse-fragment rating shared with rooting conditions; not scored twice. Need slope, structure and moisture during operations.",
+        (FRAGMENT_FACTOR,) if FRAGMENT_FACTOR in factors else (), texture)
     add("salinity_alkalinity", "partial" if "Soil salinity" in factors else
         ("context" if "Soil pH" in factors or evidence.get("Soil salinity", {}).get("field_ec_e") is not None else "missing"),
         "ECe response only for supported species; sodicity requires ESP/SAR, not pH alone.",

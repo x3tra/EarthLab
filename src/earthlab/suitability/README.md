@@ -132,3 +132,11 @@ screen, **not** full SQ1/SQ2. An applicable mode with missing required
 data produces no score; unsupported crop/system combinations remain
 explicitly partial. See [SUITABILITY_RU.md](../../../SUITABILITY_RU.md)
 and [provenance](../../../data/gaez/README.md).
+
+The same selected mode may add one `Topsoil coarse fragments (GAEZ reference)`
+factor (applicable published crop/system threshold and complete SoilGrids
+0–30 cm volume fraction). It is a shared attribute of SQ3 and SQ7, counted once.
+If missing, report unavailable evidence without assuming it is suitable.
+The result remains a partial EarthLab screen. The optional legacy SQ maps
+and the two v4 rainfed maize soil-only categorical layers are context only;
+see `data/gaez/README.md`.

@@ -38,7 +38,7 @@ from earthlab.suitability import (
     window,
 )
 from earthlab.suitability.demand import radiation_days
-from earthlab.suitability.fertility import FERTILITY_FACTOR, FertilityMode
+from earthlab.suitability.fertility import FERTILITY_FACTOR, FRAGMENT_FACTOR, FertilityMode
 from earthlab.suitability.scenario import (
     Scenario,
     ScenarioGroup,
@@ -862,6 +862,7 @@ def map_layer(
                     "water_gap_mm": details["gap_mm"],
                     "salinity_evidence": site_evidence["Soil salinity"],
                     "fertility_evidence": site_evidence[FERTILITY_FACTOR],
+                    "coarse_fragments_evidence": site_evidence[FRAGMENT_FACTOR],
                     "land_cover_evidence": site_evidence.get("Land cover"),
                 }
             source = soil_fit(soil, layer)

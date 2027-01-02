@@ -16,12 +16,14 @@ from earthlab.suitability.demand import CURVES, crop_demand, radiation_days
 from earthlab.suitability.fertility import (
     FAO_SOURCE,
     FERTILITY_FACTOR,
+    FRAGMENT_FACTOR,
     GAEZ_SOURCE,
     SOILGRIDS_SOURCE,
     FertilityMode,
     indicators,
     physical_indicators,
     reference_response,
+    fragment_response,
 )
 from earthlab.suitability.qualities import FRAMEWORK, crop_quality_audit
 from earthlab.suitability.scenario import scenario_adjustments
@@ -399,6 +401,10 @@ def direct_field_factors(crop, report, adjustments=None, *, water=None, fertilit
     if fertility is not None:
         values[FERTILITY_FACTOR] = fertility
 
+    fragments, evidence[FRAGMENT_FACTOR] = fragment_response(crop, report, water, fertility_mode)
+    if fragments is not None:
+        values[FRAGMENT_FACTOR] = fragments
+
     evidence["Land cover"] = cover.evidence(report)
     if "land_cover" in adjustments:
         # Only an explicit scenario can set field availability.
@@ -746,7 +752,7 @@ def analyze(report, crops, water=None, scenario=None, *, rain_only=False, fertil
         "assumed_rain_only": assumed_rain_only,
         "basis": ("Rain-only scenario (irrigation unknown) · " if assumed_rain_only else "") + "Soil pH, temperature and water"
         + " · texture and land cover are context · salinity scores where supported"
-        + (" · partial GAEZ topsoil reference where applicable" if fertility_mode else "")
+        + (" · partial GAEZ topsoil attributes where applicable" if fertility_mode else "")
         + (
             " · irrigation unknown, rain-only gaps shown"
             if water is None

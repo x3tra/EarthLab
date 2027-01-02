@@ -121,7 +121,7 @@ Reset scenario|Сбросить сценарий|Ssenariyni tiklash
 Factor|Фактор|Omil
 Remove factor|Убрать фактор|Omilni olib tashlash
 Close|Закрыть|Yopish
-GAEZ fertility reference (optional)|Оценка плодородия GAEZ (необязательно)|GAEZ unumdorlik bahosi (ixtiyoriy)
+GAEZ soil reference (optional)|Оценка почвенных свойств GAEZ (необязательно)|GAEZ tuproq xossalarini baholash (ixtiyoriy)
 Not selected|Не выбрано|Tanlanmagan
 Rain-fed · low inputs|Без полива · низкий уровень затрат|Lalmi · past agrotexnika darajasi
 Rain-fed · intermediate inputs|Без полива · средний уровень затрат|Lalmi · oʻrta agrotexnika darajasi
@@ -133,6 +133,7 @@ Sprinkler · intermediate inputs|Дождевание · средний уров
 Sprinkler · high inputs|Дождевание · высокий уровень затрат|Yomgʻirlatib sugʻorish · yuqori agrotexnika darajasi
 Drip · intermediate inputs|Капельный полив · средний уровень затрат|Tomchilatib sugʻorish · oʻrta agrotexnika darajasi
 Drip · high inputs|Капельный полив · высокий уровень затрат|Tomchilatib sugʻorish · yuqori agrotexnika darajasi
+Topsoil coarse fragments (GAEZ reference)|Крупные обломки верхнего слоя (GAEZ)|Ustki tuproq yirik bo‘laklari (GAEZ)
 Topsoil fertility (GAEZ reference)|Плодородие верхнего слоя (GAEZ)|Ustki tuproq unumdorligi (GAEZ)
 Conditional topsoil attribute screening only; not a full SQ1 or SQ2 assessment.|Частичная условная оценка верхнего слоя; не полный расчёт SQ1 или SQ2.|Ustki qatlamning shartli qisman bahosi; toʻliq SQ1 yoki SQ2 bahosi emas.
 No verified GAEZ row for this crop and water system.|Нет подтверждённой строки GAEZ для этой культуры и способа полива.|Bu ekin va sugʻorish usuli uchun tasdiqlangan GAEZ qatori yoʻq.

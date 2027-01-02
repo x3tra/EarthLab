@@ -149,3 +149,42 @@ def test_gravity_reference_on_pilot_map_and_analysis():
         "fertility_mode": "gravity_intermediate",
     })
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize("value,expected", [(0, 1), (15, 1), (15.01, .9), (35, .9),
+                                            (55, .7), (60, .5), (65.01, .1)])
+def test_coarse_fragments_workbook_upper_bounds(value, expected):
+    from earthlab.suitability.fertility import fragment_response
+    factor, evidence = fragment_response("Maize", report_for("cfvo", value), 0, "rainfed_high")
+    assert factor == expected
+    assert evidence["qualities"] == ["SQ3", "SQ7"]
+
+
+def test_coarse_fragments_once_for_both_qualities():
+    from earthlab.suitability import direct_field_factors
+    from earthlab.suitability.fertility import FRAGMENT_FACTOR
+    soil = report_for("soc", 20)
+    soil["soil"]["layers"] += report_for("cfvo", 55)["soil"]["layers"]
+    factors, evidence = direct_field_factors("Maize", soil, water=0, fertility_mode="rainfed_low")
+    assert factors[FRAGMENT_FACTOR] == .7
+    assert sum("fragment" in key.lower() for key in factors) == 1
+    assert evidence[FRAGMENT_FACTOR]["qualities"] == ["SQ3", "SQ7"]
+    assert direct_field_factors("Maize", soil, water=0)[0].get(FRAGMENT_FACTOR) is None
+    # The same fragment content gets a different rating under gravity irrigation.
+    factors, _ = direct_field_factors("Maize", soil, water=1000, fertility_mode="gravity_intermediate")
+    assert factors[FRAGMENT_FACTOR] == .1
+
+
+def test_fragment_rating_changes_final_score_once():
+    from earthlab.suitability.fertility import FRAGMENT_FACTOR
+    start, end = window(2024, RULES["Rice"]["calendar"])
+    weather = {start + timedelta(days=i): (25, 10) for i in range((end-start).days+1)}
+    ph = dict.fromkeys(DEPTHS, 6.5)
+    soil = report_for("soc", 25)
+    soil["soil"]["layers"] += report_for("cfvo", 60)["soil"]["layers"]
+    base = evaluate("Rice", 2024, ph, weather, 0, report=soil)
+    rated = evaluate("Rice", 2024, ph, weather, 0, report=soil, fertility_mode="rainfed_low")
+    assert base["score"] == 100
+    assert rated["score"] == 10
+    assert rated["limiting"] == [FRAGMENT_FACTOR]
+    assert rated["factors"] == base["factors"] | {FERTILITY_FACTOR: 100, FRAGMENT_FACTOR: 10}

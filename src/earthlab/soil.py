@@ -4,6 +4,7 @@ import hashlib
 import json
 from math import isfinite
 
+import numpy as np
 import rasterio
 from pyproj import Transformer
 from rasterio.errors import WindowError
@@ -54,12 +55,13 @@ def overlaps(field, raster):
     return weights
 
 
-def statistics(values, ph, weights, divisor):
+def statistics(values, ph, weights, divisor, *, allow_zero=False):
     total = coverage = 0.0
     valid = []
     for row, col, weight in weights:
         raw = values[row, col]
-        if 0 < ph[row, col] <= 140 and raw > 0 and isfinite(raw):
+        if (0 < ph[row, col] <= 140 and not np.ma.is_masked(raw)
+                and (raw >= 0 if allow_zero else raw > 0) and isfinite(raw)):
             value = float(raw) / divisor
             total += value * weight
             coverage += weight
@@ -121,13 +123,13 @@ def soil_summary(field, snapshot):
                     "url": manifest["urls"][name],
                     "sha256": manifest["sha256"][name],
                     "raw_divisor": divisor,
-                    **statistics(arrays[prop], arrays["phh2o"], weights, divisor),
+                    **statistics(arrays[prop], arrays["phh2o"], weights, divisor, allow_zero=prop == "cfvo"),
                 }
             )
     return {
         "source": "ISRIC SoilGrids, CC BY 4.0",
         "method": "EPSG:6933 area-weighted mean over valid pixel intersections",
-        "mask": "Exclude masked, nonpositive or nonfinite values and cells without positive pH at the same depth.",
+        "mask": "Exclude masked, nonpositive (except valid zero coarse fragments) or nonfinite values and cells without positive pH at the same depth.",
         "nominal_native_resolution_m": 250,
         "export_pixel_size_degrees": [grid[1].a, abs(grid[1].e)],
         "uncertainty": {

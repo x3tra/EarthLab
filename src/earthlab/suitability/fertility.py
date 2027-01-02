@@ -152,3 +152,42 @@ def reference_response(crop, report, water, mode):
     evidence.update(status="scored", rating_pct=rating,
                     note="Conditional topsoil attribute screening only; not a full SQ1 or SQ2 assessment.")
     return rating / 100, evidence
+
+
+FRAGMENT_FACTOR = "Topsoil coarse fragments (GAEZ reference)"
+
+
+def fragment_response(crop, report, water, mode):
+    """One shared attribute of SQ3 and SQ7, not two separate constraints."""
+    evidence = {
+        "mode": mode, "qualities": ["SQ3", "SQ7"], "depth_cm": [0, 30],
+        "rating_pct": None, "status": "not_selected", "source": REFERENCE["source"],
+        "source_sha256": REFERENCE["source_sha256"], "reference_sha256": REFERENCE_SHA256,
+        "note": "No GAEZ topsoil reference selected.",
+    }
+    if mode is None:
+        return None, evidence
+    system, level = mode.split("_")
+    table_system = "rainfed" if system == "sprinkler" else system
+    row = REFERENCE["rows"].get(table_system, {}).get(crop)
+    evidence.update(input_level=level, water_system=system, table=REFERENCE["sheets"].get(table_system))
+    if row is None:
+        evidence.update(status="unsupported", note="No verified crop/system row.")
+        return None, evidence
+    if water is None or (water == 0) != (system == "rainfed"):
+        evidence.update(status="inapplicable", note="Water system and irrigation amount do not match.")
+        return None, evidence
+    value = _mean(report, "cfvo", 100)
+    bounds = row["cfvo"]
+    evidence.update(value=value, unit="vol%", thresholds=bounds, row=row["row"],
+                    gaez_crop=row["gaez_crop"], columns_1_based=REFERENCE["columns_1_based"]["cfvo"])
+    # Explicit upper limits in the published appendix. 999 is an unused class,
+    # not a percentage. Use the workbook over inconsistent narrative examples.
+    rating = next((rating for limit, rating in zip(bounds, REFERENCE["rating_pct"], strict=True)
+                   if limit != 999 and value is not None and value <= limit), None)
+    if rating is None:
+        evidence.update(status="missing", note="No complete 0–30 cm coarse-fragment estimate. This optional constraint cannot be evaluated.")
+        return None, evidence
+    evidence.update(status="scored", rating_pct=rating,
+                    note="One topsoil coarse-fragment constraint shared by SQ3/SQ7. Neither complete soil quality is calculated.")
+    return rating / 100, evidence
