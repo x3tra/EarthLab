@@ -1,6 +1,13 @@
 # EarthLab roadmap
 
-Updated 2026-12-30 · Historical screening prototype · Independent field validation remains open
+Updated 2027-01-01 · Historical screening prototype · Independent field validation remains open
+
+## Salinity source selector · 2027-01-01
+
+- Make GIS the selectable default in Planting inputs and show the laboratory
+  field only when saturated-paste ECe is selected.
+- Use the selected source consistently in the crop analysis, combined map
+  and exported field inputs.
 
 ## Automatic GIS salinity · 2026-12-30
 
