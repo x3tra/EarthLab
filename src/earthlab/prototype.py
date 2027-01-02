@@ -24,7 +24,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError, field_validator
 from shapely.geometry import Polygon, shape
 
-from earthlab import land_cover, salinity_gis
+from earthlab import gaez_v5, land_cover, salinity_gis
 from earthlab.collection import collect, field_key, soil_batch
 from earthlab.field_report import area_hectares, field_record
 from earthlab.prices import PRICE_TABLE, price_rows, reference_economics
@@ -469,6 +469,21 @@ def record_for(plan):
 def stored_source(plan, source):
     path = cache_root() / field_key(record_for(plan)) / f"{source}.json"
     return json.loads(path.read_text()) if path.is_file() else None
+
+
+class GaezV5Plan(CropSelection):
+    mode: gaez_v5.Mode
+
+
+@app.post("/gaez-v5")
+def official_gaez_v5(plan: GaezV5Plan):
+    """Independent, explicitly selected GAEZ historical scenario; never re-score EarthLab."""
+    area(plan)
+    if not plan.selected_crops:
+        raise HTTPException(422, "Select at least one crop.")
+    ring = [list(point) for point in plan.points]
+    boundary = {"type": "Polygon", "coordinates": [[*ring, ring[0]]]}
+    return gaez_v5.analyze(boundary, plan.selected_crops, plan.mode)
 
 
 class ScreeningPlan(CropSelection):

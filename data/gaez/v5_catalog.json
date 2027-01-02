@@ -1,0 +1,134 @@
+{
+  "source": "https://data.apps.fao.org/catalog/dataset/514c92d5-9e01-4c70-814a-80ea1ca9fe6a/resource/768b08ad-be9c-427a-84be-3a3d6dd7835a/download/_readme_res05.xlsx",
+  "source_sha256": "8e9bb91f901724bbc7aadcf7e65154d3b9b4b34b0ae081c90a729c4766757b22",
+  "period": "2001\u20132020",
+  "climate": "AgERA5",
+  "scenario": "historical",
+  "mapset": "RES05-SXX30AS",
+  "source_range": [
+    0,
+    10000
+  ],
+  "crop_codes": {
+    "Barley": "BRL",
+    "Carrot": "CAR",
+    "Chickpea": "CHK",
+    "Common bean": "PHB",
+    "Cotton": "COT",
+    "Maize": "MZE",
+    "Onion": "ONI",
+    "Peanut": "GRD",
+    "Potato": "WPO",
+    "Rice": "RCW",
+    "Sesame": "SES",
+    "Soybean": "SOY",
+    "Sugar beet": "SUB",
+    "Sunflower": "SFL",
+    "Tomato": "TOM",
+    "Wheat": "WHE"
+  },
+  "management_codes": {
+    "rainfed_low": "LRLM",
+    "rainfed_high": "HRLM",
+    "irrigated_low": "LILM",
+    "irrigated_high": "HILM"
+  },
+  "files": {
+    "Barley": {
+      "rainfed_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.BRL.LRLM.tif",
+      "rainfed_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.BRL.HRLM.tif",
+      "irrigated_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.BRL.LILM.tif",
+      "irrigated_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.BRL.HILM.tif"
+    },
+    "Carrot": {
+      "rainfed_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.CAR.LRLM.tif",
+      "rainfed_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.CAR.HRLM.tif",
+      "irrigated_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.CAR.LILM.tif",
+      "irrigated_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.CAR.HILM.tif"
+    },
+    "Chickpea": {
+      "rainfed_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.CHK.LRLM.tif",
+      "rainfed_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.CHK.HRLM.tif",
+      "irrigated_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.CHK.LILM.tif",
+      "irrigated_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.CHK.HILM.tif"
+    },
+    "Common bean": {
+      "rainfed_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.PHB.LRLM.tif",
+      "rainfed_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.PHB.HRLM.tif",
+      "irrigated_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.PHB.LILM.tif",
+      "irrigated_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.PHB.HILM.tif"
+    },
+    "Cotton": {
+      "rainfed_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.COT.LRLM.tif",
+      "rainfed_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.COT.HRLM.tif",
+      "irrigated_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.COT.LILM.tif",
+      "irrigated_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.COT.HILM.tif"
+    },
+    "Maize": {
+      "rainfed_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.MZE.LRLM.tif",
+      "rainfed_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.MZE.HRLM.tif",
+      "irrigated_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.MZE.LILM.tif",
+      "irrigated_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.MZE.HILM.tif"
+    },
+    "Onion": {
+      "rainfed_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.ONI.LRLM.tif",
+      "rainfed_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.ONI.HRLM.tif",
+      "irrigated_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.ONI.LILM.tif",
+      "irrigated_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.ONI.HILM.tif"
+    },
+    "Peanut": {
+      "rainfed_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.GRD.LRLM.tif",
+      "rainfed_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.GRD.HRLM.tif",
+      "irrigated_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.GRD.LILM.tif",
+      "irrigated_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.GRD.HILM.tif"
+    },
+    "Potato": {
+      "rainfed_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.WPO.LRLM.tif",
+      "rainfed_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.WPO.HRLM.tif",
+      "irrigated_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.WPO.LILM.tif",
+      "irrigated_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.WPO.HILM.tif"
+    },
+    "Rice": {
+      "rainfed_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.RCW.LRLM.tif",
+      "rainfed_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.RCW.HRLM.tif",
+      "irrigated_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.RCW.LILM.tif",
+      "irrigated_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.RCW.HILM.tif"
+    },
+    "Sesame": {
+      "rainfed_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.SES.LRLM.tif",
+      "rainfed_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.SES.HRLM.tif",
+      "irrigated_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.SES.LILM.tif",
+      "irrigated_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.SES.HILM.tif"
+    },
+    "Soybean": {
+      "rainfed_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.SOY.LRLM.tif",
+      "rainfed_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.SOY.HRLM.tif",
+      "irrigated_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.SOY.LILM.tif",
+      "irrigated_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.SOY.HILM.tif"
+    },
+    "Sugar beet": {
+      "rainfed_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.SUB.LRLM.tif",
+      "rainfed_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.SUB.HRLM.tif",
+      "irrigated_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.SUB.LILM.tif",
+      "irrigated_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.SUB.HILM.tif"
+    },
+    "Sunflower": {
+      "rainfed_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.SFL.LRLM.tif",
+      "rainfed_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.SFL.HRLM.tif",
+      "irrigated_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.SFL.LILM.tif",
+      "irrigated_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.SFL.HILM.tif"
+    },
+    "Tomato": {
+      "rainfed_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.TOM.LRLM.tif",
+      "rainfed_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.TOM.HRLM.tif",
+      "irrigated_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.TOM.LILM.tif",
+      "irrigated_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.TOM.HILM.tif"
+    },
+    "Wheat": {
+      "rainfed_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.WHE.LRLM.tif",
+      "rainfed_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.WHE.HRLM.tif",
+      "irrigated_low": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.WHE.LILM.tif",
+      "irrigated_high": "RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.WHE.HILM.tif"
+    }
+  }
+}

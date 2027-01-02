@@ -154,3 +154,14 @@ Use Download field data to fill missing CEC for older fields. The crop card and
 combined map display whether the reference was applied, unavailable or
 inapplicable. The pH map remains unchanged. This optional reference is not
 a full GAEZ SQ1/SQ2 assessment.
+
+### Official GAEZ v5 reference
+
+After a field analysis, expand **Official GAEZ v5**, choose a water/input
+scenario and load the official historical 2001–2020 grids. The comparison
+table can sort by the independent GAEZ v5 score, while EarthLab and What-if
+scores remain unchanged. The first download may take several minutes;
+subsequent requests reuse the regional cache. Soil-quality decile fractions
+and the maize-only soil suitability interval are shown separately; missing
+coverage and unsupported crops are not ranked. The JSON export includes
+the selected GAEZ reference. See [data/gaez/README.md](../../../data/gaez/README.md).
