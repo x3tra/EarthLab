@@ -40,3 +40,8 @@ test('empty comparison and ties are safe and deterministic', () => {
   assert.deepEqual(rank([],'water').entries,[])
   assert.deepEqual(order('suitability',null,null,[{crop:'Z',score:70},{crop:'A',score:70}]),['A','Z'])
 })
+test('GAEZ is independent of EarthLab and never falls back to the local score', () => {
+  const data = rows.map((row, i) => ({...row, gaez_v5_score: [null, 31, 85, 0][i]}))
+  assert.deepEqual(order('gaez_v5',null,null,data), ['Bean','Wheat','Maize','Rice'])
+  assert.deepEqual(order('suitability',null,null,data), ['Rice','Wheat','Maize','Bean'])
+})

@@ -119,3 +119,24 @@ unknown. The checkbox beside irrigation disables this assumption. A supplied
 irrigation value always takes precedence. API clients opt in with rain_only.
 The JSON records assumed_rain_only for this case. Scenario cards reorder by
 the recalculated score with alphabetical ties.
+
+### Optional GAEZ fertility reference
+
+Select an explicit `fertility_mode` (e.g. `rainfed_low`,
+`gravity_intermediate`, `drip_high`) in the planner or `POST /suitability`.
+The verified GAEZ v4 workbook supplies topsoil SOC ratings for low inputs,
+whole-soil CEC ratings for high inputs, and both for intermediate inputs.
+The same field-level minimum is used in the combined map. No additional pH,
+texture, salinity or N score is introduced. This is an EarthLab attribute
+screen, **not** full SQ1/SQ2. An applicable mode with missing required
+data produces no score; unsupported crop/system combinations remain
+explicitly partial. See [SUITABILITY_RU.md](../../../SUITABILITY_RU.md)
+and [provenance](../../../data/gaez/README.md).
+
+The same selected mode may add one `Topsoil coarse fragments (GAEZ reference)`
+factor (applicable published crop/system threshold and complete SoilGrids
+0–30 cm volume fraction). It is a shared attribute of SQ3 and SQ7, counted once.
+If missing, report unavailable evidence without assuming it is suitable.
+The result remains a partial EarthLab screen. The optional legacy SQ maps
+and the two v4 rainfed maize soil-only categorical layers are context only;
+see `data/gaez/README.md`.

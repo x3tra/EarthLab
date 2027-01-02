@@ -5,7 +5,12 @@ from statistics import fmean
 
 from shapely.geometry import shape
 
-from earthlab.suitability.fertility import indicators, physical_indicators
+from earthlab.suitability.fertility import (
+    FERTILITY_FACTOR,
+    FRAGMENT_FACTOR,
+    indicators,
+    physical_indicators,
+)
 
 FRAMEWORK = "https://www.fao.org/4/X5310E/x5310e03.htm"
 METEOROLOGY = "https://www.fao.org/4/X0490e/x0490e07.htm"
@@ -121,19 +126,26 @@ def crop_quality_audit(report, row, weather, radiation):
     has_fertility = any(fertility[key] is not None for key in (
         "organic_carbon_g_kg", "total_nitrogen_g_kg", "cec_cmolc_kg"
     ))
-    add("nutrient_availability", "context" if has_fertility or "Soil pH" in factors else "missing",
-        "Organic carbon, total nitrogen, CEC and pH describe fertility. Available N, P and K require comparable soil tests.",
-        ("Soil pH",) if "Soil pH" in factors else (), fertility if has_fertility else None)
+    ref = evidence.get(FERTILITY_FACTOR, {})
+    add("nutrient_availability", "partial" if FERTILITY_FACTOR in factors else
+        ("context" if has_fertility or "Soil pH" in factors else "missing"),
+        "Organic carbon, total nitrogen, CEC and pH describe fertility. Available N, P and K require comparable soil tests. The selected GAEZ reference rates mapped topsoil attributes only.",
+        tuple(k for k in ("Soil pH", FERTILITY_FACTOR) if k in factors),
+        {**fertility, "gaez_reference": ref} if has_fertility or ref.get("input_level") else None)
     add("root_zone_oxygen", "missing", "Need drainage, water table duration or root-zone redox observations.")
     texture = dict(evidence.get("Soil texture") or {})
     if physics["coarse_fragments_vol_pct"] is not None:
         texture["coarse_fragments_vol_pct_0_30_cm"] = physics["coarse_fragments_vol_pct"]
-    add("root_anchorage", "context" if texture else "missing",
+    coarse = evidence.get(FRAGMENT_FACTOR, {})
+    if coarse.get("mode"):
+        texture["gaez_coarse_fragments_reference"] = coarse
+    add("root_anchorage", "partial" if FRAGMENT_FACTOR in factors else ("context" if texture else "missing"),
         "Topsoil properties alone cannot determine effective root depth, compaction or rooting barriers.",
-        ("Soil texture",) if "Soil texture" in factors else (), texture)
+        tuple(k for k in ("Soil texture", FRAGMENT_FACTOR) if k in factors), texture)
     add("germination_conditions", "missing", "Need seed-zone temperature, moisture, salinity and cultivar-specific emergence response.")
-    add("workability", "context" if texture else "missing",
-        "Topsoil context only. Need slope, structure and moisture during operations.", observations=texture)
+    add("workability", "partial" if FRAGMENT_FACTOR in factors else ("context" if texture else "missing"),
+        "Topsoil coarse-fragment rating shared with rooting conditions; not scored twice. Need slope, structure and moisture during operations.",
+        (FRAGMENT_FACTOR,) if FRAGMENT_FACTOR in factors else (), texture)
     add("salinity_alkalinity", "partial" if "Soil salinity" in factors else
         ("context" if "Soil pH" in factors or evidence.get("Soil salinity", {}).get("field_ec_e") is not None else "missing"),
         "ECe response only for supported species; sodicity requires ESP/SAR, not pH alone.",

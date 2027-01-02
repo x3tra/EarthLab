@@ -626,6 +626,7 @@ async function refreshFieldMap({keepLayer = false} = {}) {
         return
       }
       params.set('mode', 'combined')
+      if ($('fertilityMode').value) params.set('fertility_mode', $('fertilityMode').value)
       if ($('water').value) params.set('irrigation_m3_ha', number('water'))
       else if ($('rainOnlyRank').checked) params.set('irrigation_m3_ha', 0)
       if (!$('salt').checkValidity()) {
@@ -669,7 +670,9 @@ async function refreshFieldMap({keepLayer = false} = {}) {
       const cover = data.land_cover_evidence?.requires_site_verification
         ? ' · Bare or sparse cover mapped. Suitability for cultivation is unverified.'
         : ''
-      basis = `Combined historical score. Temperature fit ${data.factors.Temperature}/100. ${water} ${salt}${cover} Soil pH varies by mapped cell. Other factors apply across the field.`
+      const fertility = data.fertility_evidence
+      const fertilityText = fertility?.mode ? ` Topsoil fertility: ${fertility.rating_pct == null ? "—" : fertility.rating_pct + "/100"}. ${fertility.note}` : ''
+      basis = `Combined historical score. Temperature fit ${data.factors.Temperature}/100. ${water} ${salt}${cover} Soil pH varies by mapped cell. Other factors apply across the field.${fertilityText}`
     }
     const range = data.image ? ` Field values ${data.min} to ${data.max}. ${fmt(Math.round(data.coverage * 100))}% coverage.` : ' No usable pixels inside the field.'
     const baseline = data.scenario?.baseline
@@ -745,7 +748,7 @@ $('salinitySource').onchange = () => {
   updateSalinityInput()
   snapshot()
 }
-for (const id of ['water', 'salt', 'salinitySource', 'rainOnlyRank']) {
+for (const id of ['water', 'salt', 'salinitySource', 'rainOnlyRank', 'fertilityMode']) {
   $(id).addEventListener('change', () => {
     if (mapTask && $('fieldMapLayer').value.endsWith(' · combined')) {
       refreshFieldMap({keepLayer: true})
@@ -896,6 +899,7 @@ function load(saved) {
   // Legacy saved pilots may contain fictional inputs.
   if (saved.pilot_example && !saved.screeningVersion) saved = {...saved, water:null, budget:null, salinity:null}
   field = {...saved, screeningVersion:1}
+  $('fertilityMode').value = field.fertility_mode ?? ''
   restoreCrops(field.selected_crops)
   edit()
   expand(false)
@@ -1005,6 +1009,7 @@ function read() {
     budget: $('budget').value ? number('budget') : null,
     selected_crops: [...$('cropChoices').querySelectorAll('input:checked')].map(input => input.value),
     ...readSalinity(),
+    fertility_mode: $('fertilityMode').value || null,
   }
 }
 
@@ -1300,6 +1305,9 @@ let analysisInput
 let analysisReport
 let analysisVersion = 0
 let comparisonRows = []
+let gaezV5Version = 0
+let gaezV5Busy = false
+let gaezV5Report = null
 const comparisonMargins = new Map()
 
 function renderCropComparison({reorder = true} = {}) {
@@ -1308,11 +1316,14 @@ function renderCropComparison({reorder = true} = {}) {
   $('comparisonEconomicControl').hidden = criterion !== 'economics'
   $('comparisonMarginHead').textContent = economicBasis === 'historical' ? 'Historical margin (UZS/ha)' : 'Scenario margin (UZS/ha)'
   // An agronomic What if does not predict yield or price; economics stays unchanged.
-  const {basis, entries} = EarthLabComparison.rank(comparisonRows, criterion, economicBasis, comparisonMargins)
+  const gaezRows = new Map((gaezV5Report?.crops || []).map(row => [row.crop, row]))
+  const rankedRows = comparisonRows.map(row => ({...row, gaez_v5_score: gaezRows.get(row.crop)?.score ?? null}))
+  const {basis, entries} = EarthLabComparison.rank(rankedRows, criterion, economicBasis, comparisonMargins)
   const sameFactors = comparisonRows.every(row =>
     Object.keys(row.factors).filter(key => row.factors[key] != null).sort().join('|') ===
     Object.keys(comparisonRows[0].factors).filter(key => comparisonRows[0].factors[key] != null).sort().join('|'))
   const explanations = {
+    gaez_v5: 'Official GAEZ v5 historical suitability, separate from EarthLab. What-if changes do not alter this reference.',
     suitability: sameFactors
       ? 'Higher historical screening score first. Not a yield forecast.'
       : 'Higher screening score first. Scored factors differ; results are not directly comparable.',
@@ -1324,7 +1335,7 @@ function renderCropComparison({reorder = true} = {}) {
       : 'Scenario margin = yield × sale price − variable costs. Open crop cards to enter costs and verify yield and price. Incomplete scenarios are unranked.',
   }
   $('comparisonExplanation').textContent = explanations[criterion]
-  for (const [key, id] of [['suitability','comparisonSuitabilityHead'], ['water','comparisonWaterHead'], ['economics','comparisonMarginHead']]) {
+  for (const [key, id] of [['suitability','comparisonSuitabilityHead'], ['gaez_v5','comparisonGaezV5Head'], ['water','comparisonWaterHead'], ['economics','comparisonMarginHead']]) {
     $(id).setAttribute('aria-sort', criterion === key ? (key === 'water' ? 'ascending' : 'descending') : 'none')
   }
   const body = $('comparisonRows')
@@ -1334,7 +1345,7 @@ function renderCropComparison({reorder = true} = {}) {
   for (const {row, value} of entries) {
     const tr = document.createElement('tr')
     if (value == null) tr.classList.add('comparison-unranked')
-    if (value != null && value === top && !(criterion === 'suitability' && value === 0))
+    if (value != null && value === top && !(['suitability', 'gaez_v5'].includes(criterion) && value === 0))
       tr.classList.add('comparison-leader')
     const cell = (value, detail, heading = false) => {
       const el = document.createElement(heading ? 'th' : 'td')
@@ -1350,6 +1361,8 @@ function renderCropComparison({reorder = true} = {}) {
     }
     cell(row.crop, row.status, true)
     cell(row.score == null ? '—' : fmt(row.score), criterion === 'suitability' && value == null ? 'Not ranked' : '')
+    const official = gaezRows.get(row.crop)
+    cell(official?.score == null ? '—' : fmt(official.score), official?.status === 'available' ? 'Historical GAEZ v5' : official?.status?.replaceAll('_', ' ') || '')
     const modelled = row.estimated_demand_mm
     const water = modelled != null ? fmt(modelled * 10) :
       EarthLabComparison.referenceWater(row) != null ? row.need_mm.map(v => fmt(v * 10)).join('–') : '—'
@@ -1390,8 +1403,9 @@ function renderCropComparison({reorder = true} = {}) {
   }
   if (top == null) $('best').textContent = 'Insufficient data for this comparison'
   else if (criterion === 'suitability' && top === 0) $('best').textContent = 'No match in the screening range'
+  else if (criterion === 'gaez_v5' && top === 0) $('best').textContent = 'No positive suitability in the selected GAEZ v5 scenario'
   else {
-    const title = criterion === 'suitability' ? (analysisReport?.land_cover_evidence?.requires_site_verification ? 'Highest preliminary fit' : 'Highest model fit') :
+    const title = criterion === 'gaez_v5' ? 'Highest official GAEZ v5 suitability' : criterion === 'suitability' ? (analysisReport?.land_cover_evidence?.requires_site_verification ? 'Highest preliminary fit' : 'Highest model fit') :
       criterion === 'water' ? 'Lowest seasonal water demand' :
       economicBasis === 'historical' ? 'Highest historical case margin' : 'Highest scenario margin'
     $('best').textContent = title + ': ' + leader.map(entry => entry.row.crop).join(' & ')
@@ -1435,6 +1449,11 @@ function updateCropCard(card, base, row, compare, water) {
     `${water == null ? 'Rain-only gap' : 'Gross water gap'} · ${gap.join('–')} mm (${gap.map(v => fmt(Math.round(v * 10))).join('–')} m³/ha)` :
     'Water gap unavailable'
   card.querySelector('.crop-temperature').textContent = row.mean_active_c ?? 'Unknown'
+  const fertility = row.direct_factor_evidence?.['Topsoil fertility (GAEZ reference)']
+  const fertilityNote = card.querySelector('.crop-fertility')
+  fertilityNote.hidden = !fertility?.mode
+  const fragments = row.direct_factor_evidence?.['Topsoil coarse fragments (GAEZ reference)']
+  fertilityNote.textContent = fertility?.mode ? [fertility.note, fragments?.note].filter(Boolean).join(' ') : ''
 }
 
 function showAnalysisScenario(report) {
@@ -1470,7 +1489,7 @@ function showAnalysisScenario(report) {
     economics: baseline.get(row.crop).economics,
     price_benchmark: baseline.get(row.crop).price_benchmark}))
   renderCropComparison()
-  $('exportAnalysis').onclick = () => downloadJSON(report, 'earthlab-suitability.json')
+  $('exportAnalysis').onclick = () => downloadJSON({...report, gaez_v5_reference: gaezV5Report}, 'earthlab-suitability.json')
 }
 
 async function updateAnalysisScenario(scenario) {
@@ -1493,8 +1512,72 @@ async function updateAnalysisScenario(scenario) {
   }
 }
 
+function resetGaezV5() {
+  gaezV5Version++
+  gaezV5Busy = false
+  gaezV5Report = null
+  $('gaezV5Mode').value = ''
+  $('gaezV5Mode').disabled = false
+  $('gaezV5Load').disabled = true
+  $('gaezV5Criterion').disabled = true
+  $('gaezV5Status').textContent = ''
+  $('gaezV5Soil').replaceChildren()
+  if ($('comparisonCriterion').value === 'gaez_v5') $('comparisonCriterion').value = 'suitability'
+}
+
+$('gaezV5Mode').addEventListener('change', () => {
+  $('gaezV5Load').disabled = gaezV5Busy || !$('gaezV5Mode').value
+})
+
+$('gaezV5Load').addEventListener('click', async () => {
+  if (!analysisInput || gaezV5Busy || !$('gaezV5Mode').value) return
+  const version = ++gaezV5Version
+  const mode = $('gaezV5Mode').value
+  const {points, selected_crops} = analysisInput
+  gaezV5Busy = true
+  $('gaezV5Mode').disabled = true
+  $('gaezV5Load').disabled = true
+  $('gaezV5Status').textContent = 'Loading official rasters. First use may take several minutes; regional files are cached.'
+  try {
+    const result = await request('/gaez-v5', {points, selected_crops, mode})
+    if (version !== gaezV5Version) return
+    gaezV5Report = result
+    $('gaezV5Criterion').disabled = false
+    const count = result.crops.filter(row => row.score != null).length
+    $('gaezV5Status').textContent = result.mode.replaceAll('_', ' ') + ' · ' + count +
+      '/' + result.crops.length + ' crop scores available. ' + result.period + ' · ' + result.climate
+    const box = $('gaezV5Soil')
+    box.replaceChildren()
+    const soil = result.soil_reference
+    const add = text => { const p = document.createElement('p'); p.textContent = text; box.append(p) }
+    add('Regional soil reference: dominant soil, maize, ' + soil.management_level + ' inputs; water system unspecified.')
+    if (soil.regional_maize_ssr_interval_pct)
+      add('Derived maize soil suitability interval: ' + soil.regional_maize_ssr_interval_pct.map(fmt).join('–') +
+        '%. Not applied as a second crop score.')
+    else add('Complete maize soil suitability interval unavailable. Joint coverage: ' + fmt(soil.valid_joint_field_fraction*100) + '%.')
+    for (const [id, layer] of Object.entries(soil.layers)) {
+      const classes = Object.entries(layer.class_fractions).map(([code, fraction]) =>
+        (soil.class_labels[code] || code) + ': ' + fmt(Math.round(fraction*1000)/10) + '% of field')
+      add(id + ' ' + layer.name + ' · ' + (classes.join(', ') || 'No rated coverage') +
+        ' · rated coverage ' + fmt(Math.round(layer.rating_field_fraction*1000)/10) + '%')
+    }
+    add('Source: FAO/IIASA GAEZ v5, HWSD v2.01, 30 arc-sec. SQX classes are intervals; no field-scale precision is implied.')
+    $('comparisonCriterion').value = 'gaez_v5'
+    renderCropComparison()
+  } catch (e) {
+    if (version === gaezV5Version) $('gaezV5Status').textContent = e.message
+  } finally {
+    if (version === gaezV5Version) {
+      gaezV5Busy = false
+      $('gaezV5Mode').disabled = false
+      $('gaezV5Load').disabled = !$('gaezV5Mode').value
+    }
+  }
+})
+
 function renderAnalysis(report, input) {
   analysisVersion++
+  resetGaezV5()
   analysisInput = input
   analysisReport = report
   comparisonRows = []
@@ -1539,6 +1622,24 @@ function renderAnalysis(report, input) {
     row.textContent = `${factor.key} · ${factor.influence} · ${factor.status} · ${observed}${factor.source ? ' · ' + factor.source : ''}${factor.note ? ' · ' + factor.note : ''}`
     factorTable.append(row)
   }
+  const sq = report.gaez_soil_qualities
+  if (sq) {
+    const appendClasses = (source, key, layer) => {
+      const row = document.createElement('p')
+      const classes = Object.entries(layer.class_fractions || {}).map(([code, fraction]) =>
+        (source.class_labels?.[code] || code) + ': ' + fmt(fraction * 100) + '%')
+      row.textContent = key + ' · regional context only · ' +
+        (classes.length ? classes.join(', ') + ' · coverage ' + fmt(layer.valid_field_fraction * 100) + '%' :
+          layer.status.replaceAll('_', ' ')) +
+        ' · ' + (source.native_resolution_arc_seconds / 60) + ' arc-min'
+      factorTable.append(row)
+    }
+    for (const [key, layer] of Object.entries(sq.layers || {}))
+      appendClasses(sq, key + ' ' + layer.name, layer)
+    if (sq.v4_maize_soil_only && report.crops.some(crop => crop.crop === 'Maize'))
+      for (const [key, layer] of Object.entries(sq.v4_maize_soil_only.layers || {}))
+        appendClasses(sq.v4_maize_soil_only, 'GAEZ v4 Maize ' + key, layer)
+  }
   $('limits').textContent = report.limitations + ' Water gaps assume all rain and irrigation are usable. Actual needs depend on losses and stored soil water.' + (report.score_comparison?.same_factor_set === false ? ' Crops have different scored factors; the ranking is not a like-for-like comparison.' : '')
   $('ranking').replaceChildren()
   for (const row of report.crops) {
@@ -1553,7 +1654,7 @@ function renderAnalysis(report, input) {
         <span class="crop-score-delta" hidden></span>
       </div></div>
       <p class="crop-condition"></p>
-      <div class="factors">${Array.from(new Set([...Object.keys(row.factors), 'Water', 'Soil salinity', 'Soil texture'])).filter(key => key !== 'Land cover').map(key =>
+      <div class="factors">${Array.from(new Set([...Object.keys(row.factors), 'Water', 'Soil salinity', 'Soil texture', 'Topsoil fertility (GAEZ reference)', 'Topsoil coarse fragments (GAEZ reference)'])).filter(key => key !== 'Land cover').map(key =>
         `<div data-factor="${key}">${key} <b></b><meter aria-label="${key}" max="100"></meter></div>`
       ).join('')}
         <div data-factor="Land cover" hidden>Land availability <b></b><meter aria-label="Land availability" max="100"></meter></div>
@@ -1591,7 +1692,7 @@ function renderAnalysis(report, input) {
         </div>
         <small><a href="/prices">${priceSource(row.price_benchmark)}</a>. Loss uses yield −25% and price −20%.</small>
       </div>
-      <p class="crop-demand"></p><p class="crop-water-gap"></p>
+      <p class="crop-demand"></p><p class="crop-water-gap"></p><p class="crop-fertility" hidden></p>
       <details class="crop-sources"><summary>Conditions &amp; sources</summary>
       <p>Assumed cycle · ${row.start} to ${row.end}</p>
       <p>pH · ${range(row.ph_range)}. Lowest fit across four depths.</p>
@@ -1728,9 +1829,9 @@ $('inputs').onsubmit = async (e) => {
   $('submit').disabled = true
   try {
     await cropOptionsReady
-    const {points, season, selected_crops, water, salinity, salinity_method} = read()
+    const {points, season, selected_crops, water, salinity, salinity_method, fertility_mode} = read()
     if (!selected_crops.length) throw new Error('Select at least one ready crop.')
-    const input = {points, season, selected_crops, salinity, salinity_method, irrigation_m3_ha: water, rain_only: $('rainOnlyRank').checked, pilot_example: !!field.pilot_example}
+    const input = {points, season, selected_crops, salinity, salinity_method, fertility_mode, irrigation_m3_ha: water, rain_only: $('rainOnlyRank').checked, pilot_example: !!field.pilot_example}
     const report = await request('/suitability', input)
     if (version === collectionVersion && !drawing) renderAnalysis(report, input)
   } catch (e) {

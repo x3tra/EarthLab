@@ -12,10 +12,10 @@
     <link rel="stylesheet" href="/static/leaflet.css" />
     <link rel="stylesheet" href="/static/style.css?v=crop-comparison-2" />
     <script defer src="/static/leaflet.js"></script>
-    <script defer src="/static/crop-comparison.js?v=1"></script>
-    <script defer src="/static/app.js?v=soil-diagnostics-2"></script>
+    <script defer src="/static/crop-comparison.js?v=2"></script>
+    <script defer src="/static/app.js?v=gaez-v5-1"></script>
   <script src="/static/preferences.js"></script>
-<script defer src="/static/localization.js?v=soil-diagnostics-2"></script>
+<script defer src="/static/localization.js?v=gaez-v5-1"></script>
 </head>
   <body>
 <script src="/static/header.js?v=header-preferences-2"></script>
@@ -127,6 +127,21 @@
               ></label
             >
             <label><input type="checkbox" id="rainOnlyRank" checked /> Rank a rain-only scenario when irrigation is unknown</label>
+            <label>GAEZ soil reference (optional)
+              <span class="control"><select id="fertilityMode">
+                <option value="">Not selected</option>
+                <option value="rainfed_low">Rain-fed · low inputs</option>
+                <option value="rainfed_intermediate">Rain-fed · intermediate inputs</option>
+                <option value="rainfed_high">Rain-fed · high inputs</option>
+                <option value="gravity_intermediate">Gravity irrigation · intermediate inputs</option>
+                <option value="gravity_high">Gravity irrigation · high inputs</option>
+                <option value="sprinkler_low">Sprinkler · low inputs</option>
+                <option value="sprinkler_intermediate">Sprinkler · intermediate inputs</option>
+                <option value="sprinkler_high">Sprinkler · high inputs</option>
+                <option value="drip_intermediate">Drip · intermediate inputs</option>
+                <option value="drip_high">Drip · high inputs</option>
+              </select><i data-i="chevron-down"></i></span>
+            </label>
             <div>
               <div class="row">
                 <label for="salinitySource">Soil salinity source</label>
@@ -193,12 +208,31 @@
           <details id="factorContext"><summary>All suitability factors</summary><div id="factorTable"></div></details>
         </div>
         <div id="analysisWhatIf"></div>
+        <details class="card comparison-panel" id="gaezV5Panel">
+          <summary>Official GAEZ v5 reference</summary>
+          <p>Independent long-term comparison (2001–2020, AgERA5, ~1 km). Choose the published water and management scenario; it is not your field's current water budget.</p>
+          <div class="comparison-controls">
+            <label>GAEZ v5 scenario
+              <select id="gaezV5Mode">
+                <option value="">Select scenario</option>
+                <option value="rainfed_low">Rain-fed · low inputs</option>
+                <option value="rainfed_high">Rain-fed · high inputs</option>
+                <option value="irrigated_low">Irrigated · low inputs</option>
+                <option value="irrigated_high">Irrigated · high inputs</option>
+              </select>
+            </label>
+            <button type="button" class="outline" id="gaezV5Load" disabled>Load GAEZ v5 data</button>
+          </div>
+          <p id="gaezV5Status" role="status"></p>
+          <div id="gaezV5Soil"></div>
+        </details>
         <details class="card comparison-panel" id="comparisonPanel" open aria-labelledby="comparisonHeading">
           <summary id="comparisonHeading">Compare crops</summary>
           <div class="comparison-controls">
             <label>Compare by
               <select id="comparisonCriterion">
                 <option value="suitability">Best growing conditions</option>
+                <option value="gaez_v5" id="gaezV5Criterion" disabled>Official GAEZ v5 suitability</option>
                 <option value="water">Lowest seasonal water demand</option>
                 <option value="economics">Economic benefit</option>
               </select>
@@ -216,7 +250,8 @@
             <table class="comparison-table">
               <thead><tr>
                 <th scope="col">Crop</th>
-                <th scope="col" id="comparisonSuitabilityHead">Suitability (0–100)</th>
+                <th scope="col" id="comparisonSuitabilityHead">EarthLab suitability (0–100)</th>
+                <th scope="col" id="comparisonGaezV5Head">GAEZ v5 (0–100)</th>
                 <th scope="col" id="comparisonWaterHead">Seasonal water (m³/ha)</th>
                 <th scope="col">Price benchmark (UZS/t)</th>
                 <th scope="col" id="comparisonMarginHead">Historical margin (UZS/ha)</th>

@@ -16,6 +16,7 @@
     return rows.some(row => nonnegative(row.estimated_demand_mm)) ? 'modelled' : 'reference'
   }
   function metric(row, criterion, basis, margins) {
+    if (criterion === 'gaez_v5') return nonnegative(row.gaez_v5_score) ? row.gaez_v5_score : null
     if (criterion === 'water') return basis === 'modelled'
       ? (nonnegative(row.estimated_demand_mm) ? row.estimated_demand_mm : null)
       : referenceWater(row)
