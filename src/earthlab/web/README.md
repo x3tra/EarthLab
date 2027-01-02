@@ -39,6 +39,12 @@ Street map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyrig
 
 Vendored Leaflet 1.9.4, Lucide Static 1.94.0 SVG symbols and DM Sans variable Latin from Fontsource 5.3.1 include their respective licence files here.
 
+**Soil salinity source** defaults to **GIS estimate**. The planner displays the
+field-average ECe when the raster covers the entire field. Crop analysis and
+the combined suitability map use this estimate where the crop has an ECe
+response. To use a laboratory result, select **Saturated paste extract (ECe)**
+and enter the root-zone ECe in dS/m. Select **GIS estimate** to switch back.
+
 **Download field report** includes available cached GIS inputs and the
 current form values. Unentered irrigation remains null. The report includes
 the GIS salinity source and coverage alongside any user-entered ECe and method.

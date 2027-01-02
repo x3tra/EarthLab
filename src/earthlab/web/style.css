@@ -67,7 +67,6 @@ button,
 nav,
 .foot span,
 .control,
-.unknown,
 footer,
 .scenarios,
 #modes,
@@ -386,8 +385,7 @@ h2 .icon {
   height: 17px;
 }
 #save,
-#sources,
-.unknown {
+#sources {
   margin-left: auto;
 }
 form {
@@ -449,13 +447,6 @@ select {
 }
 .control:has(:disabled) {
   background: #f4f6f5;
-}
-.unknown {
-  font-size: 13px;
-  color: var(--gray);
-  font-weight: 500;
-  gap: 4px;
-  cursor: pointer;
 }
 input[type='checkbox'] {
   accent-color: var(--green);
@@ -818,9 +809,6 @@ dialog::backdrop {
   }
   .intro p {
     max-width: 95%;
-  }
-  .unknown {
-    font-size: 12px;
   }
   .sample {
     padding: 4px;

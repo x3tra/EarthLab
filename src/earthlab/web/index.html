@@ -144,38 +144,27 @@
             </label>
             <div>
               <div class="row">
-                <label for="salt">Laboratory salinity (ECe)</label
-                ><button
-                  id="info"
-                  type="button"
-                  aria-label="About soil salinity"
-                >
-                  <i data-i="info"></i></button
-                ><label class="unknown"
-                  ><input id="unknown" type="checkbox" />No lab result</label
-                >
+                <label for="salinitySource">Soil salinity source</label>
+                <button id="info" type="button" aria-label="About soil salinity">
+                  <i data-i="info"></i>
+                </button>
               </div>
-              <span class="control"
-                ><i data-i="sprout"></i
-                ><input
-                  id="salt"
-                  type="number"
-                  step="any"
-                  min="0"
-                  max="100"
-                  inputmode="decimal"
-                  aria-describedby="saltHelp"
-                /><span>dS/m</span></span
-              >
+              <span class="control">
+                <select id="salinitySource" aria-describedby="gisSalinity">
+                  <option value="gis">GIS estimate</option>
+                  <option value="saturated_paste_extract">Saturated paste extract (ECe)</option>
+                </select>
+                <i data-i="chevron-down"></i>
+              </span>
+              <small id="gisSalinity" hidden></small>
             </div>
-            <label for="saltMethod">Salinity test method
-              <span class="control"><select id="saltMethod" disabled>
-                <option value="unknown">Unknown</option>
-                <option value="saturated_paste_extract">Saturated paste extract (ECe)</option>
-              </select></span>
+            <label id="labSalinity" for="salt" hidden>Laboratory salinity (ECe)
+              <span class="control">
+                <i data-i="sprout"></i>
+                <input id="salt" type="number" step="any" min="0" max="100"
+                  inputmode="decimal" required disabled /><span>dS/m</span>
+              </span>
             </label>
-            <small id="saltHelp">The GIS estimate is used unless a verified laboratory result is entered.</small>
-            <small id="gisSalinity" hidden></small>
             <details class="extra">
               <summary>Sample economics</summary>
               <label>Cash budget
