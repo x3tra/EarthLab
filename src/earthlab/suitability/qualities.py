@@ -5,7 +5,11 @@ from statistics import fmean
 
 from shapely.geometry import shape
 
-from earthlab.suitability.fertility import indicators, physical_indicators
+from earthlab.suitability.fertility import (
+    FERTILITY_FACTOR,
+    indicators,
+    physical_indicators,
+)
 
 FRAMEWORK = "https://www.fao.org/4/X5310E/x5310e03.htm"
 METEOROLOGY = "https://www.fao.org/4/X0490e/x0490e07.htm"
@@ -121,9 +125,12 @@ def crop_quality_audit(report, row, weather, radiation):
     has_fertility = any(fertility[key] is not None for key in (
         "organic_carbon_g_kg", "total_nitrogen_g_kg", "cec_cmolc_kg"
     ))
-    add("nutrient_availability", "context" if has_fertility or "Soil pH" in factors else "missing",
-        "Organic carbon, total nitrogen, CEC and pH describe fertility. Available N, P and K require comparable soil tests.",
-        ("Soil pH",) if "Soil pH" in factors else (), fertility if has_fertility else None)
+    ref = evidence.get(FERTILITY_FACTOR, {})
+    add("nutrient_availability", "partial" if FERTILITY_FACTOR in factors else
+        ("context" if has_fertility or "Soil pH" in factors else "missing"),
+        "Organic carbon, total nitrogen, CEC and pH describe fertility. Available N, P and K require comparable soil tests. The selected GAEZ reference rates mapped topsoil attributes only.",
+        tuple(k for k in ("Soil pH", FERTILITY_FACTOR) if k in factors),
+        {**fertility, "gaez_reference": ref} if has_fertility or ref.get("input_level") else None)
     add("root_zone_oxygen", "missing", "Need drainage, water table duration or root-zone redox observations.")
     texture = dict(evidence.get("Soil texture") or {})
     if physics["coarse_fragments_vol_pct"] is not None:

@@ -626,6 +626,7 @@ async function refreshFieldMap({keepLayer = false} = {}) {
         return
       }
       params.set('mode', 'combined')
+      if ($('fertilityMode').value) params.set('fertility_mode', $('fertilityMode').value)
       if ($('water').value) params.set('irrigation_m3_ha', number('water'))
       else if ($('rainOnlyRank').checked) params.set('irrigation_m3_ha', 0)
       if (!$('salt').validity.valid) {
@@ -669,7 +670,9 @@ async function refreshFieldMap({keepLayer = false} = {}) {
       const cover = data.land_cover_evidence?.requires_site_verification
         ? ' · Bare or sparse cover mapped. Suitability for cultivation is unverified.'
         : ''
-      basis = `Combined historical score. Temperature fit ${data.factors.Temperature}/100. ${water} ${salt}${cover} Soil pH varies by mapped cell. Other factors apply across the field.`
+      const fertility = data.fertility_evidence
+      const fertilityText = fertility?.mode ? ` Topsoil fertility: ${fertility.rating_pct == null ? "—" : fertility.rating_pct + "/100"}. ${fertility.note}` : ''
+      basis = `Combined historical score. Temperature fit ${data.factors.Temperature}/100. ${water} ${salt}${cover} Soil pH varies by mapped cell. Other factors apply across the field.${fertilityText}`
     }
     const range = data.image ? ` Field values ${data.min} to ${data.max}. ${fmt(Math.round(data.coverage * 100))}% coverage.` : ' No usable pixels inside the field.'
     const baseline = data.scenario?.baseline
@@ -736,7 +739,7 @@ $('openFieldMap').onclick = async () => {
   }
 }
 $('fieldMapLayer').onchange = $('fieldMapMonth').onchange = refreshFieldMap
-for (const id of ['water', 'salt', 'saltMethod', 'unknown', 'rainOnlyRank']) {
+for (const id of ['water', 'salt', 'saltMethod', 'unknown', 'rainOnlyRank', 'fertilityMode']) {
   $(id).addEventListener('change', () => {
     if (mapTask && $('fieldMapLayer').value.endsWith(' · combined')) {
       refreshFieldMap({keepLayer: true})
@@ -894,6 +897,7 @@ function load(saved) {
   // Legacy saved pilots may contain fictional inputs.
   if (saved.pilot_example && !saved.screeningVersion) saved = {...saved, water:null, budget:null, salinity:null}
   field = {...saved, screeningVersion:1}
+  $('fertilityMode').value = field.fertility_mode ?? ''
   restoreCrops(field.selected_crops)
   edit()
   expand(false)
@@ -1002,6 +1006,7 @@ function read() {
     budget: $('budget').value ? number('budget') : null,
     selected_crops: [...$('cropChoices').querySelectorAll('input:checked')].map(input => input.value),
     ...readSalinity(),
+    fertility_mode: $('fertilityMode').value || null,
   }
 }
 
@@ -1435,6 +1440,10 @@ function updateCropCard(card, base, row, compare, water) {
     `${water == null ? 'Rain-only gap' : 'Gross water gap'} · ${gap.join('–')} mm (${gap.map(v => fmt(Math.round(v * 10))).join('–')} m³/ha)` :
     'Water gap unavailable'
   card.querySelector('.crop-temperature').textContent = row.mean_active_c ?? 'Unknown'
+  const fertility = row.direct_factor_evidence?.['Topsoil fertility (GAEZ reference)']
+  const fertilityNote = card.querySelector('.crop-fertility')
+  fertilityNote.hidden = !fertility?.mode
+  fertilityNote.textContent = fertility?.mode ? fertility.note : ''
 }
 
 function showAnalysisScenario(report) {
@@ -1553,7 +1562,7 @@ function renderAnalysis(report, input) {
         <span class="crop-score-delta" hidden></span>
       </div></div>
       <p class="crop-condition"></p>
-      <div class="factors">${Array.from(new Set([...Object.keys(row.factors), 'Water', 'Soil salinity', 'Soil texture'])).filter(key => key !== 'Land cover').map(key =>
+      <div class="factors">${Array.from(new Set([...Object.keys(row.factors), 'Water', 'Soil salinity', 'Soil texture', 'Topsoil fertility (GAEZ reference)'])).filter(key => key !== 'Land cover').map(key =>
         `<div data-factor="${key}">${key} <b></b><meter aria-label="${key}" max="100"></meter></div>`
       ).join('')}
         <div data-factor="Land cover" hidden>Land availability <b></b><meter aria-label="Land availability" max="100"></meter></div>
@@ -1591,7 +1600,7 @@ function renderAnalysis(report, input) {
         </div>
         <small><a href="/prices">${priceSource(row.price_benchmark)}</a>. Loss uses yield −25% and price −20%.</small>
       </div>
-      <p class="crop-demand"></p><p class="crop-water-gap"></p>
+      <p class="crop-demand"></p><p class="crop-water-gap"></p><p class="crop-fertility" hidden></p>
       <details class="crop-sources"><summary>Conditions &amp; sources</summary>
       <p>Assumed cycle · ${row.start} to ${row.end}</p>
       <p>pH · ${range(row.ph_range)}. Lowest fit across four depths.</p>
@@ -1728,9 +1737,9 @@ $('inputs').onsubmit = async (e) => {
   $('submit').disabled = true
   try {
     await cropOptionsReady
-    const {points, season, selected_crops, water, salinity, salinity_method} = read()
+    const {points, season, selected_crops, water, salinity, salinity_method, fertility_mode} = read()
     if (!selected_crops.length) throw new Error('Select at least one ready crop.')
-    const input = {points, season, selected_crops, salinity, salinity_method, irrigation_m3_ha: water, rain_only: $('rainOnlyRank').checked, pilot_example: !!field.pilot_example}
+    const input = {points, season, selected_crops, salinity, salinity_method, fertility_mode, irrigation_m3_ha: water, rain_only: $('rainOnlyRank').checked, pilot_example: !!field.pilot_example}
     const report = await request('/suitability', input)
     if (version === collectionVersion && !drawing) renderAnalysis(report, input)
   } catch (e) {

@@ -18,7 +18,7 @@ import rasterio
 import requests
 from shapely.geometry import shape
 
-from earthlab import salinity_gis, sentinel
+from earthlab import gaez_soils, salinity_gis, sentinel
 from earthlab.indicators import regional_classes, vegetation
 from earthlab.soil import (
     DEPTHS,
@@ -442,9 +442,12 @@ def _collect(record, root, checkpoint, soil_fetch):
             "status": "partial" if errors else "collected",
             "issues": errors,
         }
+        sq_context = gaez_soils.summarize(record["boundary"])
+        write_json(folder / "gaez-soil-qualities.json", sq_context)
         report = {
             **record, "schema": "earthlab.field-report.v1", "collection": status,
             "salinity_gis": salinity,
+            "gaez_soil_qualities": sq_context,
         }
         for source in SOURCES:
             path = folder / f"{source}.json"

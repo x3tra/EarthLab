@@ -1,6 +1,10 @@
 """Diagnostic SoilGrids estimates for the upper 30 cm of soil."""
 
+import hashlib
+import json
 from math import isfinite
+from pathlib import Path
+from typing import Literal
 
 from earthlab.soil import LAYERS, TOPSOIL_LAYERS
 
@@ -65,3 +69,86 @@ def physical_indicators(report):
         "coarse_fragments_vol_pct": round(fragments, 3) if fragments is not None else None,
         "retention_33_1500_mm": round(retention, 2) if retention is not None else None,
     }
+
+
+# Directly checked source cells of GAEZ v4 appendices A6-3.1/4.1/5.1.
+# These are attribute ratings, not complete SQ1/SQ2 or yield predictions.
+GAEZ_SOURCE = "https://gaez-v4-data.fao.org/data/documentation/GAEZ%20v4%20Model%20Documentation.pdf"
+FertilityMode = Literal[
+    "rainfed_low", "rainfed_intermediate", "rainfed_high",
+    "sprinkler_low", "sprinkler_intermediate", "sprinkler_high",
+    "gravity_intermediate", "gravity_high", "drip_intermediate", "drip_high",
+]
+FERTILITY_FACTOR = "Topsoil fertility (GAEZ reference)"
+REFERENCE_PATH = Path(__file__).resolve().parents[3] / "data/gaez/fertility_reference.json"
+REFERENCE = json.loads(REFERENCE_PATH.read_text())
+REFERENCE_SHA256 = hashlib.sha256(REFERENCE_PATH.read_bytes()).hexdigest()
+
+
+def attribute_rating(value, bounds):
+    """Use the lower class between thresholds (GAEZ v4 section 6.4).
+
+    The examples in Tables 6-6/7 use strict > for S0. Repeated zero levels
+    cap the reduction at the first zero threshold for nonnegative data.
+    999 is a sentinel, never a concentration; below a verified range is unknown.
+    """
+    for i, (threshold, rating) in enumerate(zip(bounds, REFERENCE["rating_pct"], strict=True)):
+        if threshold != 999 and (value > threshold if i == 0 else value >= threshold):
+            return rating
+    return None
+
+
+def reference_response(crop, report, water, mode):
+    """Rate only the applicable, mapped topsoil attributes; no missing-data imputation."""
+    evidence = {
+        "mode": mode, "input_level": None, "water_system": None,
+        "depth_cm": [0, 30], "source": REFERENCE["source"],
+        "source_sha256": REFERENCE["source_sha256"], "reference_sha256": REFERENCE_SHA256,
+        "rating_pct": None, "attributes": {}, "status": "not_selected",
+        "note": "No GAEZ fertility reference selected.",
+        "full_sq1": None, "full_sq2": None,
+        "missing_for_full_sq": {
+            "SQ1": ["total exchangeable bases", "GAEZ texture/mineralogy/structure rating",
+                    "complete 30-100 cm profile and crop root-depth weights"],
+            "SQ2": ["base saturation", "CEC of clay fraction", "GAEZ texture/mineralogy/structure rating",
+                    "complete 30-100 cm profile and crop root-depth weights"],
+        },
+    }
+    if mode is None:
+        return None, evidence
+    system, level = mode.split("_")
+    # The workbook explicitly assigns A6-3.1 to rain-fed and sprinkler crops.
+    table_system = "rainfed" if system == "sprinkler" else system
+    row = REFERENCE["rows"].get(table_system, {}).get(crop)
+    evidence.update(input_level=level, water_system=system, table=REFERENCE["sheets"].get(table_system))
+    if row is None:
+        evidence.update(status="unsupported", note="No verified GAEZ row for this crop and water system.")
+        return None, evidence
+    evidence.update(row=row["row"], gaez_crop=row["gaez_crop"])
+    if water is None or (water == 0) != (system == "rainfed"):
+        evidence.update(status="inapplicable", note="The GAEZ reference does not match the scenario irrigation amount.")
+        return None, evidence
+    # In GAEZ low inputs use SQ1, high inputs SQ2, intermediate both.
+    # EarthLab retains its non-compensatory minimum of available attributes.
+    keys = {"low": ("soc",), "high": ("cec_high",),
+            "intermediate": ("soc", "cec_intermediate")}[level]
+    for key in keys:
+        prop = "soc" if key == "soc" else "cec"
+        value = _mean(report, prop, 1000 if prop == "soc" else None)
+        if value is not None and prop == "soc":
+            value /= 10  # g/kg -> mass percent
+        rating = attribute_rating(value, row[key]) if value is not None else None
+        a, b = REFERENCE["columns_1_based"][key]
+        evidence["attributes"][prop] = {
+            "quality": "SQ1" if prop == "soc" else "SQ2",
+            "value": value, "unit": "% organic carbon" if prop == "soc" else "cmol(c)/kg",
+            "rating_pct": rating, "thresholds": row[key], "columns_1_based": [a, b],
+        }
+    ratings = [a["rating_pct"] for a in evidence["attributes"].values()]
+    if None in ratings:
+        evidence.update(status="missing", note="Required topsoil data or a verified rating is missing; check SoilGrids coverage and table range.")
+        return None, evidence
+    rating = min(ratings)
+    evidence.update(status="scored", rating_pct=rating,
+                    note="Conditional topsoil attribute screening only; not a full SQ1 or SQ2 assessment.")
+    return rating / 100, evidence
